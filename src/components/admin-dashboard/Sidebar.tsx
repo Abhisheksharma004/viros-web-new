@@ -507,7 +507,7 @@ export default function AdminSidebar({
                             height={40}
                             className="object-contain bg-white p-1 rounded-md"
                         />
-                        <span className="font-bold text-lg">Viros Admin</span>
+                        <span className="font-bold text-lg">VIROS365</span>
                     </Link>
                     <button onClick={onClose} className="lg:hidden text-white/60 hover:text-white">
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -570,32 +570,31 @@ export default function AdminSidebar({
                                 </button>
 
                                 <div
-                                    className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${
-                                        sectionOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                                    }`}
+                                    className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${sectionOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                                        }`}
                                 >
                                     <div className="min-h-0 overflow-hidden">
                                         <div className="ml-4 mt-1 space-y-1 pb-0.5">
-                                        {item.subItems.map((sub) => {
-                                            const subActive = activeSubHref === sub.href;
-                                            return (
-                                                <Link
-                                                    key={sub.href}
-                                                    href={sub.href}
-                                                    onClick={onClose}
-                                                    className={`
+                                            {item.subItems.map((sub) => {
+                                                const subActive = activeSubHref === sub.href;
+                                                return (
+                                                    <Link
+                                                        key={sub.href}
+                                                        href={sub.href}
+                                                        onClick={onClose}
+                                                        className={`
                                                         flex items-center space-x-3 px-4 py-2 rounded-md
                                                         transition-colors duration-200
                                                         ${subActive
-                                                            ? "bg-[#06b6d4] text-white shadow-lg"
-                                                            : "text-white/60 hover:bg-white/10 hover:text-white"}
+                                                                ? "bg-[#06b6d4] text-white shadow-lg"
+                                                                : "text-white/60 hover:bg-white/10 hover:text-white"}
                                                     `}
-                                                >
-                                                    {sub.icon}
-                                                    <span className="text-sm">{sub.title}</span>
-                                                </Link>
-                                            );
-                                        })}
+                                                    >
+                                                        {sub.icon}
+                                                        <span className="text-sm">{sub.title}</span>
+                                                    </Link>
+                                                );
+                                            })}
                                         </div>
                                     </div>
                                 </div>
