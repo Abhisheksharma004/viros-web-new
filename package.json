@@ -50,6 +50,7 @@
     "typescript": "^5"
   },
   "overrides": {
+    "es-toolkit": "^1.53.1",
     "minimatch": "^11.0.18",
     "glob": "^15.0.8",
     "unzipper": "^0.12.5",
