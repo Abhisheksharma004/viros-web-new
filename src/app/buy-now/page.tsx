@@ -6,9 +6,8 @@ import Link from "next/link";
 import {
     ShoppingBag, ShieldCheck, Truck, CheckCircle2,
     Lock, ArrowLeft, KeyRound, Clock, AlertCircle,
-    Phone, Mail, MapPin, Building, CreditCard,
+    Phone, MapPin, CreditCard,
     Check, Zap, RefreshCw, ChevronRight, FileText,
-    MessageSquare, HelpCircle, Star, Package,
     QrCode, Copy, Smartphone
 } from "lucide-react";
 
@@ -129,13 +128,15 @@ function BuyNowPageContent() {
 
     // OTP Countdown Timer
     useEffect(() => {
-        let interval: any = null;
+        let interval: ReturnType<typeof setInterval> | null = null;
         if (otpTimer > 0) {
             interval = setInterval(() => {
                 setOtpTimer((prev) => prev - 1);
             }, 1000);
         }
-        return () => clearInterval(interval);
+        return () => {
+            if (interval) clearInterval(interval);
+        };
     }, [otpTimer]);
 
     // Pricing calculation
@@ -226,7 +227,7 @@ function BuyNowPageContent() {
             } else {
                 setOtpError(data.error || "Failed to resend OTP.");
             }
-        } catch (err) {
+        } catch {
             setOtpError("Failed to resend OTP.");
         } finally {
             setIsSendingOtp(false);
@@ -314,7 +315,7 @@ function BuyNowPageContent() {
             const data = await res.json();
             if (res.ok && data.success) {
                 setOrderSuccess({
-                    orderId: data.orderId || "VRS-" + Math.floor(100000 + Math.random() * 900000),
+                    orderId: data.orderId || "VRS-CONFIRMED",
                     productName: product.name,
                     totalAmount: totalAmount,
                     qty: qty
@@ -333,41 +334,41 @@ function BuyNowPageContent() {
     };
 
     return (
-        <div className="min-h-screen bg-[#f1f3f6] text-gray-800 font-sans pb-16">
+        <div className="min-h-screen bg-[#F9F7F1] text-[#1a1a1a] font-sans pb-16 selection:bg-[#0078D4] selection:text-white">
             {/* Top Navigation Bar */}
-            <header className="bg-[#2874f0] text-white shadow-md sticky top-0 z-40">
-                <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <header className="bg-[#04163b] text-white shadow-sm sticky top-0 z-40 border-b border-white/10">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-3.5 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <button
                             type="button"
                             onClick={() => router.back()}
-                            className="p-1.5 hover:bg-white/10 rounded text-white flex items-center gap-1 text-xs font-bold uppercase transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 px-3 py-1.5 text-xs font-medium text-white transition-colors cursor-pointer"
                         >
-                            <ArrowLeft className="w-4 h-4" /> Back
+                            <ArrowLeft className="w-3.5 h-3.5" /> Back
                         </button>
                         <div className="h-5 w-px bg-white/20 hidden sm:block"></div>
-                        <h1 className="text-sm sm:text-base font-bold tracking-tight flex items-center gap-2">
-                            <ShoppingBag className="w-4 h-4 text-amber-300" />
-                            Buy Now Product
+                        <h1 className="text-sm sm:text-base font-medium tracking-tight flex items-center gap-2">
+                            <ShoppingBag className="w-4 h-4 text-[#38bdf8]" />
+                            Express Checkout
                         </h1>
                     </div>
 
                     <div className="flex items-center gap-3 text-xs">
-                        <span className="hidden md:flex items-center gap-1.5 text-blue-100 bg-white/10 px-3 py-1 rounded-full text-[11px] font-semibold">
-                            <ShieldCheck className="w-3.5 h-3.5 text-amber-300" /> 100% Genuine OEM Hardware
+                        <span className="hidden md:flex items-center gap-1.5 text-white/85 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-[11px] font-medium">
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#38bdf8]" /> 100% Genuine OEM Hardware
                         </span>
-                        <span className="text-[11px] font-bold text-white flex items-center gap-1">
-                            <Lock className="w-3 h-3 text-emerald-300" /> 256-Bit SSL Encrypted
+                        <span className="text-[11px] font-medium text-white/90 flex items-center gap-1">
+                            <Lock className="w-3 h-3 text-emerald-400" /> 256-Bit SSL Encrypted
                         </span>
                     </div>
                 </div>
             </header>
 
             {/* Stepper Progress Bar (4 Steps) */}
-            <div className="bg-white border-b border-gray-200 shadow-2xs">
-                <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-center gap-2 sm:gap-4 text-xs font-bold text-gray-500 overflow-x-auto">
-                    <div className={`flex items-center gap-1.5 shrink-0 ${step === "details" ? "text-[#2874f0] font-black" : "text-emerald-600"}`}>
-                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-white ${step === "details" ? "bg-[#2874f0]" : "bg-emerald-600"}`}>
+            <div className="bg-white border-b border-gray-200/80">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex items-center justify-center gap-2 sm:gap-4 text-xs font-medium text-[#616161] overflow-x-auto">
+                    <div className={`flex items-center gap-1.5 shrink-0 ${step === "details" ? "text-[#0078D4] font-semibold" : "text-emerald-700"}`}>
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-semibold text-white ${step === "details" ? "bg-[#0078D4]" : "bg-emerald-600"}`}>
                             {step !== "details" ? "✓" : "1"}
                         </span>
                         <span>Delivery Details</span>
@@ -375,8 +376,8 @@ function BuyNowPageContent() {
 
                     <ChevronRight className="w-3.5 h-3.5 text-gray-300 shrink-0" />
 
-                    <div className={`flex items-center gap-1.5 shrink-0 ${step === "otp" ? "text-[#2874f0] font-black" : step === "payment" || step === "success" ? "text-emerald-600" : "text-gray-400"}`}>
-                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${step === "otp" ? "bg-[#2874f0] text-white" : step === "payment" || step === "success" ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-600"}`}>
+                    <div className={`flex items-center gap-1.5 shrink-0 ${step === "otp" ? "text-[#0078D4] font-semibold" : step === "payment" || step === "success" ? "text-emerald-700" : "text-gray-400"}`}>
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-semibold ${step === "otp" ? "bg-[#0078D4] text-white" : step === "payment" || step === "success" ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-600"}`}>
                             {step === "payment" || step === "success" ? "✓" : "2"}
                         </span>
                         <span>7-Digit Email OTP</span>
@@ -384,17 +385,17 @@ function BuyNowPageContent() {
 
                     <ChevronRight className="w-3.5 h-3.5 text-gray-300 shrink-0" />
 
-                    <div className={`flex items-center gap-1.5 shrink-0 ${step === "payment" ? "text-[#2874f0] font-black" : step === "success" ? "text-emerald-600" : "text-gray-400"}`}>
-                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${step === "payment" ? "bg-[#2874f0] text-white" : step === "success" ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-600"}`}>
+                    <div className={`flex items-center gap-1.5 shrink-0 ${step === "payment" ? "text-[#0078D4] font-semibold" : step === "success" ? "text-emerald-700" : "text-gray-400"}`}>
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-semibold ${step === "payment" ? "bg-[#0078D4] text-white" : step === "success" ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-600"}`}>
                             {step === "success" ? "✓" : "3"}
                         </span>
-                        <span>UPI Payment & UTR</span>
+                        <span>UPI Payment &amp; UTR</span>
                     </div>
 
                     <ChevronRight className="w-3.5 h-3.5 text-gray-300 shrink-0" />
 
-                    <div className={`flex items-center gap-1.5 shrink-0 ${step === "success" ? "text-emerald-600 font-black" : "text-gray-400"}`}>
-                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${step === "success" ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-600"}`}>
+                    <div className={`flex items-center gap-1.5 shrink-0 ${step === "success" ? "text-emerald-700 font-semibold" : "text-gray-400"}`}>
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-semibold ${step === "success" ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-600"}`}>
                             4
                         </span>
                         <span>Confirmed</span>
@@ -403,86 +404,86 @@ function BuyNowPageContent() {
             </div>
 
             {/* Main Content Area */}
-            <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+            <main className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-8">
                 {isLoadingProduct ? (
-                    <div className="bg-white rounded-lg p-12 text-center space-y-3 shadow-xs border border-gray-200">
-                        <RefreshCw className="w-8 h-8 text-[#2874f0] animate-spin mx-auto" />
-                        <h3 className="text-sm font-bold text-gray-800">Loading Product Booking Details...</h3>
+                    <div className="bg-white rounded-2xl p-12 text-center space-y-3 shadow-xs border border-gray-200/80">
+                        <RefreshCw className="w-8 h-8 text-[#0078D4] animate-spin mx-auto" />
+                        <h3 className="text-sm font-semibold text-[#1a1a1a]">Loading Product Booking Details...</h3>
                     </div>
                 ) : !product ? (
-                    <div className="bg-white rounded-lg p-12 text-center space-y-4 shadow-xs border border-gray-200 max-w-md mx-auto">
+                    <div className="bg-white rounded-2xl p-12 text-center space-y-4 shadow-xs border border-gray-200/80 max-w-md mx-auto">
                         <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-                        <h3 className="text-base font-bold text-gray-900">Product Not Found</h3>
-                        <p className="text-xs text-gray-500">Please select a product from our catalog to proceed with Buy Now checkout.</p>
+                        <h3 className="text-base font-semibold text-[#1a1a1a]">Product Not Found</h3>
+                        <p className="text-xs text-[#616161]">Please select a product from our catalog to proceed with Buy Now checkout.</p>
                         <Link
                             href="/products"
-                            className="inline-block px-6 py-2.5 bg-[#2874f0] text-white text-xs font-bold uppercase rounded shadow-xs hover:bg-[#1a5bc7]"
+                            className="inline-block px-6 py-2.5 bg-[#0078D4] hover:bg-[#106ebe] text-white text-xs font-medium rounded-full shadow-xs transition-colors"
                         >
                             Browse Products Catalog
                         </Link>
                     </div>
                 ) : step === "success" && orderSuccess ? (
                     /* ========================================================================= */
-                    /* STEP 3: ORDER SUCCESS CELEBRATION CARD                                    */
+                    /* STEP 4: ORDER SUCCESS CELEBRATION CARD                                    */
                     /* ========================================================================= */
-                    <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden text-center p-6 sm:p-10 space-y-5 animate-in zoom-in-95 duration-200">
-                        <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto ring-8 ring-emerald-50">
+                    <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden text-center p-6 sm:p-10 space-y-5 animate-in zoom-in-95 duration-200">
+                        <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto ring-8 ring-emerald-50/70">
                             <CheckCircle2 className="w-10 h-10" />
                         </div>
 
                         <div>
-                            <h2 className="text-2xl font-black text-gray-900">
+                            <h2 className="text-2xl font-light text-[#1a1a1a] tracking-tight">
                                 Hardware Booking Confirmed!
                             </h2>
-                            <p className="text-xs text-gray-500 mt-1">
-                                Thank you, <strong className="text-gray-900">{formData.name}</strong>. Your express order has been placed successfully.
+                            <p className="text-xs text-[#616161] mt-1">
+                                Thank you, <strong className="text-[#1a1a1a]">{formData.name}</strong>. Your express order has been placed successfully.
                             </p>
-                            <span className="inline-block px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200 mt-3">
+                            <span className="inline-block px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-xs font-semibold border border-emerald-200/80 mt-3">
                                 7-Digit Security OTP Verified
                             </span>
                         </div>
 
                         {/* Order Summary Slip */}
-                        <div className="bg-gray-50 rounded-lg p-5 border border-gray-200 text-left space-y-2.5 text-xs max-w-lg mx-auto">
-                            <div className="flex justify-between border-b pb-2">
-                                <span className="text-gray-500 font-bold uppercase tracking-wider">Order Reference ID:</span>
-                                <strong className="font-mono text-sm font-black text-[#2874f0]">#{orderSuccess.orderId}</strong>
+                        <div className="bg-[#F5F5F7]/70 rounded-xl p-5 border border-gray-200/80 text-left space-y-2.5 text-xs max-w-lg mx-auto">
+                            <div className="flex justify-between border-b border-gray-200/80 pb-2">
+                                <span className="text-[#616161] font-semibold uppercase tracking-wider">Order Reference ID:</span>
+                                <strong className="font-mono text-sm font-semibold text-[#0078D4]">#{orderSuccess.orderId}</strong>
                             </div>
-                            <div className="flex justify-between border-b pb-2">
-                                <span className="text-gray-500 font-medium">Product Item:</span>
-                                <strong className="text-gray-900 text-right truncate max-w-[220px]">{orderSuccess.productName}</strong>
+                            <div className="flex justify-between border-b border-gray-200/80 pb-2">
+                                <span className="text-[#616161] font-medium">Product Item:</span>
+                                <strong className="text-[#1a1a1a] text-right truncate max-w-[220px]">{orderSuccess.productName}</strong>
                             </div>
-                            <div className="flex justify-between border-b pb-2">
-                                <span className="text-gray-500 font-medium">Quantity:</span>
-                                <span className="text-gray-800 font-bold">{orderSuccess.qty} Unit(s)</span>
+                            <div className="flex justify-between border-b border-gray-200/80 pb-2">
+                                <span className="text-[#616161] font-medium">Quantity:</span>
+                                <span className="text-[#1a1a1a] font-semibold">{orderSuccess.qty} Unit(s)</span>
                             </div>
-                            <div className="flex justify-between border-b pb-2">
-                                <span className="text-gray-500 font-medium">Payment Mode:</span>
-                                <span className="font-bold text-gray-800">UPI / Bank Transfer</span>
+                            <div className="flex justify-between border-b border-gray-200/80 pb-2">
+                                <span className="text-[#616161] font-medium">Payment Mode:</span>
+                                <span className="font-semibold text-[#1a1a1a]">UPI / Bank Transfer</span>
                             </div>
                             {formData.utrNumber && (
-                                <div className="flex justify-between border-b pb-2">
-                                    <span className="text-gray-500 font-medium">Payment UTR ID:</span>
-                                    <span className="font-mono font-bold text-[#2874f0]">{formData.utrNumber}</span>
+                                <div className="flex justify-between border-b border-gray-200/80 pb-2">
+                                    <span className="text-[#616161] font-medium">Payment UTR ID:</span>
+                                    <span className="font-mono font-semibold text-[#0078D4]">{formData.utrNumber}</span>
                                 </div>
                             )}
-                            <div className="flex justify-between border-b pb-2">
-                                <span className="text-gray-500 font-medium">Delivery Destination:</span>
-                                <span className="text-gray-800 text-right truncate max-w-[220px]">
+                            <div className="flex justify-between border-b border-gray-200/80 pb-2">
+                                <span className="text-[#616161] font-medium">Delivery Destination:</span>
+                                <span className="text-[#1a1a1a] text-right truncate max-w-[220px]">
                                     {formData.city} ({formData.pincode})
                                 </span>
                             </div>
-                            <div className="flex justify-between pt-1 text-sm font-bold">
-                                <span>Total Payable Amount:</span>
-                                <strong className="text-base text-emerald-600 font-black">
+                            <div className="flex justify-between pt-1 text-sm font-semibold">
+                                <span className="text-[#1a1a1a]">Total Payable Amount:</span>
+                                <strong className="text-base text-emerald-700 font-semibold">
                                     ₹{orderSuccess.totalAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                 </strong>
                             </div>
                         </div>
 
                         {/* Success Dynamic QR Code */}
-                        <div className="bg-blue-50/60 rounded-xl p-4 border border-blue-200 max-w-lg mx-auto flex flex-col sm:flex-row items-center gap-4 text-left">
-                            <div className="p-2 bg-white rounded-lg border-2 border-[#2874f0] shadow-xs shrink-0">
+                        <div className="bg-[#EEF5FC] rounded-xl p-4 border border-[#0078D4]/20 max-w-lg mx-auto flex flex-col sm:flex-row items-center gap-4 text-left">
+                            <div className="p-2 bg-white rounded-xl border border-[#0078D4]/30 shadow-xs shrink-0">
                                 <img
                                     src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=${encodeURIComponent(`upi://pay?pa=${encodeURIComponent(upiPa)}&pn=${encodeURIComponent(upiPn)}&tn=${encodeURIComponent(upiTn)}&am=${orderSuccess.totalAmount.toFixed(2)}&cu=INR`)}`}
                                     alt="UPI QR Code"
@@ -490,20 +491,20 @@ function BuyNowPageContent() {
                                 />
                             </div>
                             <div className="space-y-1.5 text-xs flex-1">
-                                <div className="font-bold text-gray-900 flex items-center gap-1.5">
-                                    <QrCode className="w-4 h-4 text-[#2874f0]" /> Scan & Complete Payment
+                                <div className="font-semibold text-[#1a1a1a] flex items-center gap-1.5">
+                                    <QrCode className="w-4 h-4 text-[#0078D4]" /> Scan &amp; Complete Payment
                                 </div>
-                                <p className="text-[11px] text-gray-600">
+                                <p className="text-[11px] text-[#616161]">
                                     Scan with Google Pay, PhonePe, Paytm, or Kotak 811.
                                 </p>
                                 <div className="flex items-center gap-2 pt-1">
-                                    <code className="font-mono font-bold text-[11px] text-[#2874f0] bg-white px-2 py-0.5 rounded border border-blue-200">
+                                    <code className="font-mono font-semibold text-[11px] text-[#0078D4] bg-white px-2.5 py-0.5 rounded-full border border-[#0078D4]/20">
                                         {upiPa}
                                     </code>
                                     <button
                                         type="button"
                                         onClick={handleCopyUpi}
-                                        className="px-2 py-1 bg-white hover:bg-gray-100 text-gray-700 rounded text-[10px] font-bold border border-gray-200 flex items-center gap-1 transition-colors cursor-pointer"
+                                        className="px-2.5 py-1 bg-white hover:bg-gray-100 text-[#262626] rounded-full text-[10px] font-medium border border-gray-200 flex items-center gap-1 transition-colors cursor-pointer"
                                     >
                                         {copiedUpi ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                                         {copiedUpi ? "Copied" : "Copy"}
@@ -512,21 +513,21 @@ function BuyNowPageContent() {
                             </div>
                         </div>
 
-                        <p className="text-xs text-gray-500 max-w-md mx-auto leading-relaxed">
-                            A confirmation email and tax invoice copy have been sent to <strong>{formData.email}</strong>. Our dispatch executive will contact you at <strong>{formData.phone}</strong> for delivery coordination.
+                        <p className="text-xs text-[#616161] max-w-md mx-auto leading-relaxed">
+                            A confirmation email and tax invoice copy have been sent to <strong className="text-[#1a1a1a]">{formData.email}</strong>. Our dispatch executive will contact you at <strong className="text-[#1a1a1a]">{formData.phone}</strong> for delivery coordination.
                         </p>
 
                         <div className="pt-3 flex flex-wrap justify-center gap-3">
                             <Link
                                 href={`/track-order?orderRef=${orderSuccess.orderId}`}
-                                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider rounded shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                                className="px-6 py-2.5 bg-[#04163b] hover:bg-[#0078D4] text-white text-xs font-medium rounded-full shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                                 <Truck className="w-4 h-4" /> Track Order Status Live
                             </Link>
 
                             <Link
                                 href="/products"
-                                className="px-6 py-2.5 bg-[#2874f0] hover:bg-[#1a5bc7] text-white text-xs font-bold uppercase tracking-wider rounded shadow-xs transition-colors cursor-pointer"
+                                className="px-6 py-2.5 bg-[#0078D4] hover:bg-[#106ebe] text-white text-xs font-medium rounded-full shadow-xs transition-colors cursor-pointer"
                             >
                                 Browse More Products
                             </Link>
@@ -534,15 +535,15 @@ function BuyNowPageContent() {
                     </div>
                 ) : (
                     /* ========================================================================= */
-                    /* STEP 1 & 2: TWO-COLUMN CHECKOUT LAYOUT                                    */
+                    /* STEP 1, 2 & 3: TWO-COLUMN CHECKOUT LAYOUT                                 */
                     /* ========================================================================= */
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        {/* LEFT COLUMN (Forms & OTP) */}
+                        {/* LEFT COLUMN (Forms, OTP & Payment) */}
                         <div className="lg:col-span-8 space-y-5">
                             {/* Selected Product Card */}
-                            <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-16 h-16 bg-gray-50 rounded border border-gray-200 p-1.5 flex items-center justify-center shrink-0">
+                            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div className="flex items-center gap-3.5">
+                                    <div className="w-16 h-16 bg-[#F5F5F7] rounded-xl border border-gray-200/70 p-1.5 flex items-center justify-center shrink-0">
                                         <img
                                             src={
                                                 (product.images && product.images[0]) ||
@@ -554,20 +555,20 @@ function BuyNowPageContent() {
                                         />
                                     </div>
                                     <div>
-                                        <span className="text-[10px] font-bold text-[#2874f0] uppercase tracking-wider bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
+                                        <span className="text-[10px] font-semibold text-[#0078D4] uppercase tracking-wider bg-[#0078D4]/10 px-2.5 py-0.5 rounded-full">
                                             {product.category || "Hardware"}
                                         </span>
-                                        <h2 className="text-sm sm:text-base font-bold text-gray-900 mt-1 line-clamp-1">
+                                        <h2 className="text-sm sm:text-base font-semibold text-[#1a1a1a] mt-1 line-clamp-1">
                                             {product.name}
                                         </h2>
                                         <div className="flex items-center flex-wrap gap-2 mt-0.5">
-                                            <span className="text-base font-black text-gray-900">
+                                            <span className="text-base font-semibold text-[#1a1a1a]">
                                                 ₹{unitPrice.toLocaleString("en-IN")}
                                             </span>
-                                            <span className="text-[11px] text-gray-500 font-medium">
+                                            <span className="text-[11px] text-[#616161] font-medium">
                                                 (Incl. GST)
                                             </span>
-                                            <span className="text-[11px] text-emerald-600 font-bold">
+                                            <span className="text-[11px] text-emerald-700 font-semibold">
                                                 ✓ In Stock (Express Dispatch)
                                             </span>
                                         </div>
@@ -575,24 +576,24 @@ function BuyNowPageContent() {
                                 </div>
 
                                 <div className="flex items-center gap-3 self-end sm:self-center">
-                                    <span className="text-xs font-bold text-gray-600">Quantity:</span>
-                                    <div className="flex items-center border border-gray-300 rounded bg-white overflow-hidden shadow-2xs">
+                                    <span className="text-xs font-medium text-[#616161]">Quantity:</span>
+                                    <div className="flex items-center border border-gray-200/80 rounded-full bg-white overflow-hidden shadow-2xs">
                                         <button
                                             type="button"
                                             onClick={() => setQty((prev) => Math.max(1, prev - 1))}
                                             disabled={qty <= 1 || step !== "details"}
-                                            className="px-3 py-1.5 text-sm font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-40 cursor-pointer"
+                                            className="px-3 py-1.5 text-sm font-semibold text-[#262626] hover:bg-[#F5F5F7] disabled:opacity-40 cursor-pointer"
                                         >
                                             -
                                         </button>
-                                        <span className="px-3.5 py-1.5 text-xs font-bold text-gray-900 border-x border-gray-200 bg-gray-50/50">
+                                        <span className="px-3.5 py-1.5 text-xs font-semibold text-[#1a1a1a] border-x border-gray-200/80 bg-[#F5F5F7]/60">
                                             {qty}
                                         </span>
                                         <button
                                             type="button"
                                             onClick={() => setQty((prev) => prev + 1)}
                                             disabled={step !== "details"}
-                                            className="px-3 py-1.5 text-sm font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-40 cursor-pointer"
+                                            className="px-3 py-1.5 text-sm font-semibold text-[#262626] hover:bg-[#F5F5F7] disabled:opacity-40 cursor-pointer"
                                         >
                                             +
                                         </button>
@@ -601,22 +602,22 @@ function BuyNowPageContent() {
                             </div>
 
                             {step === "otp" ? (
-                                <div className="bg-white rounded-lg p-6 sm:p-8 border-2 border-[#2874f0] shadow-md space-y-5 animate-in fade-in-50">
+                                <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#0078D4]/30 shadow-sm space-y-5 animate-in fade-in-50">
                                     <div className="text-center space-y-1.5">
-                                        <div className="w-12 h-12 rounded-full bg-[#2874f0]/10 text-[#2874f0] flex items-center justify-center mx-auto mb-2">
+                                        <div className="w-12 h-12 rounded-full bg-[#0078D4]/10 text-[#0078D4] flex items-center justify-center mx-auto mb-2">
                                             <KeyRound className="w-6 h-6" />
                                         </div>
-                                        <h3 className="text-lg font-bold text-gray-900">
+                                        <h3 className="text-lg font-semibold text-[#1a1a1a]">
                                             Step 2: Enter 7-Digit Email OTP
                                         </h3>
-                                        <p className="text-xs text-gray-500">
+                                        <p className="text-xs text-[#616161]">
                                             We have sent a 7-digit security OTP to verify your booking:<br />
-                                            <strong className="text-gray-900 font-bold text-sm">{formData.email}</strong>
+                                            <strong className="text-[#1a1a1a] font-semibold text-sm">{formData.email}</strong>
                                         </p>
                                     </div>
 
                                     {otpError && (
-                                        <div className="p-3 bg-rose-50 border border-rose-200 rounded text-rose-700 text-xs font-bold text-center flex items-center justify-center gap-1.5">
+                                        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-semibold text-center flex items-center justify-center gap-1.5">
                                             <AlertCircle className="w-4 h-4 shrink-0" />
                                             <span>{otpError}</span>
                                         </div>
@@ -624,7 +625,7 @@ function BuyNowPageContent() {
 
                                     <form onSubmit={handleVerifyOtp} className="space-y-4 max-w-sm mx-auto">
                                         <div className="space-y-1.5 text-center">
-                                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                            <label className="block text-xs font-semibold text-[#262626] uppercase tracking-wider">
                                                 7-Digit OTP Code
                                             </label>
                                             <input
@@ -639,9 +640,9 @@ function BuyNowPageContent() {
                                                     setEnteredOtp(val);
                                                     setOtpError("");
                                                 }}
-                                                className="w-full text-center tracking-[8px] text-2xl font-mono font-black py-3 px-4 bg-gray-50 border-2 border-[#2874f0] rounded focus:bg-white outline-none text-[#2874f0]"
+                                                className="w-full text-center tracking-[8px] text-2xl font-mono font-semibold py-3 px-4 bg-[#F5F5F7] border border-[#0078D4]/40 rounded-xl focus:bg-white focus:border-[#0078D4] outline-none text-[#0078D4]"
                                             />
-                                            <p className="text-[11px] text-gray-400">
+                                            <p className="text-[11px] text-[#616161]">
                                                 Enter the 7 numbers received on your email.
                                             </p>
                                         </div>
@@ -650,13 +651,13 @@ function BuyNowPageContent() {
                                             <button
                                                 type="button"
                                                 onClick={() => setStep("details")}
-                                                className="text-gray-500 hover:text-gray-900 font-medium cursor-pointer"
+                                                className="text-[#616161] hover:text-[#1a1a1a] font-medium cursor-pointer"
                                             >
                                                 ← Edit Delivery Details
                                             </button>
 
                                             {otpTimer > 0 ? (
-                                                <span className="text-gray-500 flex items-center gap-1 font-mono text-[11px]">
+                                                <span className="text-[#616161] flex items-center gap-1 font-mono text-[11px]">
                                                     <Clock className="w-3.5 h-3.5 text-gray-400" />
                                                     Resend in {otpTimer}s
                                                 </span>
@@ -665,7 +666,7 @@ function BuyNowPageContent() {
                                                     type="button"
                                                     onClick={handleResendOtp}
                                                     disabled={isSendingOtp}
-                                                    className="text-[#2874f0] font-bold hover:underline cursor-pointer"
+                                                    className="text-[#0078D4] font-semibold hover:underline cursor-pointer"
                                                 >
                                                     {isSendingOtp ? "Sending..." : "Resend OTP"}
                                                 </button>
@@ -675,7 +676,7 @@ function BuyNowPageContent() {
                                         <button
                                             type="submit"
                                             disabled={isVerifyingOtp || enteredOtp.length !== 7}
-                                            className="w-full py-3.5 bg-[#fb641b] hover:bg-[#e85b17] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                                            className="w-full py-3 bg-[#0078D4] hover:bg-[#106ebe] disabled:opacity-50 text-white font-medium text-xs rounded-full shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                                         >
                                             <CheckCircle2 className="w-4 h-4" />
                                             {isVerifyingOtp ? "Verifying OTP..." : "Verify OTP & Proceed to Payment →"}
@@ -683,165 +684,141 @@ function BuyNowPageContent() {
                                     </form>
                                 </div>
                             ) : step === "payment" ? (
-                                <div className="bg-white rounded-lg p-5 sm:p-6 border-2 border-[#2874f0] shadow-md space-y-5 animate-in fade-in-50">
-                                    <div className="flex items-center justify-between border-b pb-3">
+                                <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#0078D4]/30 shadow-sm space-y-5 animate-in fade-in-50">
+                                    <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                                         <div>
-                                            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
-                                                <CreditCard className="w-4 h-4 text-[#2874f0]" />
-                                                Step 3: Instant UPI Payment & UTR Entry
+                                            <h3 className="text-sm font-semibold text-[#1a1a1a] flex items-center gap-2">
+                                                <CreditCard className="w-4 h-4 text-[#0078D4]" />
+                                                Pay via UPI
                                             </h3>
-                                            <p className="text-[11px] text-gray-500 mt-0.5">
-                                                Email verified ({formData.email}) • Scan QR or pay via UPI App
+                                            <p className="text-xs text-[#616161] mt-0.5">
+                                                Scan the QR code or pay directly using any UPI app
                                             </p>
                                         </div>
-                                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
-                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> OTP Verified
+                                        <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80 flex items-center gap-1">
+                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Verified
                                         </span>
                                     </div>
 
-                                    <div className="bg-linear-to-br from-slate-50 to-blue-50/50 rounded-xl p-4 sm:p-5 border border-blue-100">
+                                    <div className="bg-[#F5F5F7]/70 rounded-xl p-4 sm:p-5 border border-gray-200/80 space-y-4">
                                         <div className="flex flex-col sm:flex-row items-center gap-5">
                                             <div className="shrink-0 flex flex-col items-center">
-                                                <div className="relative p-2.5 bg-white rounded-xl border-2 border-[#2874f0] shadow-sm">
+                                                <div className="p-2.5 bg-white rounded-xl border border-gray-200/80 shadow-xs">
                                                     <img
                                                         src={dynamicQrUrl}
-                                                        alt="Dynamic UPI QR Code"
-                                                        className="w-40 h-40 sm:w-44 sm:h-44 object-contain rounded"
+                                                        alt="UPI QR Code"
+                                                        className="w-36 h-36 sm:w-40 sm:h-40 object-contain rounded"
                                                     />
-                                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white/95 px-2 py-0.5 rounded shadow text-[9px] font-black text-[#2874f0] border border-blue-200 pointer-events-none">
-                                                        UPI QR
-                                                    </div>
                                                 </div>
-                                                <span className="text-[10px] text-gray-500 font-semibold mt-1.5 flex items-center gap-1">
-                                                    <QrCode className="w-3 h-3 text-[#2874f0]" /> Scan & Pay via any UPI App
+                                                <span className="text-[11px] text-[#616161] font-medium mt-1.5 flex items-center gap-1">
+                                                    <QrCode className="w-3 h-3 text-[#0078D4]" /> Scan to pay
                                                 </span>
                                             </div>
 
-                                            <div className="flex-1 space-y-2.5 w-full text-center sm:text-left">
+                                            <div className="flex-1 space-y-3 w-full text-center sm:text-left">
                                                 <div>
-                                                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Dynamic Payable Amount</span>
-                                                    <div className="text-2xl font-black text-gray-900 tracking-tight">
+                                                    <span className="text-[11px] font-medium text-[#616161]">Amount to Pay</span>
+                                                    <div className="text-2xl font-semibold text-[#1a1a1a] tracking-tight">
                                                         ₹{totalAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                     </div>
-                                                    <p className="text-[10px] text-emerald-600 font-medium">
-                                                        ✓ Exact amount for {qty} Unit{qty > 1 ? "s" : ""} (Incl. GST & Express Shipping)
-                                                    </p>
                                                 </div>
 
-                                                <div className="bg-white p-3 rounded-lg border border-gray-200 space-y-1.5 text-xs text-left">
-                                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                                                        <span className="text-gray-500 text-[11px]">Payee Name:</span>
-                                                        <strong className="text-gray-900 font-bold text-[11px] text-right truncate">
+                                                <div className="bg-white px-3.5 py-2.5 rounded-xl border border-gray-200/80 flex items-center justify-between gap-3 text-xs">
+                                                    <div className="text-left min-w-0 space-y-1">
+                                                        <p className="text-[11px] font-medium text-[#1a1a1a] truncate" title={upiPn}>
                                                             {upiPn}
-                                                        </strong>
-                                                    </div>
-
-                                                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-100">
-                                                        <span className="text-gray-500 text-[11px]">UPI VPA:</span>
+                                                        </p>
                                                         <div className="flex items-center gap-1.5">
-                                                            <code className="font-mono font-bold text-xs text-[#2874f0] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                                                            <span className="text-[11px] text-[#616161]">UPI ID:</span>
+                                                            <code className="font-mono font-semibold text-xs text-[#0078D4]">
                                                                 {upiPa}
                                                             </code>
-                                                            <button
-                                                                type="button"
-                                                                onClick={handleCopyUpi}
-                                                                className="px-2 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
-                                                                title="Copy UPI ID"
-                                                            >
-                                                                {copiedUpi ? (
-                                                                    <>
-                                                                        <Check className="w-3 h-3 text-emerald-600" />
-                                                                        <span className="text-emerald-600">Copied</span>
-                                                                    </>
-                                                                ) : (
-                                                                    <>
-                                                                        <Copy className="w-3 h-3" />
-                                                                        <span>Copy</span>
-                                                                    </>
-                                                                )}
-                                                            </button>
                                                         </div>
                                                     </div>
-
-                                                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-gray-100 text-[11px]">
-                                                        <span className="text-gray-500">Transaction Note:</span>
-                                                        <span className="font-mono text-gray-700 font-medium">{upiTn}</span>
-                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={handleCopyUpi}
+                                                        className="px-3 py-1.5 bg-[#F5F5F7] hover:bg-gray-200/70 text-[#262626] rounded-full text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                                                        title="Copy UPI ID"
+                                                    >
+                                                        {copiedUpi ? (
+                                                            <>
+                                                                <Check className="w-3 h-3 text-emerald-600" />
+                                                                <span className="text-emerald-700">Copied</span>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Copy className="w-3 h-3" />
+                                                                <span>Copy</span>
+                                                            </>
+                                                        )}
+                                                    </button>
                                                 </div>
 
-                                                <div className="flex flex-col sm:flex-row items-center gap-2 pt-0.5">
+                                                <div>
                                                     <a
                                                         href={dynamicUpiUrl}
-                                                        className="w-full sm:w-auto px-4 py-2 bg-[#2874f0] hover:bg-[#1a5bc7] text-white text-xs font-bold rounded-lg shadow-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                                                        className="inline-flex w-full sm:w-auto px-5 py-2 bg-[#0078D4] hover:bg-[#106ebe] text-white text-xs font-medium rounded-full shadow-xs items-center justify-center gap-1.5 transition-colors cursor-pointer"
                                                     >
-                                                        <Smartphone className="w-3.5 h-3.5" /> Pay with UPI App (Mobile)
+                                                        <Smartphone className="w-3.5 h-3.5" /> Pay with UPI App
                                                     </a>
-                                                    <span className="text-[10px] text-gray-500">
-                                                        GPay • PhonePe • Paytm • Kotak 811 • BHIM
-                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div className="mt-4 pt-3.5 border-t border-blue-100/90">
-                                            <label className="block text-[11px] font-bold text-gray-800 mb-1 flex items-center justify-between">
-                                                <span className="flex items-center gap-1.5">
-                                                    <FileText className="w-3.5 h-3.5 text-[#2874f0]" />
-                                                    UPI Transaction Reference / UTR Number (Optional / Post-Payment)
-                                                </span>
-                                                <span className="text-[10px] text-gray-500 font-mono font-normal">12-Digit Ref ID</span>
+                                        <div className="pt-3.5 border-t border-gray-200/80">
+                                            <label className="block text-xs font-medium text-[#262626] mb-1.5 flex items-center justify-between">
+                                                <span>UTR / Reference Number</span>
+                                                <span className="text-[11px] text-[#616161] font-normal">Optional</span>
                                             </label>
                                             <input
                                                 type="text"
                                                 maxLength={32}
-                                                placeholder="e.g. 423589123456 (Enter 12-digit UTR / Ref No from GPay / PhonePe / Paytm / Bank)"
+                                                placeholder="Enter 12-digit UTR number after payment"
                                                 value={formData.utrNumber}
                                                 onChange={(e) => setFormData({ ...formData, utrNumber: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 bg-white border border-blue-200 rounded-lg text-xs focus:bg-white focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-gray-900 font-mono tracking-wide placeholder:font-sans placeholder:text-gray-400 shadow-2xs"
+                                                className="w-full px-3.5 py-2.5 bg-white border border-gray-200/80 rounded-xl text-xs focus:border-[#0078D4] focus:ring-1 focus:ring-[#0078D4] outline-none text-[#1a1a1a] font-mono tracking-wide placeholder:font-sans placeholder:text-gray-400"
                                             />
-                                            <p className="text-[10px] text-gray-500 mt-1">
-                                                💡 Payment complete karne ke baad mila hua 12-digit UTR No yahan daal sakte hain jisse order instant verify ho jaye.
-                                            </p>
                                         </div>
                                     </div>
 
-                                    <form onSubmit={handleCompleteOrder} className="space-y-3 pt-2">
+                                    <form onSubmit={handleCompleteOrder} className="space-y-2.5 pt-1">
                                         <button
                                             type="submit"
                                             disabled={isCompletingOrder}
-                                            className="w-full py-3.5 bg-[#fb641b] hover:bg-[#e85b17] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                                            className="w-full py-3 bg-[#04163b] hover:bg-[#0078D4] disabled:opacity-50 text-white font-medium text-xs rounded-full shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                                         >
-                                            <Zap className="w-4 h-4 fill-white" />
-                                            {isCompletingOrder ? "Confirming Order Booking..." : "Confirm & Place Order →"}
+                                            <Zap className="w-4 h-4" />
+                                            {isCompletingOrder ? "Confirming Order..." : "Confirm & Place Order"}
                                         </button>
 
                                         <button
                                             type="button"
                                             onClick={() => setStep("otp")}
-                                            className="text-xs text-gray-500 hover:text-gray-900 block text-center mx-auto cursor-pointer"
+                                            className="text-xs text-[#616161] hover:text-[#1a1a1a] block text-center mx-auto cursor-pointer"
                                         >
-                                            ← Back to OTP Verification
+                                            ← Back
                                         </button>
                                     </form>
                                 </div>
                             ) : (
                                 <form onSubmit={handleSendBookingOtp} className="space-y-5">
-                                    <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-xs space-y-4">
-                                        <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2 border-b pb-2">
-                                            <MapPin className="w-4 h-4 text-[#2874f0]" />
-                                            1. Delivery Destination & Contact Details
+                                    <div className="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-xs space-y-4">
+                                        <h3 className="text-xs font-semibold text-[#1a1a1a] uppercase tracking-wider flex items-center gap-2 border-b border-gray-100 pb-2.5">
+                                            <MapPin className="w-4 h-4 text-[#0078D4]" />
+                                            1. Delivery Destination &amp; Contact Details
                                         </h3>
 
                                         {otpError && (
-                                            <div className="p-3 bg-rose-50 border border-rose-200 rounded text-rose-700 text-xs font-bold flex items-center gap-2">
+                                            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-semibold flex items-center gap-2">
                                                 <AlertCircle className="w-4 h-4 shrink-0" />
                                                 <span>{otpError}</span>
                                             </div>
                                         )}
 
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                                             <div>
-                                                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                                                <label className="block text-[11px] font-semibold text-[#262626] mb-1">
                                                     Full Customer Name *
                                                 </label>
                                                 <input
@@ -850,12 +827,12 @@ function BuyNowPageContent() {
                                                     placeholder="e.g. Abhishek Kumar"
                                                     value={formData.name}
                                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                                    className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-900"
+                                                    className="w-full px-3.5 py-2.5 bg-[#F5F5F7]/70 border border-gray-200/80 rounded-xl text-xs focus:bg-white focus:border-[#0078D4] outline-none text-[#1a1a1a]"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                                                <label className="block text-[11px] font-semibold text-[#262626] mb-1">
                                                     Mobile Number (WhatsApp) *
                                                 </label>
                                                 <input
@@ -864,14 +841,14 @@ function BuyNowPageContent() {
                                                     placeholder="e.g. 9876543210"
                                                     value={formData.phone}
                                                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                                    className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-900"
+                                                    className="w-full px-3.5 py-2.5 bg-[#F5F5F7]/70 border border-gray-200/80 rounded-xl text-xs focus:bg-white focus:border-[#0078D4] outline-none text-[#1a1a1a]"
                                                 />
                                             </div>
 
                                             <div className="sm:col-span-2">
-                                                <label className="block text-[11px] font-bold text-gray-700 mb-1 flex items-center justify-between">
+                                                <label className="block text-[11px] font-semibold text-[#262626] mb-1 flex items-center justify-between">
                                                     <span>Email Address *</span>
-                                                    <span className="text-[#2874f0] text-[10px] font-normal">Instant verification code sent here</span>
+                                                    <span className="text-[#0078D4] text-[10px] font-normal">Instant verification code sent here</span>
                                                 </label>
                                                 <input
                                                     type="email"
@@ -879,12 +856,12 @@ function BuyNowPageContent() {
                                                     placeholder="e.g. abhishek@company.com"
                                                     value={formData.email}
                                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                                    className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-900 font-medium"
+                                                    className="w-full px-3.5 py-2.5 bg-[#F5F5F7]/70 border border-gray-200/80 rounded-xl text-xs focus:bg-white focus:border-[#0078D4] outline-none text-[#1a1a1a] font-medium"
                                                 />
                                             </div>
 
                                             <div className="sm:col-span-2">
-                                                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                                                <label className="block text-[11px] font-semibold text-[#262626] mb-1">
                                                     Full Delivery Address (Street / Flat / Landmark) *
                                                 </label>
                                                 <textarea
@@ -893,12 +870,12 @@ function BuyNowPageContent() {
                                                     placeholder="e.g. Office #402, 4th Floor, Tech Hub Building, Industrial Area"
                                                     value={formData.address}
                                                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                                                    className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-900"
+                                                    className="w-full px-3.5 py-2.5 bg-[#F5F5F7]/70 border border-gray-200/80 rounded-xl text-xs focus:bg-white focus:border-[#0078D4] outline-none text-[#1a1a1a]"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                                                <label className="block text-[11px] font-semibold text-[#262626] mb-1">
                                                     City / Town *
                                                 </label>
                                                 <input
@@ -907,12 +884,12 @@ function BuyNowPageContent() {
                                                     placeholder="e.g. Patna / Mumbai / Delhi"
                                                     value={formData.city}
                                                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                                                    className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-900"
+                                                    className="w-full px-3.5 py-2.5 bg-[#F5F5F7]/70 border border-gray-200/80 rounded-xl text-xs focus:bg-white focus:border-[#0078D4] outline-none text-[#1a1a1a]"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                                                <label className="block text-[11px] font-semibold text-[#262626] mb-1">
                                                     Pincode *
                                                 </label>
                                                 <input
@@ -922,12 +899,12 @@ function BuyNowPageContent() {
                                                     placeholder="e.g. 800001"
                                                     value={formData.pincode}
                                                     onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
-                                                    className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-900"
+                                                    className="w-full px-3.5 py-2.5 bg-[#F5F5F7]/70 border border-gray-200/80 rounded-xl text-xs focus:bg-white focus:border-[#0078D4] outline-none text-[#1a1a1a]"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                                                <label className="block text-[11px] font-semibold text-[#262626] mb-1">
                                                     State (Optional)
                                                 </label>
                                                 <input
@@ -935,12 +912,12 @@ function BuyNowPageContent() {
                                                     placeholder="e.g. Bihar / Maharashtra"
                                                     value={formData.state}
                                                     onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                                                    className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-900"
+                                                    className="w-full px-3.5 py-2.5 bg-[#F5F5F7]/70 border border-gray-200/80 rounded-xl text-xs focus:bg-white focus:border-[#0078D4] outline-none text-[#1a1a1a]"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                                                <label className="block text-[11px] font-semibold text-[#262626] mb-1">
                                                     Company Name (Optional)
                                                 </label>
                                                 <input
@@ -948,12 +925,12 @@ function BuyNowPageContent() {
                                                     placeholder="e.g. Sharma Tech Ltd"
                                                     value={formData.company}
                                                     onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                                                    className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-900"
+                                                    className="w-full px-3.5 py-2.5 bg-[#F5F5F7]/70 border border-gray-200/80 rounded-xl text-xs focus:bg-white focus:border-[#0078D4] outline-none text-[#1a1a1a]"
                                                 />
                                             </div>
 
                                             <div className="sm:col-span-2">
-                                                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                                                <label className="block text-[11px] font-semibold text-[#262626] mb-1">
                                                     GSTIN Number (Optional for Tax Credit)
                                                 </label>
                                                 <input
@@ -961,7 +938,7 @@ function BuyNowPageContent() {
                                                     placeholder="e.g. 27AAAAA0000A1Z5"
                                                     value={formData.gstin}
                                                     onChange={(e) => setFormData({ ...formData, gstin: e.target.value })}
-                                                    className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-900 font-mono uppercase"
+                                                    className="w-full px-3.5 py-2.5 bg-[#F5F5F7]/70 border border-gray-200/80 rounded-xl text-xs focus:bg-white focus:border-[#0078D4] outline-none text-[#1a1a1a] font-mono uppercase"
                                                 />
                                             </div>
                                         </div>
@@ -970,9 +947,9 @@ function BuyNowPageContent() {
                                     <button
                                         type="submit"
                                         disabled={isSendingOtp}
-                                        className="w-full py-3.5 bg-[#fb641b] hover:bg-[#e85b17] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                                        className="w-full py-3.5 bg-[#04163b] hover:bg-[#0078D4] disabled:opacity-50 text-white font-medium text-xs rounded-full shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                                     >
-                                        <Zap className="w-4 h-4 fill-white" />
+                                        <Zap className="w-4 h-4" />
                                         {isSendingOtp ? "Sending 7-Digit OTP to Email..." : "Proceed to OTP Verification →"}
                                     </button>
                                 </form>
@@ -980,36 +957,36 @@ function BuyNowPageContent() {
                         </div>
 
                         <div className="lg:col-span-4 space-y-4 sticky top-20">
-                            <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-xs space-y-4 text-xs">
-                                <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider border-b pb-2 flex items-center justify-between">
+                            <div className="bg-white rounded-2xl p-5 border border-gray-200/80 shadow-xs space-y-4 text-xs">
+                                <h3 className="text-xs font-semibold text-[#1a1a1a] uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center justify-between">
                                     <span>Price Summary</span>
-                                    <span className="text-gray-400 font-normal">({qty} Unit{qty > 1 ? "s" : ""})</span>
+                                    <span className="text-[#616161] font-normal">({qty} Unit{qty > 1 ? "s" : ""})</span>
                                 </h3>
 
                                 <div className="space-y-2.5">
-                                    <div className="flex justify-between text-gray-600">
+                                    <div className="flex justify-between text-[#616161]">
                                         <span>Item Price ({qty} × ₹{unitPrice.toLocaleString("en-IN")}):</span>
-                                        <strong className="text-gray-900">₹{subtotal.toLocaleString("en-IN")}</strong>
+                                        <strong className="text-[#1a1a1a]">₹{subtotal.toLocaleString("en-IN")}</strong>
                                     </div>
-                                    <div className="flex justify-between text-gray-600">
+                                    <div className="flex justify-between text-[#616161]">
                                         <span>Nationwide Express Delivery:</span>
-                                        <span className="text-emerald-600 font-bold">FREE</span>
+                                        <span className="text-emerald-700 font-semibold">FREE</span>
                                     </div>
-                                    <div className="flex justify-between text-gray-600">
-                                        <span>Viros OEM Warranty:</span>
-                                        <span className="text-[#2874f0] font-bold">1 Year Included</span>
+                                    <div className="flex justify-between text-[#616161]">
+                                        <span>VIROS OEM Warranty:</span>
+                                        <span className="text-[#0078D4] font-semibold">1 Year Included</span>
                                     </div>
-                                    <div className="flex justify-between text-gray-600">
+                                    <div className="flex justify-between text-[#616161]">
                                         <span>7-Digit OTP Verification:</span>
-                                        <span className="text-blue-600 font-bold">Included</span>
+                                        <span className="text-[#0078D4] font-semibold">Included</span>
                                     </div>
 
-                                    <div className="border-t pt-3 flex justify-between items-baseline">
+                                    <div className="border-t border-gray-100 pt-3 flex justify-between items-baseline">
                                         <div>
-                                            <span className="text-sm font-bold text-gray-900 block">Total Amount:</span>
-                                            <span className="text-[10px] text-gray-400">Inclusive of all taxes</span>
+                                            <span className="text-sm font-semibold text-[#1a1a1a] block">Total Amount:</span>
+                                            <span className="text-[10px] text-[#616161]">Inclusive of all taxes</span>
                                         </div>
-                                        <span className="text-xl font-black text-[#fb641b]">
+                                        <span className="text-xl font-semibold text-[#04163b]">
                                             ₹{totalAmount.toLocaleString("en-IN")}
                                         </span>
                                     </div>
@@ -1017,18 +994,18 @@ function BuyNowPageContent() {
                             </div>
 
                             {/* Trust & Guarantee Strip */}
-                            <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-2xs space-y-2.5 text-xs text-gray-600">
+                            <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-xs space-y-2.5 text-xs text-[#616161]">
                                 <div className="flex items-start gap-2.5">
                                     <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                                    <span><strong>100% Genuine Guarantee:</strong> Direct OEM certified barcode & RFID hardware.</span>
+                                    <span><strong className="text-[#1a1a1a]">100% Genuine Guarantee:</strong> Direct OEM certified barcode &amp; RFID hardware.</span>
                                 </div>
                                 <div className="flex items-start gap-2.5">
-                                    <Truck className="w-4 h-4 text-[#2874f0] shrink-0 mt-0.5" />
-                                    <span><strong>Express Logistics:</strong> Safe shipping via Blue Dart, Delhivery, DTDC with live tracking.</span>
+                                    <Truck className="w-4 h-4 text-[#0078D4] shrink-0 mt-0.5" />
+                                    <span><strong className="text-[#1a1a1a]">Express Logistics:</strong> Safe shipping via Blue Dart, Delhivery, DTDC with live tracking.</span>
                                 </div>
                                 <div className="flex items-start gap-2.5">
-                                    <Phone className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
-                                    <span><strong>Direct Support:</strong> Call us at <strong>+91 8377929141</strong> for queries.</span>
+                                    <Phone className="w-4 h-4 text-[#0078D4] shrink-0 mt-0.5" />
+                                    <span><strong className="text-[#1a1a1a]">Direct Support:</strong> Call us at <strong className="text-[#1a1a1a]">+91 8377929141</strong> for queries.</span>
                                 </div>
                             </div>
                         </div>
@@ -1042,10 +1019,10 @@ function BuyNowPageContent() {
 export default function BuyNowPage() {
     return (
         <Suspense fallback={
-            <div className="min-h-screen bg-[#f1f3f6] flex items-center justify-center p-6">
+            <div className="min-h-screen bg-[#F9F7F1] flex items-center justify-center p-6">
                 <div className="text-center space-y-3">
-                    <RefreshCw className="w-8 h-8 text-[#2874f0] animate-spin mx-auto" />
-                    <p className="text-xs font-bold text-gray-600">Loading Buy Now Checkout Page...</p>
+                    <RefreshCw className="w-8 h-8 text-[#0078D4] animate-spin mx-auto" />
+                    <p className="text-xs font-semibold text-[#616161]">Loading Express Checkout...</p>
                 </div>
             </div>
         }>
