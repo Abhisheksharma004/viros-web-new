@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
+    AlertCircle,
     BarChart3,
+    Building2,
+    CheckCircle2,
     ChevronDown,
     ChevronUp,
     Eye,
@@ -11,6 +14,7 @@ import {
     FileText,
     Filter,
     Loader2,
+    RefreshCw,
     Search,
     X,
 } from "lucide-react";
@@ -49,7 +53,7 @@ const VARIANT_CONFIG: Record<WorkRecordsReportVariant, VariantConfig> = {
         loadingLabel: "Loading AMC reports…",
         emptyLabel: "No AMC work records yet.",
         loadErrorDefault: "Failed to load AMC reports",
-        viewRecordTitle: (id) => `AMC work record #${id}`,
+        viewRecordTitle: (id) => `AMC Work Record #${id}`,
         exportExcel: exportAmcReportToExcel,
         exportPdf: exportAmcReportToPdf,
     },
@@ -63,7 +67,7 @@ const VARIANT_CONFIG: Record<WorkRecordsReportVariant, VariantConfig> = {
         loadingLabel: "Loading Without AMC reports…",
         emptyLabel: "No Without AMC work records yet.",
         loadErrorDefault: "Failed to load Without AMC reports",
-        viewRecordTitle: (id) => `Without AMC work record #${id}`,
+        viewRecordTitle: (id) => `Without AMC Work Record #${id}`,
         exportExcel: exportWithoutAmcReportToExcel,
         exportPdf: exportWithoutAmcReportToPdf,
     },
@@ -139,6 +143,9 @@ type WorkRecordApiRow = {
 };
 
 const TABLE_COL_SPAN = 11;
+
+const FILTER_CONTROL_CLASS =
+    "w-full rounded-[10px] border border-gray-200 bg-[#F5F5F7]/70 px-3 py-1.5 text-xs sm:text-sm text-[#1a1a1a] placeholder:text-[#616161] outline-none transition focus:bg-white focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15";
 
 function str(value: unknown): string {
     return typeof value === "string" ? value.trim() : value === null || value === undefined ? "" : String(value).trim();
@@ -328,8 +335,37 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
     }, [config.apiPath, config.loadErrorDefault, variant]);
 
     useEffect(() => {
-        void loadRecords();
-    }, [loadRecords]);
+        let active = true;
+        const fetchInitial = async () => {
+            try {
+                const res = await fetch(config.apiPath, { cache: "no-store" });
+                const data = await res.json().catch(() => ({}));
+                if (!active) return;
+
+                if (!res.ok) {
+                    const msg = typeof (data as { message?: string }).message === "string"
+                        ? (data as { message: string }).message
+                        : config.loadErrorDefault;
+                    throw new Error(msg);
+                }
+
+                const rows = Array.isArray(data) ? (data as WorkRecordApiRow[]) : [];
+                setRecords(rows.map((row) => mapApiRow(row, variant)).filter((r) => r.id > 0));
+                setLoadError("");
+            } catch (err) {
+                if (!active) return;
+                setRecords([]);
+                setLoadError(err instanceof Error ? err.message : config.loadErrorDefault);
+            } finally {
+                if (active) setIsLoading(false);
+            }
+        };
+
+        void fetchInitial();
+        return () => {
+            active = false;
+        };
+    }, [config.apiPath, config.loadErrorDefault, variant]);
 
     const filterOptions = useMemo(() => {
         const companies = [...new Set(records.map((r) => r.companyName).filter(Boolean))].sort((a, b) =>
@@ -359,15 +395,31 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
         const companies = new Set(source.map((r) => r.companyName).filter(Boolean)).size;
         return [
             {
-                label: filtersActive ? "Matching records" : "Total records",
+                label: filtersActive ? "Matching Records" : "Total Records",
                 value: String(total),
-                tone: "text-[#0a2a5e]",
+                icon: config.icon,
+                iconTone: "bg-[#0078D4]/10 text-[#0078D4]",
             },
-            { label: "With user issue", value: String(withIssue), tone: "text-[#06b6d4]" },
-            { label: "With remarks", value: String(withRemarks), tone: "text-green-600" },
-            { label: "Companies", value: String(companies), tone: "text-gray-700" },
+            {
+                label: "With User Issue",
+                value: String(withIssue),
+                icon: AlertCircle,
+                iconTone: "bg-amber-50 text-amber-600",
+            },
+            {
+                label: "With Remarks",
+                value: String(withRemarks),
+                icon: CheckCircle2,
+                iconTone: "bg-emerald-50 text-emerald-600",
+            },
+            {
+                label: "Companies",
+                value: String(companies),
+                icon: Building2,
+                iconTone: "bg-[#0078D4]/10 text-[#0078D4]",
+            },
         ];
-    }, [records, filteredRecords, filtersActive]);
+    }, [records, filteredRecords, filtersActive, config.icon]);
 
     const updateFilter = <K extends keyof ReportFilters>(key: K, value: ReportFilters[K]) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
@@ -403,93 +455,125 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
     };
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-end">
-                <div className="flex flex-wrap items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => void runExportExcel(exportRows)}
-                        disabled={!canExport || exportBusy !== null}
-                        className="inline-flex items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
-                        title={canExport ? "Export all data to Excel" : "No data to export"}
-                    >
-                        {exportBusy === "excel" ? (
-                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                        ) : (
-                            <FileSpreadsheet className="h-4 w-4 text-green-700" aria-hidden />
-                        )}
-                        Export Excel
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => void runExportPdf(exportRows)}
-                        disabled={!canExport || exportBusy !== null}
-                        className="inline-flex items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
-                        title={canExport ? "Download all data as PDF" : "No data to export"}
-                    >
-                        {exportBusy === "pdf" ? (
-                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                        ) : (
-                            <FileText className="h-4 w-4 text-red-700" aria-hidden />
-                        )}
-                        Export PDF
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => void loadRecords()}
-                        disabled={isLoading || exportBusy !== null}
-                        className="inline-flex items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50 disabled:opacity-60"
-                    >
-                        {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                        Refresh
-                    </button>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {stats.map((s) => (
-                    <div
-                        key={s.label}
-                        className="rounded-md border border-gray-200 bg-white px-4 py-3 shadow-sm"
-                    >
-                        <p className="text-xs font-medium text-gray-500">{s.label}</p>
-                        <p className={`mt-1 text-xl font-bold ${s.tone}`}>{s.value}</p>
+        <div className="space-y-3.5 sm:space-y-4">
+            {/* Compact Hero Header Banner */}
+            <section className="relative overflow-hidden rounded-[14px] bg-[#04163b] text-white px-4 py-3.5 sm:px-5 sm:py-4 shadow-sm">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                    <div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0078D4]/25 border border-[#0078D4]/40 text-[#38bdf8] text-[10px] font-medium mb-1.5">
+                            Asset Management
+                        </span>
+                        <h2 className="text-lg sm:text-xl font-light text-white tracking-tight">
+                            {config.title}
+                        </h2>
+                        <p className="text-xs text-white/75 mt-0.5">{config.description}</p>
                     </div>
-                ))}
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => void runExportExcel(exportRows)}
+                            disabled={!canExport || exportBusy !== null}
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[36px] rounded-full border border-white/15 bg-white/10 hover:bg-white/20 px-3.5 py-1.5 text-xs font-normal text-white transition disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                            title={canExport ? "Export all data to Excel" : "No data to export"}
+                        >
+                            {exportBusy === "excel" ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                            ) : (
+                                <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-300" aria-hidden />
+                            )}
+                            <span>Export Excel</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => void runExportPdf(exportRows)}
+                            disabled={!canExport || exportBusy !== null}
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[36px] rounded-full border border-white/15 bg-white/10 hover:bg-white/20 px-3.5 py-1.5 text-xs font-normal text-white transition disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                            title={canExport ? "Download all data as PDF" : "No data to export"}
+                        >
+                            {exportBusy === "pdf" ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                            ) : (
+                                <FileText className="h-3.5 w-3.5 text-rose-300" aria-hidden />
+                            )}
+                            <span>Export PDF</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => void loadRecords()}
+                            disabled={isLoading || exportBusy !== null}
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[36px] rounded-full bg-[#0078D4] hover:bg-[#106ebe] px-4 py-1.5 text-xs font-medium text-white transition disabled:opacity-60 cursor-pointer"
+                        >
+                            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} aria-hidden />
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            {/* KPI Summary Cards */}
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {stats.map((s) => {
+                    const Icon = s.icon;
+                    return (
+                        <div
+                            key={s.label}
+                            className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 sm:p-4 shadow-xs flex items-start justify-between gap-3"
+                        >
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    {s.label}
+                                </p>
+                                <p className="mt-1 text-2xl sm:text-[26px] font-light tracking-tight text-[#1a1a1a]">
+                                    {isLoading ? (
+                                        <span className="inline-block w-8 h-7 bg-[#F5F5F7] animate-pulse rounded-[6px]" />
+                                    ) : (
+                                        s.value
+                                    )}
+                                </p>
+                            </div>
+                            <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${s.iconTone}`}>
+                                <Icon className="w-4 h-4" aria-hidden />
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
-            <div className="rounded-md border border-gray-200 bg-white shadow-sm overflow-hidden">
-                <div className="flex flex-wrap items-center justify-between gap-2 p-4">
+            {/* Collapsible Filter Panel */}
+            <div className="rounded-[14px] border border-gray-200/80 bg-white shadow-xs overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <button
                         type="button"
                         onClick={() => setFiltersOpen((open) => !open)}
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-gray-900 rounded-md hover:bg-gray-50 px-1 py-0.5 -ml-1 transition"
+                        className="inline-flex items-center gap-2 text-sm font-medium text-[#1a1a1a] rounded-[8px] hover:bg-[#F5F5F7] px-2 py-1 -ml-2 transition cursor-pointer"
                         aria-expanded={filtersOpen}
                         aria-controls={config.filtersId}
                     >
-                        <Filter className="h-4 w-4 text-[#06124f] shrink-0" aria-hidden />
-                        Filters
+                        <Filter className="h-4 w-4 text-[#0078D4] shrink-0" aria-hidden />
+                        <span>Filters</span>
                         {filtersOpen ? (
-                            <ChevronUp className="h-4 w-4 text-gray-500" aria-hidden />
+                            <ChevronUp className="h-4 w-4 text-[#616161]" aria-hidden />
                         ) : (
-                            <ChevronDown className="h-4 w-4 text-gray-500" aria-hidden />
+                            <ChevronDown className="h-4 w-4 text-[#616161]" aria-hidden />
                         )}
                     </button>
                     <div className="flex flex-wrap items-center gap-2">
                         {filtersActive && !filtersOpen ? (
-                            <span className="rounded-full bg-[#06124f]/10 px-2.5 py-1 text-xs font-semibold text-[#06124f]">
+                            <span className="rounded-full bg-[#0078D4]/10 border border-[#0078D4]/20 px-2.5 py-0.5 text-[11px] font-medium text-[#0078D4]">
                                 Filters active
                             </span>
                         ) : null}
                         {filtersActive && filtersOpen ? (
-                            <p className="text-xs text-gray-500">
+                            <p className="text-[11px] text-[#616161]">
                                 Showing {filteredRecords.length} of {records.length} records
                             </p>
                         ) : null}
                         <button
                             type="button"
                             onClick={() => setFiltersOpen((open) => !open)}
-                            className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50"
+                            className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-[#262626] transition hover:bg-[#F5F5F7] cursor-pointer"
                         >
                             {filtersOpen ? "Hide" : "Show"}
                         </button>
@@ -503,69 +587,70 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
                     }`}
                 >
                     <div className="min-h-0 overflow-hidden">
-                        <div className="space-y-4 border-t border-gray-100 px-4 pb-4 pt-4">
-                <div className="relative">
-                    <Search
-                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
-                        aria-hidden
-                    />
-                    <input
-                        type="search"
-                        value={filters.search}
-                        onChange={(e) => updateFilter("search", e.target.value)}
-                        placeholder="Search engineer, company, asset, tag, issue, remarks…"
-                        className="w-full rounded-md border border-gray-200 py-2.5 pl-10 pr-3 text-sm text-gray-800 outline-none transition focus:border-[#06124f]/40 focus:ring-2 focus:ring-[#06124f]/10"
-                    />
+                        <div className="space-y-3 border-t border-gray-100 px-4 pb-4 pt-3.5">
+                            <div className="relative">
+                                <Search
+                                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#616161]"
+                                    aria-hidden
+                                />
+                                <input
+                                    type="search"
+                                    value={filters.search}
+                                    onChange={(e) => updateFilter("search", e.target.value)}
+                                    placeholder="Search engineer, company, asset, tag, issue, remarks…"
+                                    className={`${FILTER_CONTROL_CLASS} pl-8`}
+                                />
                             </div>
 
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                                 <FilterSelect
-                        label="Company"
-                        value={filters.company}
-                        onChange={(v) => updateFilter("company", v)}
-                        options={filterOptions.companies}
-                    />
-                    <FilterSelect
-                        label="Engineer name"
-                        value={filters.engineer}
-                        onChange={(v) => updateFilter("engineer", v)}
-                        options={filterOptions.engineerKeys}
-                        formatOption={(key) => engineerLabel(key, records)}
-                    />
-                    <FilterSelect
-                        label="Category"
-                        value={filters.category}
-                        onChange={(v) => updateFilter("category", v)}
-                        options={filterOptions.categories}
-                    />
-                    <FilterDate
-                        label="Issue date from"
-                        value={filters.issueDateFrom}
-                        onChange={(v) => updateFilter("issueDateFrom", v)}
-                    />
-                    <FilterDate
-                        label="Issue date to"
-                        value={filters.issueDateTo}
-                        onChange={(v) => updateFilter("issueDateTo", v)}
-                    />
-                    <FilterDate
-                        label="Remarks saved from"
-                        value={filters.remarksDateFrom}
-                        onChange={(v) => updateFilter("remarksDateFrom", v)}
-                    />
-                    <FilterDate
-                        label="Remarks saved to"
-                        value={filters.remarksDateTo}
-                        onChange={(v) => updateFilter("remarksDateTo", v)}
-                    />
+                                    label="Company"
+                                    value={filters.company}
+                                    onChange={(v) => updateFilter("company", v)}
+                                    options={filterOptions.companies}
+                                />
+                                <FilterSelect
+                                    label="Engineer name"
+                                    value={filters.engineer}
+                                    onChange={(v) => updateFilter("engineer", v)}
+                                    options={filterOptions.engineerKeys}
+                                    formatOption={(key) => engineerLabel(key, records)}
+                                />
+                                <FilterSelect
+                                    label="Category"
+                                    value={filters.category}
+                                    onChange={(v) => updateFilter("category", v)}
+                                    options={filterOptions.categories}
+                                />
+                                <div className="hidden lg:block" aria-hidden />
+                                <FilterDate
+                                    label="Issue date from"
+                                    value={filters.issueDateFrom}
+                                    onChange={(v) => updateFilter("issueDateFrom", v)}
+                                />
+                                <FilterDate
+                                    label="Issue date to"
+                                    value={filters.issueDateTo}
+                                    onChange={(v) => updateFilter("issueDateTo", v)}
+                                />
+                                <FilterDate
+                                    label="Remarks saved from"
+                                    value={filters.remarksDateFrom}
+                                    onChange={(v) => updateFilter("remarksDateFrom", v)}
+                                />
+                                <FilterDate
+                                    label="Remarks saved to"
+                                    value={filters.remarksDateTo}
+                                    onChange={(v) => updateFilter("remarksDateTo", v)}
+                                />
                             </div>
 
-                            <div className="flex flex-wrap justify-end gap-2">
+                            <div className="flex flex-wrap justify-end gap-2 pt-1">
                                 <button
                                     type="button"
                                     onClick={() => void runExportExcel(filteredExportRows)}
                                     disabled={!canExportFiltered || exportBusy !== null}
-                                    className="inline-flex items-center justify-center gap-2 rounded-md border border-[#06124f]/20 bg-[#06124f]/5 px-4 py-2 text-sm font-semibold text-[#06124f] shadow-sm transition hover:bg-[#06124f]/10 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0078D4]/25 bg-[#0078D4]/5 px-3.5 py-1.5 text-xs font-medium text-[#0078D4] transition hover:bg-[#0078D4]/10 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                     title={
                                         canExportFiltered
                                             ? `Export ${filteredRecords.length} filtered record(s) to Excel`
@@ -573,17 +658,17 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
                                     }
                                 >
                                     {exportBusy === "excel" ? (
-                                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
                                     ) : (
-                                        <FileSpreadsheet className="h-4 w-4" aria-hidden />
+                                        <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden />
                                     )}
-                                    Export Excel
+                                    <span>Export Filtered Excel</span>
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => void runExportPdf(filteredExportRows)}
                                     disabled={!canExportFiltered || exportBusy !== null}
-                                    className="inline-flex items-center justify-center gap-2 rounded-md border border-[#06124f]/20 bg-[#06124f]/5 px-4 py-2 text-sm font-semibold text-[#06124f] shadow-sm transition hover:bg-[#06124f]/10 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0078D4]/25 bg-[#0078D4]/5 px-3.5 py-1.5 text-xs font-medium text-[#0078D4] transition hover:bg-[#0078D4]/10 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                     title={
                                         canExportFiltered
                                             ? `Export ${filteredRecords.length} filtered record(s) as PDF`
@@ -591,17 +676,17 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
                                     }
                                 >
                                     {exportBusy === "pdf" ? (
-                                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
                                     ) : (
-                                        <FileText className="h-4 w-4" aria-hidden />
+                                        <FileText className="h-3.5 w-3.5" aria-hidden />
                                     )}
-                                    Export PDF
+                                    <span>Export Filtered PDF</span>
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setFilters(emptyFilters())}
                                     disabled={!filtersActive}
-                                    className="rounded-md border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="rounded-full border border-gray-200 bg-white px-4 py-1.5 text-xs font-medium text-[#262626] transition hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                 >
                                     Clear filters
                                 </button>
@@ -611,42 +696,52 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
                 </div>
             </div>
 
-            <div className="bg-white rounded-md border border-gray-200 shadow-sm overflow-hidden">
+            {/* Records Table */}
+            <div className="bg-white rounded-[14px] border border-gray-200/80 shadow-xs overflow-hidden">
+                <div className="px-4 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <h3 className="text-base font-normal text-[#1a1a1a] tracking-tight">Service Work Records</h3>
+                    <p className="text-[11px] text-[#616161]">
+                        {filtersActive
+                            ? `Showing ${filteredRecords.length} of ${records.length} records`
+                            : `Showing ${records.length} records`}
+                    </p>
+                </div>
+
                 <div className="overflow-x-auto">
                     <table className="min-w-[1100px] w-full">
-                        <thead className="bg-gray-50 border-b border-gray-100">
+                        <thead className="bg-[#F5F5F7]/80 border-b border-gray-200/70">
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     Engineer Name
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     Company
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     Asset
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     Tag / Serial
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     Category
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     Ticket number
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     Issue date
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     User Issue
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     Engineer remarks
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     Remarks saved
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                                <th className="px-3.5 py-2.5 text-right text-[11px] font-semibold text-[#616161] uppercase tracking-wider whitespace-nowrap">
                                     View
                                 </th>
                             </tr>
@@ -654,9 +749,9 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
                         <tbody className="divide-y divide-gray-100">
                             {isLoading && (
                                 <tr>
-                                    <td className="px-4 py-8 text-sm text-gray-500" colSpan={TABLE_COL_SPAN}>
+                                    <td className="px-4 py-8 text-sm text-[#616161]" colSpan={TABLE_COL_SPAN}>
                                         <span className="inline-flex items-center gap-2">
-                                            <Loader2 className="h-4 w-4 animate-spin text-[#06124f]" aria-hidden />
+                                            <Loader2 className="h-4 w-4 animate-spin text-[#0078D4]" aria-hidden />
                                             {config.loadingLabel}
                                         </span>
                                     </td>
@@ -664,73 +759,81 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
                             )}
                             {!isLoading && records.length === 0 && (
                                 <tr>
-                                    <td className="px-4 py-8 text-sm text-gray-500" colSpan={TABLE_COL_SPAN}>
+                                    <td className="px-4 py-8 text-sm text-[#616161] text-center" colSpan={TABLE_COL_SPAN}>
                                         {loadError || config.emptyLabel}
                                     </td>
                                 </tr>
                             )}
                             {!isLoading && records.length > 0 && filteredRecords.length === 0 && (
                                 <tr>
-                                    <td className="px-4 py-8 text-sm text-gray-500" colSpan={TABLE_COL_SPAN}>
-                                        No records match your filters. Try adjusting or clearing filters.
+                                    <td className="px-4 py-8 text-sm text-[#616161] text-center" colSpan={TABLE_COL_SPAN}>
+                                        No records match your filters. Try adjusting or{" "}
+                                        <button
+                                            type="button"
+                                            onClick={() => setFilters(emptyFilters())}
+                                            className="font-medium text-[#0078D4] hover:underline cursor-pointer"
+                                        >
+                                            clearing filters
+                                        </button>
+                                        .
                                     </td>
                                 </tr>
                             )}
                             {!isLoading &&
                                 filteredRecords.map((r) => (
-                                    <tr key={r.id} className="hover:bg-gray-50 transition-colors">
-                                        <td className="px-4 py-3 text-sm text-gray-900">
-                                            <span className="font-medium block">{r.employeeName || r.employeeId || "—"}</span>
+                                    <tr key={r.id} className="hover:bg-[#F5F5F7]/60 transition-colors">
+                                        <td className="px-3.5 py-2.5 text-sm text-[#1a1a1a]">
+                                            <span className="font-semibold block">{r.employeeName || r.employeeId || "—"}</span>
                                             {r.employeeName && r.employeeId ? (
-                                                <span className="text-xs text-gray-500">{r.employeeId}</span>
+                                                <span className="text-[11px] text-[#616161]">{r.employeeId}</span>
                                             ) : null}
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-700">
+                                        <td className="px-3.5 py-2.5 text-sm text-[#262626]">
                                             <CellText value={r.companyName} maxWidth="max-w-[140px]" />
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-900 font-medium">
+                                        <td className="px-3.5 py-2.5 text-sm text-[#1a1a1a] font-medium">
                                             <CellText value={r.assetName} maxWidth="max-w-[160px]" />
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-700 font-mono text-xs whitespace-nowrap">
+                                        <td className="px-3.5 py-2.5 text-[#262626] font-mono text-xs whitespace-nowrap">
                                             {(r.tagCode || r.scannedTagCode).trim() ? (
                                                 r.tagCode || r.scannedTagCode
                                             ) : (
                                                 <span className="text-gray-400 font-sans">—</span>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-700 whitespace-nowrap">
+                                        <td className="px-3.5 py-2.5 text-sm text-[#262626] whitespace-nowrap">
                                             {r.category.trim() ? r.category : <span className="text-gray-400">—</span>}
                                         </td>
-                                        <td className="px-4 py-3 text-xs text-gray-700 whitespace-nowrap font-mono">
+                                        <td className="px-3.5 py-2.5 text-xs text-[#262626] whitespace-nowrap font-mono">
                                             {r.ticketNumber.trim() ? (
                                                 r.ticketNumber
                                             ) : (
                                                 <span className="text-gray-400 font-sans">—</span>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-700 whitespace-nowrap">
+                                        <td className="px-3.5 py-2.5 text-xs sm:text-sm text-[#262626] whitespace-nowrap">
                                             {r.userIssueReportingDate ? (
                                                 formatDateDisplay(r.userIssueReportingDate)
                                             ) : (
                                                 <span className="text-gray-400">—</span>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-700">
+                                        <td className="px-3.5 py-2.5 text-xs sm:text-sm text-[#616161]">
                                             <CellText value={r.userKnownIssue} />
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-700">
+                                        <td className="px-3.5 py-2.5 text-xs sm:text-sm text-[#616161]">
                                             <CellText value={r.engineerRemarks} />
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-700 whitespace-nowrap">
+                                        <td className="px-3.5 py-2.5 text-xs sm:text-sm text-[#262626] whitespace-nowrap">
                                             {r.engineerRemarksDateTime || (
                                                 <span className="text-gray-400">—</span>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3 text-right">
+                                        <td className="px-3.5 py-2.5 text-right">
                                             <button
                                                 type="button"
                                                 onClick={() => setViewDetail(r)}
-                                                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50"
+                                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200/80 bg-white text-[#616161] transition hover:border-[#0078D4]/45 hover:text-[#0078D4] cursor-pointer"
                                                 title="View full record"
                                                 aria-label="View full record"
                                             >
@@ -744,10 +847,11 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
                 </div>
             </div>
 
+            {/* View Work Record Modal */}
             {viewDetail ? (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={() => setViewDetail(null)}
                     />
@@ -755,23 +859,29 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="work-record-view-title"
-                        className="relative flex max-h-[min(90vh,720px)] w-full max-w-2xl flex-col overflow-hidden rounded-md border border-gray-200 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,720px)] w-full max-w-2xl flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-6 py-5">
-                            <h3 id="work-record-view-title" className="text-lg font-bold tracking-tight text-[#001540]">
-                                {config.viewRecordTitle(viewDetail.id)}
-                            </h3>
+                        <div className="relative overflow-hidden bg-[#04163b] text-white flex shrink-0 items-center justify-between gap-4 px-5 py-4">
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                            <div className="relative z-10">
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8] block">
+                                    Service Record
+                                </span>
+                                <h3 id="work-record-view-title" className="text-lg font-light tracking-tight text-white">
+                                    {config.viewRecordTitle(viewDetail.id)}
+                                </h3>
+                            </div>
                             <button
                                 type="button"
                                 onClick={() => setViewDetail(null)}
-                                className="shrink-0 rounded-md p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                                className="relative z-10 shrink-0 rounded-[8px] p-1.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
                                 aria-label="Close"
                             >
                                 <X className="h-5 w-5" strokeWidth={2} />
                             </button>
                         </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <Detail label="Saved at" value={viewDetail.savedAt} />
                                 <Detail label="Engineer Name" value={viewDetail.employeeName || viewDetail.employeeId} />
                                 <Detail label="Company" value={viewDetail.companyName} />
@@ -789,7 +899,9 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
                                             : ""
                                     }
                                 />
-                                <Detail label="Remarks saved on" value={viewDetail.engineerRemarksDateTime} />
+                                <div className="sm:col-span-2">
+                                    <Detail label="Remarks saved on" value={viewDetail.engineerRemarksDateTime} />
+                                </div>
                                 <div className="sm:col-span-2">
                                     <Detail label="User Issue" value={viewDetail.userKnownIssue} multiline />
                                 </div>
@@ -803,11 +915,11 @@ export default function WorkRecordsReportPage({ variant }: { variant: WorkRecord
                                 ) : null}
                             </div>
                         </div>
-                        <div className="flex shrink-0 justify-end border-t border-gray-100 px-6 py-4">
+                        <div className="flex shrink-0 justify-end border-t border-gray-100 px-5 py-3.5">
                             <button
                                 type="button"
                                 onClick={() => setViewDetail(null)}
-                                className="rounded-md bg-[#001540] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                                className="rounded-full bg-[#0078D4] hover:bg-[#106ebe] px-5 py-2 text-xs sm:text-sm font-medium text-white shadow-xs transition-colors cursor-pointer"
                             >
                                 Close
                             </button>
@@ -834,11 +946,13 @@ function FilterSelect({
 }) {
     return (
         <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-600">{label}</label>
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                {label}
+            </label>
             <select
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                className="w-full rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-800 outline-none transition focus:border-[#06124f]/40 focus:ring-2 focus:ring-[#06124f]/10"
+                className={FILTER_CONTROL_CLASS}
             >
                 <option value="">All</option>
                 {options.map((opt) => (
@@ -862,12 +976,14 @@ function FilterDate({
 }) {
     return (
         <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-600">{label}</label>
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                {label}
+            </label>
             <input
                 type="date"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                className="w-full rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-800 outline-none transition focus:border-[#06124f]/40 focus:ring-2 focus:ring-[#06124f]/10"
+                className={FILTER_CONTROL_CLASS}
             />
         </div>
     );
@@ -884,10 +1000,10 @@ function Detail({
 }) {
     const display = value.trim() || "—";
     return (
-        <div>
-            <p className="text-xs font-medium text-gray-500">{label}</p>
+        <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">{label}</p>
             <p
-                className={`mt-1 text-sm font-semibold text-gray-900 break-words ${multiline ? "whitespace-pre-wrap" : ""}`}
+                className={`mt-1 text-sm font-medium text-[#1a1a1a] break-words ${multiline ? "whitespace-pre-wrap" : ""}`}
             >
                 {display}
             </p>

@@ -3,8 +3,21 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import {
+    Menu,
+    Bell,
+    ChevronDown,
+    Settings,
+    ExternalLink,
+    LogOut,
+    Globe,
+    Sun,
+    Moon,
+    Monitor,
+} from "lucide-react";
 import { getAdminPageMeta } from "@/lib/adminPageMeta";
 import type { AdminNotificationRow } from "@/lib/adminNotifications";
+import { useAdminTheme, type AdminThemeMode } from "@/context/AdminThemeContext";
 
 function formatNotificationRelativeTime(iso: string): string {
     const date = new Date(iso);
@@ -26,6 +39,7 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
     const [showNotifications, setShowNotifications] = useState(false);
     const [adminEmail, setAdminEmail] = useState("");
     const [adminName, setAdminName] = useState("");
+    const { mode: themeMode, setMode: setThemeMode } = useAdminTheme();
 
     const [notifications, setNotifications] = useState<AdminNotificationRow[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
@@ -70,8 +84,22 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
             }
         };
 
+        const fetchInitialNotifications = async () => {
+            try {
+                const resp = await fetch("/api/admin/notifications", { cache: "no-store" });
+                if (!resp.ok) return;
+                const data = (await resp.json()) as { notifications: AdminNotificationRow[]; unreadCount: number };
+                if (active) {
+                    setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
+                    setUnreadCount(typeof data.unreadCount === "number" ? data.unreadCount : 0);
+                }
+            } catch (err) {
+                console.error("Error loading admin notifications:", err);
+            }
+        };
+
         void fetchCurrentAdmin();
-        void loadNotifications();
+        void fetchInitialNotifications();
 
         const timer = setInterval(() => {
             if (active) {
@@ -85,11 +113,14 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
         };
     }, [loadNotifications]);
 
-    useEffect(() => {
-        if (showNotifications) {
+    const handleToggleNotifications = () => {
+        const nextOpen = !showNotifications;
+        setShowNotifications(nextOpen);
+        setShowProfileMenu(false);
+        if (nextOpen) {
             void loadNotifications(true);
         }
-    }, [showNotifications, loadNotifications]);
+    };
 
     const handleMarkAllRead = async () => {
         if (unreadCount === 0 || markingAllRead) return;
@@ -143,48 +174,49 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
     };
 
     return (
-        <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
-            <div className="flex items-start justify-between gap-3 px-4 py-4 sm:items-center sm:py-5">
-                <button
-                    type="button"
-                    onClick={onMenuClick}
-                    className="mt-0.5 shrink-0 text-gray-600 hover:text-gray-900 lg:hidden sm:mt-0"
-                    aria-label="Open menu"
-                >
-                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
+        <header className="sticky top-0 z-30 border-b border-gray-200/80 bg-white/95 backdrop-blur-md dark:border-white/10 dark:bg-[#0f172a]/95 transition-colors">
+            <div className="flex items-center justify-between gap-2.5 px-3 sm:px-4 lg:px-5 h-14">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <button
+                        type="button"
+                        onClick={onMenuClick}
+                        className="lg:hidden p-2 -ml-2 rounded-[8px] text-[#262626] hover:text-black hover:bg-[#F5F5F7] dark:text-slate-200 dark:hover:text-white dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                        aria-label="Open menu"
+                    >
+                        <Menu className="h-5 w-5" />
+                    </button>
 
-                <div className="min-w-0 flex-1 px-0 sm:px-2 lg:px-4">
-                    <h1 className="truncate text-xl font-black text-gray-900 sm:text-2xl">{pageMeta.title}</h1>
-                    {pageMeta.subtitle ? (
-                        <p className="mt-0.5 line-clamp-2 text-sm text-gray-500">{pageMeta.subtitle}</p>
-                    ) : null}
+                    <div className="min-w-0">
+                        <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-widest text-[#0078D4] dark:text-[#38bdf8]">
+                            VIROS ONE Operations
+                        </span>
+                        <h1 className="truncate text-base sm:text-lg font-semibold text-[#1a1a1a] dark:text-white tracking-tight">
+                            {pageMeta.title}
+                        </h1>
+                    </div>
                 </div>
 
                 {/* Right */}
-                <div className="flex items-center space-x-4">
+                <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                    <Link
+                        href="/dashboard"
+                        className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-gray-200 bg-white text-xs font-medium text-[#262626] hover:border-[#0078D4]/50 hover:text-[#0078D4] dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:border-[#38bdf8]/50 dark:hover:text-[#38bdf8] transition-colors"
+                    >
+                        <Globe className="w-3.5 h-3.5" />
+                        <span>Website CMS</span>
+                    </Link>
+
                     {/* Notifications */}
                     <div className="relative">
                         <button
                             type="button"
-                            onClick={() => {
-                                setShowNotifications(!showNotifications);
-                                setShowProfileMenu(false);
-                            }}
-                            className="relative text-gray-600 hover:text-gray-900"
+                            onClick={handleToggleNotifications}
+                            aria-label="Notifications"
+                            className="relative p-2 rounded-full text-[#262626] hover:text-[#0078D4] hover:bg-[#F5F5F7] dark:text-slate-200 dark:hover:text-[#38bdf8] dark:hover:bg-white/10 transition-colors cursor-pointer"
                         >
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                                />
-                            </svg>
+                            <Bell className="w-5 h-5" />
                             {unreadCount > 0 && (
-                                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                                <span className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 bg-red-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center">
                                     {unreadCount > 9 ? "9+" : unreadCount}
                                 </span>
                             )}
@@ -196,25 +228,25 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
                                     className="fixed inset-0 z-10 bg-black/20 sm:bg-transparent"
                                     onClick={() => setShowNotifications(false)}
                                 />
-                                <div className="fixed left-1/2 top-[4.75rem] z-20 w-[calc(100vw-1.5rem)] max-w-sm -translate-x-1/2 rounded-md border border-gray-200 bg-white shadow-lg overflow-hidden sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-none sm:translate-x-0">
-                                    <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
-                                        <p className="text-sm font-bold text-gray-900">Notifications</p>
+                                <div className="fixed left-1/2 top-[4.5rem] z-20 w-[calc(100vw-1.5rem)] max-w-sm -translate-x-1/2 rounded-[14px] border border-gray-200/80 bg-white shadow-lg overflow-hidden sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-84 sm:max-w-none sm:translate-x-0">
+                                    <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                                        <p className="text-sm font-semibold text-[#1a1a1a]">Notifications</p>
                                         {unreadCount > 0 ? (
                                             <button
                                                 type="button"
                                                 onClick={() => void handleMarkAllRead()}
                                                 disabled={markingAllRead}
-                                                className="text-xs text-[#0a2a5e] font-semibold hover:underline disabled:opacity-50"
+                                                className="text-xs text-[#0078D4] font-medium hover:underline disabled:opacity-50 cursor-pointer"
                                             >
                                                 {markingAllRead ? "Updating…" : "Mark all read"}
                                             </button>
                                         ) : null}
                                     </div>
-                                    <div className="max-h-80 overflow-y-auto divide-y divide-gray-50">
+                                    <div className="max-h-80 overflow-y-auto divide-y divide-gray-100">
                                         {notificationsLoading && notifications.length === 0 ? (
-                                            <p className="px-4 py-6 text-sm text-gray-500 text-center">Loading…</p>
+                                            <p className="px-4 py-6 text-sm text-[#616161] text-center">Loading…</p>
                                         ) : notifications.length === 0 ? (
-                                            <p className="px-4 py-6 text-sm text-gray-500 text-center">
+                                            <p className="px-4 py-6 text-sm text-[#616161] text-center">
                                                 No notifications yet
                                             </p>
                                         ) : (
@@ -223,21 +255,21 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
                                                     key={n.id}
                                                     type="button"
                                                     onClick={() => void handleNotificationClick(n)}
-                                                    className={`w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-gray-50 transition-colors ${
-                                                        n.isRead ? "" : "bg-blue-50/50"
+                                                    className={`w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-[#F5F5F7] transition-colors cursor-pointer ${
+                                                        n.isRead ? "" : "bg-[#0078D4]/[0.04]"
                                                     }`}
                                                 >
                                                     <div
                                                         className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                                                            n.isRead ? "bg-gray-300" : "bg-[#0a2a5e]"
+                                                            n.isRead ? "bg-gray-300" : "bg-[#0078D4]"
                                                         }`}
                                                     />
                                                     <div className="flex-1 min-w-0">
-                                                        <p className="text-sm font-medium text-gray-900">{n.title}</p>
-                                                        <p className="text-sm text-gray-600 mt-0.5 line-clamp-2">
+                                                        <p className="text-sm font-medium text-[#1a1a1a]">{n.title}</p>
+                                                        <p className="text-xs text-[#616161] mt-0.5 line-clamp-2">
                                                             {n.message}
                                                         </p>
-                                                        <p className="text-xs text-gray-400 mt-0.5">
+                                                        <p className="text-[11px] text-[#616161]/80 mt-1">
                                                             {formatNotificationRelativeTime(n.createdAt)}
                                                         </p>
                                                     </div>
@@ -258,75 +290,92 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
                                 setShowProfileMenu(!showProfileMenu);
                                 setShowNotifications(false);
                             }}
-                            className="flex items-center space-x-2 text-gray-700 hover:text-gray-900"
+                            className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-full border border-transparent hover:border-gray-200 hover:bg-[#F5F5F7] text-[#262626] transition-all cursor-pointer"
                         >
-                            <div className="w-8 h-8 bg-gradient-to-r from-[#06b6d4] to-[#06124f] rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0">
+                            <div className="w-8 h-8 bg-[#0078D4] rounded-full flex items-center justify-center text-white text-xs font-semibold shrink-0 shadow-xs">
                                 {avatarLetter}
                             </div>
-                            <span className="hidden sm:block font-medium max-w-[140px] truncate">
+                            <span className="hidden sm:block text-sm font-medium text-[#1a1a1a] max-w-[140px] truncate">
                                 {adminName || "Administrator"}
                             </span>
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                            </svg>
+                            <ChevronDown
+                                className={`w-4 h-4 text-[#616161] transition-transform duration-150 ${
+                                    showProfileMenu ? "rotate-180" : ""
+                                }`}
+                            />
                         </button>
 
                         {showProfileMenu && (
                             <>
                                 <div className="fixed inset-0 z-10" onClick={() => setShowProfileMenu(false)} />
-                                <div className="absolute right-0 mt-2 w-52 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-20">
-                                    <div className="px-4 py-2.5 border-b border-gray-200">
-                                        <p className="text-sm font-bold text-gray-900 truncate">
+                                <div className="absolute right-0 mt-2 w-60 bg-white rounded-[14px] shadow-lg border border-gray-200/80 py-1.5 z-20 dark:bg-[#111a2e] dark:border-white/15">
+                                    <div className="px-4 py-2 border-b border-gray-100 dark:border-white/10">
+                                        <p className="text-xs font-semibold text-[#1a1a1a] dark:text-white truncate">
                                             {adminName || "Administrator"}
                                         </p>
-                                        <p className="text-xs text-gray-400 truncate">{adminEmail || "Super Admin"}</p>
+                                        <p className="text-[11px] text-[#616161] dark:text-slate-400 truncate">
+                                            {adminEmail || "Super Admin"}
+                                        </p>
                                     </div>
+
+                                    {/* Theme Switcher */}
+                                    <div className="px-3 py-2 border-b border-gray-100 dark:border-white/10">
+                                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#616161] dark:text-slate-400 mb-1.5 px-1">
+                                            Appearance
+                                        </p>
+                                        <div className="grid grid-cols-3 gap-1 rounded-[6px] bg-[#F5F5F7] p-1 dark:bg-white/[0.06]">
+                                            {(
+                                                [
+                                                    { id: "light", label: "Light", icon: Sun },
+                                                    { id: "dark", label: "Dark", icon: Moon },
+                                                    { id: "system", label: "Auto", icon: Monitor },
+                                                ] as Array<{ id: AdminThemeMode; label: string; icon: typeof Sun }>
+                                            ).map((opt) => {
+                                                const Icon = opt.icon;
+                                                const active = themeMode === opt.id;
+                                                return (
+                                                    <button
+                                                        key={opt.id}
+                                                        type="button"
+                                                        onClick={() => setThemeMode(opt.id)}
+                                                        className={`flex items-center justify-center gap-1 rounded-[5px] py-1 text-[11px] font-medium transition-all cursor-pointer ${
+                                                            active
+                                                                ? "bg-white text-[#0078D4] shadow-2xs dark:bg-[#0078D4] dark:text-white"
+                                                                : "text-[#616161] hover:text-[#1a1a1a] dark:text-slate-300 dark:hover:text-white"
+                                                        }`}
+                                                    >
+                                                        <Icon className="w-3 h-3" aria-hidden />
+                                                        <span>{opt.label}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
                                     <Link
                                         href="/admin-dashboard/settings"
                                         onClick={() => setShowProfileMenu(false)}
-                                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100"
+                                        className="flex items-center gap-2.5 px-4 py-2 text-sm text-[#262626] hover:bg-[#F5F5F7] hover:text-[#0078D4] dark:text-slate-200 dark:hover:bg-white/[0.06] dark:hover:text-[#38bdf8] transition-colors"
                                     >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                                            />
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        </svg>
-                                        Settings
+                                        <Settings className="w-4 h-4" />
+                                        <span>Settings</span>
                                     </Link>
                                     <Link
                                         href="/dashboard"
                                         onClick={() => setShowProfileMenu(false)}
-                                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100"
+                                        className="flex items-center gap-2.5 px-4 py-2 text-sm text-[#262626] hover:bg-[#F5F5F7] hover:text-[#0078D4] dark:text-slate-200 dark:hover:bg-white/[0.06] dark:hover:text-[#38bdf8] transition-colors"
                                     >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                                            />
-                                        </svg>
-                                        Website Dashboard
+                                        <ExternalLink className="w-4 h-4" />
+                                        <span>Website CMS</span>
                                     </Link>
-                                    <div className="border-t border-gray-200 mt-1 pt-1">
+                                    <div className="border-t border-gray-100 dark:border-white/10 mt-1 pt-1">
                                         <button
                                             type="button"
                                             onClick={handleLogout}
-                                            className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
+                                            className="flex items-center gap-2.5 w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
                                         >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    strokeWidth={2}
-                                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                                                />
-                                            </svg>
-                                            Logout
+                                            <LogOut className="w-4 h-4" />
+                                            <span>Sign Out</span>
                                         </button>
                                     </div>
                                 </div>

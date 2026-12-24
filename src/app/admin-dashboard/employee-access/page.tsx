@@ -1,8 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Eye, Loader2, Pencil, Trash2, X } from "lucide-react";
+import EmployeeAvatar from "@/components/common/EmployeeAvatar";
+import { useEmployeePhotoMap } from "@/hooks/useEmployeePhotoMap";
+import {
+    Check,
+    CheckCircle2,
+    Eye,
+    KeyRound,
+    Loader2,
+    PauseCircle,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+    UserPlus,
+    X,
+} from "lucide-react";
 import { useModulePermission } from "@/context/ModulePermissionContext";
+
 type EmployeeAccessStatus = "Active" | "On Leave" | "Probation" | "Inactive" | "Resigned";
 type PortalStatus = "Active" | "Disabled" | "Inactive";
 
@@ -70,18 +86,18 @@ function EmployeeStatusBadge({ status }: { status: EmployeeAccess["employeeStatu
     const s = (status ?? "").toString().trim();
     const tone =
         s === "Active"
-            ? "bg-green-50 text-green-800 ring-1 ring-green-600/15"
+            ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
             : s === "On Leave"
-              ? "bg-amber-50 text-amber-800 ring-1 ring-amber-600/15"
+              ? "bg-amber-50 text-amber-700 border-amber-200/70"
               : s === "Probation"
-                ? "bg-blue-50 text-blue-800 ring-1 ring-blue-600/15"
+                ? "bg-sky-50 text-sky-700 border-sky-200/70"
                 : s === "Inactive" || s === "Resigned"
-                  ? "bg-gray-100 text-gray-700 ring-1 ring-gray-200"
-                  : "bg-blue-50 text-blue-800 ring-1 ring-blue-600/15";
+                  ? "bg-gray-100 text-[#616161] border-gray-200"
+                  : "bg-sky-50 text-sky-700 border-sky-200/70";
 
     return (
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
-            {s === "Active" ? <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
+        <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${tone}`}>
+            {s === "Active" ? <Check className="h-3 w-3 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
             {s || "—"}
         </span>
     );
@@ -91,22 +107,28 @@ function PortalStatusBadge({ status }: { status: EmployeeAccess["portalStatus"] 
     const s = (status ?? "").toString().trim();
     const tone =
         s === "Active"
-            ? "bg-green-50 text-green-800 ring-1 ring-green-600/15"
+            ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
             : s === "Disabled"
-              ? "bg-amber-50 text-amber-800 ring-1 ring-amber-600/15"
-              : "bg-gray-100 text-gray-700 ring-1 ring-gray-200";
+              ? "bg-amber-50 text-amber-700 border-amber-200/70"
+              : "bg-gray-100 text-[#616161] border-gray-200";
 
     return (
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
-            {s === "Active" ? <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
+        <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${tone}`}>
+            {s === "Active" ? <Check className="h-3 w-3 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
             {s || "—"}
         </span>
     );
 }
 
+const INPUT_CLASS =
+    "w-full px-3.5 py-2 rounded-[10px] border border-gray-300 bg-white text-sm text-[#1a1a1a] placeholder:text-gray-400 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 disabled:cursor-not-allowed disabled:bg-[#F5F5F7] read-only:bg-[#F5F5F7] read-only:cursor-default transition-all";
+
 export default function EmployeeAccessPage() {
     const { write: canWrite, delete: canDelete, admin: isAdmin } = useModulePermission();
+    const employeePhotoMap = useEmployeePhotoMap();
     const [accessRecords, setAccessRecords] = useState<EmployeeAccess[]>([]);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [portalFilter, setPortalFilter] = useState("All");
     const [accessModalMode, setAccessModalMode] = useState<AccessModalMode>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [viewDetail, setViewDetail] = useState<EmployeeAccess | null>(null);
@@ -130,6 +152,21 @@ export default function EmployeeAccessPage() {
         portalStatus: "Active" as PortalStatus | string,
     });
 
+    const filteredRecords = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return accessRecords.filter((r) => {
+            if (portalFilter !== "All" && r.portalStatus !== portalFilter) return false;
+            if (!q) return true;
+            return (
+                r.fullName.toLowerCase().includes(q) ||
+                r.employeeId.toLowerCase().includes(q) ||
+                r.email.toLowerCase().includes(q) ||
+                r.department.toLowerCase().includes(q) ||
+                r.role.toLowerCase().includes(q)
+            );
+        });
+    }, [accessRecords, searchQuery, portalFilter]);
+
     const accessStats = useMemo(() => {
         const total = accessRecords.length;
         const activeCount = accessRecords.filter((r) => r.portalStatus === "Active").length;
@@ -143,10 +180,10 @@ export default function EmployeeAccessPage() {
         }).length;
 
         return [
-            { label: "Total Access", value: String(total), tone: "text-[#0a2a5e]" },
-            { label: "Active", value: String(activeCount), tone: "text-green-600" },
-            { label: "Inactive", value: String(inactiveCount), tone: "text-gray-600" },
-            { label: "New This Month", value: String(newThisMonth), tone: "text-[#06b6d4]" },
+            { label: "Total Access", value: String(total), icon: KeyRound, iconTone: "bg-[#0078D4]/10 text-[#0078D4]" },
+            { label: "Active", value: String(activeCount), icon: CheckCircle2, iconTone: "bg-emerald-50 text-emerald-600" },
+            { label: "Inactive / Disabled", value: String(inactiveCount), icon: PauseCircle, iconTone: "bg-gray-100 text-[#616161]" },
+            { label: "New This Month", value: String(newThisMonth), icon: UserPlus, iconTone: "bg-[#0078D4]/10 text-[#0078D4]" },
         ];
     }, [accessRecords]);
 
@@ -154,9 +191,6 @@ export default function EmployeeAccessPage() {
         let active = true;
 
         const loadAll = async () => {
-            setIsLoading(true);
-            setLoadError("");
-
             try {
                 const accessResp = await fetch("/api/admin/employee-access", { cache: "no-store" }).catch(() => null);
 
@@ -171,7 +205,10 @@ export default function EmployeeAccessPage() {
 
                 const rows: EmployeeAccessApiRow[] = await accessResp.json();
                 const mapped = Array.isArray(rows) ? rows.map(mapApiRowToEmployeeAccess).filter((r) => r.id) : [];
-                if (active) setAccessRecords(mapped);
+                if (active) {
+                    setAccessRecords(mapped);
+                    setLoadError("");
+                }
             } catch (error) {
                 console.error("Error loading employee-access:", error);
                 if (active) {
@@ -197,6 +234,10 @@ export default function EmployeeAccessPage() {
     ) => {
         const { name, value } = e.target;
         setFormValues((prev) => ({ ...prev, [name]: value }));
+        if (name === "employeeId" && !value.trim()) {
+            setShowEmployeeDetails(false);
+            setEmployeeLookupHint("");
+        }
     };
 
     const resetForm = () => {
@@ -276,11 +317,7 @@ export default function EmployeeAccessPage() {
         if (accessModalMode !== "add") return;
 
         const trimmed = formValues.employeeId.trim();
-        if (!trimmed) {
-            setShowEmployeeDetails(false);
-            setEmployeeLookupHint("");
-            return;
-        }
+        if (!trimmed) return;
 
         if (lookupTimerRef.current) clearTimeout(lookupTimerRef.current);
         lookupTimerRef.current = setTimeout(() => {
@@ -423,60 +460,135 @@ export default function EmployeeAccessPage() {
     };
 
     return (
-        <div className="space-y-6 relative">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                {loadError ? <p className="text-xs text-amber-600">{loadError}</p> : <span className="hidden sm:block" aria-hidden />}
-
-                {(canWrite || isAdmin) && (
-                    <button
-                        type="button"
-                        onClick={openAddModal}
-                        disabled={isLoading}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 transition-opacity shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                        </svg>
-                        Add Access
-                    </button>
-                )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {accessStats.map((item) => (
-                    <div key={item.label} className="bg-white rounded-md border border-gray-100 shadow-sm p-5">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{item.label}</p>
-                        <p className={`text-3xl font-black mt-2 ${item.tone}`}>{item.value}</p>
+        <div className="space-y-3.5 sm:space-y-4 relative">
+            {/* Compact Hero Header Banner */}
+            <section className="relative overflow-hidden rounded-[14px] bg-[#04163b] text-white px-4 py-3.5 sm:px-5 sm:py-4 shadow-sm">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0078D4]/25 border border-[#0078D4]/40 text-[#38bdf8] text-[10px] font-medium mb-1.5">
+                            HRMS
+                        </span>
+                        <h2 className="text-lg sm:text-xl font-light text-white tracking-tight">
+                            Employee Portal Access
+                        </h2>
+                        <p className="text-xs text-white/75 mt-0.5">
+                            Provision login credentials and manage portal access status for registered employees.
+                        </p>
                     </div>
-                ))}
+
+                    {(canWrite || isAdmin) && (
+                        <button
+                            type="button"
+                            onClick={openAddModal}
+                            disabled={isLoading}
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] transition-all shadow-xs disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer shrink-0"
+                        >
+                            <Plus className="w-4 h-4" aria-hidden />
+                            <span>Add Access</span>
+                        </button>
+                    )}
+                </div>
+            </section>
+
+            {loadError ? (
+                <div className="rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+                    {loadError}
+                </div>
+            ) : null}
+
+            {/* KPI Summary Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {accessStats.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                        <div
+                            key={item.label}
+                            className="bg-white rounded-[12px] border border-gray-200/80 shadow-xs p-3.5 sm:p-4 flex items-start justify-between gap-3"
+                        >
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
+                                    {item.label}
+                                </p>
+                                <p className="text-2xl sm:text-[26px] font-light text-[#1a1a1a] tracking-tight mt-1">
+                                    {isLoading ? (
+                                        <span className="inline-block w-8 h-7 bg-[#F5F5F7] animate-pulse rounded-[6px]" />
+                                    ) : (
+                                        item.value
+                                    )}
+                                </p>
+                            </div>
+                            <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${item.iconTone}`}>
+                                <Icon className="w-4 h-4" aria-hidden />
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
-            <div className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <h2 className="text-base font-bold text-gray-900">Employee Access Directory</h2>
-                    <div className="text-xs text-gray-500">Showing {accessRecords.length} records</div>
+            {/* Directory Table Card */}
+            <div className="bg-white rounded-[14px] border border-gray-200/80 shadow-xs overflow-hidden">
+                <div className="px-4 py-3 border-b border-gray-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                        <h3 className="text-base font-normal text-[#1a1a1a] tracking-tight">
+                            Employee Access Directory
+                        </h3>
+                        <p className="text-[11px] text-[#616161]">
+                            Showing {filteredRecords.length} of {accessRecords.length} records
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className="relative flex-1 sm:flex-initial min-w-[200px]">
+                            <Search className="w-3.5 h-3.5 text-[#616161] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search employee, ID, email..."
+                                className="w-full pl-8 pr-3 py-1.5 rounded-full border border-gray-200 bg-[#F5F5F7]/70 text-xs text-[#1a1a1a] placeholder:text-[#616161] outline-none focus:bg-white focus:border-[#0078D4] transition-all"
+                            />
+                        </div>
+
+                        <div className="inline-flex items-center rounded-full border border-gray-200 bg-[#F5F5F7]/70 p-0.5">
+                            {(["All", "Active", "Disabled", "Inactive"] as const).map((tab) => (
+                                <button
+                                    key={tab}
+                                    type="button"
+                                    onClick={() => setPortalFilter(tab)}
+                                    className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                                        portalFilter === tab
+                                            ? "bg-[#0078D4] text-white shadow-xs"
+                                            : "text-[#616161] hover:text-[#1a1a1a]"
+                                    }`}
+                                >
+                                    {tab}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                 </div>
 
                 <div className="overflow-x-auto">
                     <table className="min-w-full">
-                        <thead className="bg-gray-50">
+                        <thead className="bg-[#F5F5F7]/80 border-b border-gray-200/70">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Employee
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Department
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Role
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Employee Status
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Portal Status
                                 </th>
-                                <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Actions
                                 </th>
                             </tr>
@@ -485,45 +597,58 @@ export default function EmployeeAccessPage() {
                         <tbody className="divide-y divide-gray-100">
                             {isLoading && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={6}>
-                                        Loading employee access…
+                                    <td className="px-4 py-8 text-sm text-[#616161]" colSpan={6}>
+                                        <span className="inline-flex items-center gap-2">
+                                            <Loader2 className="h-4 w-4 animate-spin text-[#0078D4]" />
+                                            Loading employee access…
+                                        </span>
                                     </td>
                                 </tr>
                             )}
 
-                            {!isLoading && accessRecords.length === 0 && (
+                            {!isLoading && filteredRecords.length === 0 && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={6}>
-                                        {loadError || "No employee access records yet. Add access to get started."}
+                                    <td className="px-4 py-8 text-sm text-[#616161] text-center" colSpan={6}>
+                                        {accessRecords.length === 0
+                                            ? loadError || "No employee access records yet. Add access to get started."
+                                            : "No access records match the current search or filter."}
                                     </td>
                                 </tr>
                             )}
 
                             {!isLoading &&
-                                accessRecords.map((record) => (
-                                    <tr key={record.id} className="hover:bg-gray-50 transition-colors">
-                                        <td className="px-6 py-4 text-sm">
-                                            <div className="min-w-[180px]">
-                                                <p className="text-sm font-semibold text-gray-900 break-words">{record.fullName}</p>
-                                                <p className="text-xs text-gray-500 break-words">{record.employeeId}</p>
-                                                <p className="text-xs text-gray-500 break-words">{record.email}</p>
+                                filteredRecords.map((record) => (
+                                    <tr key={record.id} className="hover:bg-[#F5F5F7]/60 transition-colors">
+                                        <td className="px-4 py-2.5 text-sm">
+                                            <div className="flex items-center gap-2.5 min-w-[180px]">
+                                                <EmployeeAvatar
+                                                    name={record.fullName}
+                                                    employeeId={record.employeeId}
+                                                    photoUrl={employeePhotoMap[record.employeeId]}
+                                                    size="sm"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="text-sm font-semibold text-[#1a1a1a] break-words">{record.fullName}</p>
+                                                    <p className="text-[11px] font-mono text-[#616161] break-words">{record.employeeId}</p>
+                                                    <p className="text-[11px] text-[#616161] break-words">{record.email}</p>
+                                                </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-700">{record.department}</td>
-                                        <td className="px-6 py-4 text-sm text-gray-700">{record.role}</td>
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-2.5 text-sm text-[#262626]">{record.department || "—"}</td>
+                                        <td className="px-4 py-2.5 text-sm text-[#262626]">{record.role || "—"}</td>
+                                        <td className="px-4 py-2.5">
                                             <EmployeeStatusBadge status={record.employeeStatus} />
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-2.5">
                                             <PortalStatusBadge status={record.portalStatus} />
                                         </td>
-                                        <td className="px-6 py-4 text-right">
+                                        <td className="px-4 py-2.5 text-right">
                                             <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                                                 <button
                                                     type="button"
                                                     onClick={() => void openViewOrEdit(record, "view")}
                                                     disabled={actionBusy !== null || isSubmitting}
-                                                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200/80 bg-white text-[#616161] transition hover:border-[#0078D4]/45 hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                     title="View access"
                                                     aria-label="View access"
                                                 >
@@ -539,7 +664,7 @@ export default function EmployeeAccessPage() {
                                                         type="button"
                                                         onClick={() => void openViewOrEdit(record, "edit")}
                                                         disabled={actionBusy !== null || isSubmitting}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-[#0a2a5e] shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200/80 bg-white text-[#262626] transition hover:border-[#0078D4]/45 hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                         title="Edit access"
                                                         aria-label="Edit access"
                                                     >
@@ -556,7 +681,7 @@ export default function EmployeeAccessPage() {
                                                         type="button"
                                                         onClick={() => void handleDelete(record)}
                                                         disabled={actionBusy !== null || isSubmitting}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-700 shadow-sm transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-red-200 bg-red-50/80 text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                         title="Delete access"
                                                         aria-label="Delete access"
                                                     >
@@ -576,10 +701,11 @@ export default function EmployeeAccessPage() {
                 </div>
             </div>
 
+            {/* View Access Modal */}
             {accessModalMode === "view" && viewDetail && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={closeAccessModal}
                     />
@@ -588,66 +714,81 @@ export default function EmployeeAccessPage() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="employee-access-view-title"
-                        className="relative flex max-h-[min(90vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-200 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-6 py-5">
-                            <h3 id="employee-access-view-title" className="text-lg font-bold tracking-tight text-[#001540]">
-                                Employee access details
-                            </h3>
+                        <div className="relative overflow-hidden bg-[#04163b] text-white flex shrink-0 items-center justify-between gap-4 px-5 py-4">
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                            <div className="relative z-10">
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8] block">
+                                    Portal Record
+                                </span>
+                                <h3 id="employee-access-view-title" className="text-lg font-light tracking-tight text-white">
+                                    Employee Access Details
+                                </h3>
+                            </div>
                             <button
                                 type="button"
                                 onClick={closeAccessModal}
-                                className="shrink-0 rounded-md p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                                className="relative z-10 shrink-0 rounded-[8px] p-1.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
                                 aria-label="Close"
                             >
                                 <X className="h-5 w-5" strokeWidth={2} />
                             </button>
                         </div>
 
-                        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                                <div>
-                                    <p className="text-xs font-medium text-gray-500">Employee ID</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">
+                        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Employee ID</p>
+                                    <p className="mt-1 text-sm font-mono font-semibold text-[#1a1a1a] break-words">
                                         {viewDetail.employeeId}
                                     </p>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-medium text-gray-500">Email</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">{viewDetail.email}</p>
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Email</p>
+                                    <p className="mt-1 text-sm font-medium text-[#1a1a1a] break-words">{viewDetail.email}</p>
                                 </div>
-                                <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Employee</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">{viewDetail.fullName}</p>
+                                <div className="sm:col-span-2 rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Employee</p>
+                                    <p className="mt-1 text-sm font-semibold text-[#1a1a1a] break-words">{viewDetail.fullName}</p>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-medium text-gray-500">Department</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">{viewDetail.department}</p>
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Department</p>
+                                    <p className="mt-1 text-sm font-medium text-[#1a1a1a] break-words">{viewDetail.department || "—"}</p>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-medium text-gray-500">Role</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">{viewDetail.role}</p>
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Role</p>
+                                    <p className="mt-1 text-sm font-medium text-[#1a1a1a] break-words">{viewDetail.role || "—"}</p>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-medium text-gray-500">Employee status</p>
-                                    <div className="mt-1">
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Employee status</p>
+                                    <div className="mt-1.5">
                                         <EmployeeStatusBadge status={viewDetail.employeeStatus} />
                                     </div>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-medium text-gray-500">Portal status</p>
-                                    <div className="mt-1">
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Portal status</p>
+                                    <div className="mt-1.5">
                                         <PortalStatusBadge status={viewDetail.portalStatus} />
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex shrink-0 justify-end border-t border-gray-100 px-6 py-4">
+                        <div className="flex shrink-0 justify-end gap-2.5 border-t border-gray-100 px-5 py-3.5">
+                            {(canWrite || isAdmin) && (
+                                <button
+                                    type="button"
+                                    onClick={() => void openViewOrEdit(viewDetail, "edit")}
+                                    className="rounded-full border border-gray-200 px-4 py-2 text-xs sm:text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                                >
+                                    Edit
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={closeAccessModal}
-                                className="rounded-md bg-[#001540] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                                className="rounded-full bg-[#0078D4] hover:bg-[#106ebe] px-5 py-2 text-xs sm:text-sm font-medium text-white shadow-xs transition-colors cursor-pointer"
                             >
                                 Close
                             </button>
@@ -656,10 +797,11 @@ export default function EmployeeAccessPage() {
                 </div>
             )}
 
+            {/* Add / Edit Access Modal */}
             {(accessModalMode === "add" || accessModalMode === "edit") && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={() => {
                             if (!isSubmitting) closeAccessModal();
@@ -670,17 +812,21 @@ export default function EmployeeAccessPage() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="employee-access-form-title"
-                        className="relative w-full max-w-lg bg-white rounded-md shadow-2xl border border-gray-100 overflow-hidden max-h-[min(90vh,720px)] flex flex-col"
+                        className="relative w-full max-w-lg bg-white rounded-[16px] shadow-2xl border border-gray-200/80 overflow-hidden max-h-[min(90vh,720px)] flex flex-col"
                     >
-                        <div className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-[#06124f] to-[#0a2a5e] flex items-start justify-between gap-4 shrink-0">
-                            <div className="min-w-0">
-                                <h3 id="employee-access-form-title" className="text-lg font-bold text-white">
-                                    {accessModalMode === "edit" ? "Edit access" : "Add Employee Access"}
+                        <div className="relative overflow-hidden px-5 py-4 border-b border-white/10 bg-[#04163b] text-white flex items-start justify-between gap-4 shrink-0">
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.34),transparent_60%)]" />
+                            <div className="relative z-10 min-w-0">
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8] block">
+                                    HRMS Access
+                                </span>
+                                <h3 id="employee-access-form-title" className="text-lg font-light text-white tracking-tight">
+                                    {accessModalMode === "edit" ? "Edit Access" : "Add Employee Access"}
                                 </h3>
-                                <p className="text-xs text-cyan-100/90 mt-0.5">
+                                <p className="text-xs text-white/70 mt-0.5">
                                     {accessModalMode === "edit"
                                         ? "Update employee details and credentials."
-                                        : "Register an employee with login credentials, role and status."}
+                                        : "Register an employee with login credentials and portal status."}
                                 </p>
                             </div>
 
@@ -689,18 +835,16 @@ export default function EmployeeAccessPage() {
                                 onClick={() => {
                                     if (!isSubmitting) closeAccessModal();
                                 }}
-                                className="shrink-0 text-white/70 hover:text-white rounded-md p-1.5 hover:bg-white/10 transition-colors"
+                                className="relative z-10 shrink-0 text-white/75 hover:text-white rounded-[8px] p-1.5 hover:bg-white/10 transition-colors cursor-pointer"
                                 aria-label="Close"
                             >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+                                <X className="w-5 h-5" />
                             </button>
                         </div>
 
-                        <form onSubmit={handleSave} className="p-6 overflow-y-auto flex-1 flex flex-col gap-4">
+                        <form onSubmit={handleSave} className="p-5 overflow-y-auto flex-1 flex flex-col gap-3.5">
                             <div>
-                                <label htmlFor="ea-employee-id" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                <label htmlFor="ea-employee-id" className="block text-xs font-semibold text-[#262626] mb-1">
                                     Employee ID
                                 </label>
                                 <div className="relative">
@@ -716,18 +860,18 @@ export default function EmployeeAccessPage() {
                                         }}
                                         required
                                         disabled={accessModalMode === "edit" || isLookingUpEmployee}
-                                        className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] disabled:cursor-not-allowed disabled:bg-gray-50 pr-10"
+                                        className={`${INPUT_CLASS} pr-10`}
                                         placeholder="e.g. EMP-014"
                                     />
                                     {isLookingUpEmployee && (
-                                        <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-gray-400" aria-hidden />
+                                        <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#0078D4]" aria-hidden />
                                     )}
                                 </div>
                                 {accessModalMode === "add" && employeeLookupHint && (
                                     <p
-                                        className={`mt-1.5 text-xs ${
+                                        className={`mt-1 text-xs font-medium ${
                                             employeeLookupHint.includes("loaded")
-                                                ? "text-green-600"
+                                                ? "text-emerald-600"
                                                 : "text-amber-600"
                                         }`}
                                     >
@@ -739,77 +883,79 @@ export default function EmployeeAccessPage() {
                             {(accessModalMode === "edit" || showEmployeeDetails) && (
                                 <>
                                     <div>
-                                        <label htmlFor="ea-full-name" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                                    Full name
-                                </label>
-                                <input
-                                    id="ea-full-name"
-                                    name="fullName"
-                                    value={formValues.fullName}
-                                    onChange={handleInputChange}
-                                    required
-                                    readOnly
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] read-only:bg-gray-50 read-only:cursor-default"
-                                    placeholder="e.g. Priya Patel"
-                                />
-                            </div>
+                                        <label htmlFor="ea-full-name" className="block text-xs font-semibold text-[#262626] mb-1">
+                                            Full name
+                                        </label>
+                                        <input
+                                            id="ea-full-name"
+                                            name="fullName"
+                                            value={formValues.fullName}
+                                            onChange={handleInputChange}
+                                            required
+                                            readOnly
+                                            className={INPUT_CLASS}
+                                            placeholder="e.g. Priya Patel"
+                                        />
+                                    </div>
 
-                            <div>
-                                <label htmlFor="ea-department" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                                    Department
-                                </label>
-                                <input
-                                    id="ea-department"
-                                    name="department"
-                                    value={formValues.department}
-                                    onChange={handleInputChange}
-                                    required
-                                    readOnly
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] read-only:bg-gray-50 read-only:cursor-default"
-                                    placeholder="Department"
-                                />
-                            </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                        <div>
+                                            <label htmlFor="ea-department" className="block text-xs font-semibold text-[#262626] mb-1">
+                                                Department
+                                            </label>
+                                            <input
+                                                id="ea-department"
+                                                name="department"
+                                                value={formValues.department}
+                                                onChange={handleInputChange}
+                                                required
+                                                readOnly
+                                                className={INPUT_CLASS}
+                                                placeholder="Department"
+                                            />
+                                        </div>
 
-                            <div>
-                                <label htmlFor="ea-role" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                                    Role
-                                </label>
-                                <input
-                                    id="ea-role"
-                                    name="role"
-                                    value={formValues.role}
-                                    onChange={handleInputChange}
-                                    required
-                                    readOnly
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] read-only:bg-gray-50 read-only:cursor-default"
-                                    placeholder="Role"
-                                />
-                            </div>
+                                        <div>
+                                            <label htmlFor="ea-role" className="block text-xs font-semibold text-[#262626] mb-1">
+                                                Role
+                                            </label>
+                                            <input
+                                                id="ea-role"
+                                                name="role"
+                                                value={formValues.role}
+                                                onChange={handleInputChange}
+                                                required
+                                                readOnly
+                                                className={INPUT_CLASS}
+                                                placeholder="Role"
+                                            />
+                                        </div>
+                                    </div>
 
-                            <div>
-                                <label htmlFor="ea-email" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                                    Official email
-                                </label>
-                                <input
-                                    id="ea-email"
-                                    name="email"
-                                    type="email"
-                                    value={formValues.email}
-                                    onChange={handleInputChange}
-                                    required
-                                    readOnly={accessModalMode === "add"}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] read-only:bg-gray-50 read-only:cursor-default"
-                                    placeholder="e.g. employee@viros.com"
-                                />
-                            </div>
+                                    <div>
+                                        <label htmlFor="ea-email" className="block text-xs font-semibold text-[#262626] mb-1">
+                                            Official email
+                                        </label>
+                                        <input
+                                            id="ea-email"
+                                            name="email"
+                                            type="email"
+                                            value={formValues.email}
+                                            onChange={handleInputChange}
+                                            required
+                                            readOnly={accessModalMode === "add"}
+                                            className={INPUT_CLASS}
+                                            placeholder="e.g. employee@viros.com"
+                                        />
+                                    </div>
                                 </>
                             )}
 
                             <div>
-                                <label htmlFor="ea-password" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                <label htmlFor="ea-password" className="block text-xs font-semibold text-[#262626] mb-1">
                                     Password
                                     {accessModalMode === "edit" && (
-                                        <span className="ml-1 font-normal text-gray-400">(leave blank to keep current)</span>
+                                        <span className="ml-1 font-normal text-[#616161]">(leave blank to keep current)</span>
                                     )}
                                 </label>
                                 <input
@@ -820,13 +966,13 @@ export default function EmployeeAccessPage() {
                                     onChange={handleInputChange}
                                     required={accessModalMode === "add"}
                                     autoComplete={accessModalMode === "add" ? "new-password" : "off"}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e]"
+                                    className={INPUT_CLASS}
                                     placeholder={accessModalMode === "edit" ? "Enter new password to change" : "Create a secure password"}
                                 />
                             </div>
 
                             <div>
-                                <label htmlFor="ea-portal-status" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                <label htmlFor="ea-portal-status" className="block text-xs font-semibold text-[#262626] mb-1">
                                     Portal status
                                 </label>
                                 <select
@@ -834,7 +980,7 @@ export default function EmployeeAccessPage() {
                                     name="portalStatus"
                                     value={formValues.portalStatus}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] bg-white"
+                                    className={INPUT_CLASS}
                                 >
                                     <option value="Active">Active</option>
                                     <option value="Disabled">Disabled</option>
@@ -842,27 +988,32 @@ export default function EmployeeAccessPage() {
                                 </select>
                             </div>
 
-                            <div className="pt-2 flex items-center justify-end gap-3 border-t border-gray-100 -mx-6 px-6 -mb-2 pb-0 mt-2">
+                            <div className="pt-3.5 flex items-center justify-end gap-2.5 border-t border-gray-100 -mx-5 px-5 mt-1">
                                 <button
                                     type="button"
                                     onClick={() => {
                                         if (!isSubmitting) closeAccessModal();
                                     }}
                                     disabled={isSubmitting}
-                                    className="px-4 py-2.5 rounded-md border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                                    className="px-4 py-2 rounded-full border border-gray-200 text-xs sm:text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 transition-opacity shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] transition-colors shadow-xs disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                                 >
-                                    {isSubmitting
-                                        ? "Saving..."
-                                        : accessModalMode === "edit"
-                                          ? "Save changes"
-                                          : "Create access"}
+                                    {isSubmitting ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            <span>Saving...</span>
+                                        </>
+                                    ) : accessModalMode === "edit" ? (
+                                        "Save changes"
+                                    ) : (
+                                        "Create access"
+                                    )}
                                 </button>
                             </div>
                         </form>

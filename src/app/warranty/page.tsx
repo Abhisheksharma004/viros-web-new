@@ -3,11 +3,43 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+    ShieldCheck,
+    ScanBarcode,
+    CheckCircle2,
+    AlertCircle,
+    XCircle,
+    Zap,
+    Headphones,
+    ArrowRight,
+    HelpCircle,
+} from "lucide-react";
+
+const COVERAGE_PLANS = [
+    {
+        icon: ShieldCheck,
+        title: "1-Year Standard",
+        description:
+            "Comprehensive coverage on genuine OEM parts, printhead mechanisms, and certified technical labor for manufacturing defects.",
+    },
+    {
+        icon: Zap,
+        title: "Express Replacement",
+        description:
+            "Standby or express replacement hardware options keep critical warehouse and factory operations running smoothly without downtime.",
+    },
+    {
+        icon: Headphones,
+        title: "24/7 Tech Support",
+        description:
+            "Direct access to our certified enterprise engineering desk for firmware recovery, calibration, and dispatch follow-ups.",
+    },
+];
 
 export default function WarrantyPage() {
     const [isVisible, setIsVisible] = useState(false);
     const [serial, setSerial] = useState("");
-    const [status, setStatus] = useState<'idle' | 'loading' | 'active' | 'expired' | 'invalid'>('idle');
+    const [status, setStatus] = useState<"idle" | "loading" | "active" | "expired" | "invalid">("idle");
     const [resultData, setResultData] = useState<any>(null);
 
     useEffect(() => {
@@ -16,188 +48,306 @@ export default function WarrantyPage() {
 
     const handleCheck = async (e: React.FormEvent) => {
         e.preventDefault();
-        setStatus('loading');
+        if (!serial.trim()) return;
+        setStatus("loading");
 
         try {
-            const response = await fetch('/api/warranties/check', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ serial_number: serial.trim() })
+            const response = await fetch("/api/warranties/check", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ serial_number: serial.trim() }),
             });
 
             if (response.ok) {
                 const data = await response.json();
-                setStatus(data.status as 'active' | 'expired');
+                setStatus(data.status as "active" | "expired");
                 setResultData(data);
             } else {
-                setStatus('invalid');
+                setStatus("invalid");
                 setResultData(null);
             }
         } catch (error) {
-            console.error('Error checking warranty:', error);
-            setStatus('invalid');
+            console.error("Error checking warranty:", error);
+            setStatus("invalid");
             setResultData(null);
         }
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 font-sans">
-            {/* Hero Section */}
-            <section className="relative w-full pt-32 pb-24 overflow-hidden bg-[#06124f]">
-                {/* Background Effects */}
-                <div className="absolute inset-0 z-0">
-                    <div className="absolute top-0 left-0 w-1/2 h-full bg-[#06b6d4]/10 blur-[100px] rounded-full transform -translate-x-1/3" />
-                    <div className="absolute bottom-0 right-0 w-1/3 h-full bg-[#06b6d4]/10 blur-[80px] rounded-full transform translate-x-1/3" />
-                    <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.03]" />
-                </div>
+        <div className="min-h-screen bg-white text-black antialiased overflow-x-clip">
+            {/* Deep Blue Surface Hero Split */}
+            <section className="relative bg-[#04163b] text-white py-12 sm:py-16 lg:py-24 overflow-hidden">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgba(0,120,212,0.28),transparent_60%)] pointer-events-none" />
+                <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14">
+                    <div
+                        className={`grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12 transition-all duration-700 ${
+                            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                        }`}
+                    >
+                        {/* Left Editorial Content */}
+                        <div className="lg:col-span-6">
+                            <span className="inline-block text-xs font-medium uppercase tracking-widest text-[#38bdf8] mb-3">
+                                Official Support &amp; Protection
+                            </span>
 
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-                    <div className={`transition-all duration-1000 transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-                        <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-bold mb-6">
-                            <span className="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse" />
-                            Official Support
-                        </div>
-                        <h1 className="text-4xl md:text-6xl font-black text-white mb-6 leading-tight">
-                            Check Warranty <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#06b6d4] to-cyan-200">Status</span>
-                        </h1>
-                        <p className="text-xl text-gray-300 max-w-2xl mx-auto font-light leading-relaxed">
-                            Verify your product's warranty coverage instantly. Enter your serial number below to get started.
-                        </p>
-                    </div>
-                </div>
-            </section>
+                            <h1 className="text-3xl sm:text-5xl lg:text-[56px] xl:text-[62px] font-light text-white leading-[1.06] tracking-tight mb-4 sm:mb-5">
+                                Check hardware warranty &amp; AMC status
+                            </h1>
 
-            {/* Main Content Section */}
-            <section className="relative z-20 -mt-16 pb-20">
-                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <p className="text-sm sm:text-lg lg:text-xl font-light text-white/80 leading-relaxed max-w-2xl mb-7 sm:mb-8">
+                                Verify genuine OEM warranty coverage and Annual Maintenance Contract eligibility instantly using your device serial number.
+                            </p>
 
-                    {/* Glassmorphic Container */}
-                    <div className={`bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-gray-100 transition-all duration-1000 transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}`}>
-                        <div className="p-8 md:p-12">
-                            <div className="bg-blue-50 border border-blue-100 rounded-xl p-6 mb-8 text-center">
-                                <p className="text-blue-800 font-medium">
-                                    Need help finding your Serial Number? Look for the sticker on the back or bottom of your device.
-                                </p>
-                                {/* <div className="mt-2 text-xs text-blue-600/70">
-                                    Try: <span className="font-mono bg-blue-100 px-1 rounded">SN-VIROS-001</span> (Active) or <span className="font-mono bg-blue-100 px-1 rounded">SN-VIROS-002</span> (Expired)
-                                </div> */}
-                            </div>
-
-                            <form onSubmit={handleCheck} className="max-w-xl mx-auto space-y-6">
-                                <div className="space-y-2">
-                                    <label className="text-sm font-bold text-gray-700 ml-1">Enter Serial Number</label>
-                                    <div className="relative">
-                                        <input required
-                                            type="text"
-                                            value={serial}
-                                            onChange={(e) => setSerial(e.target.value)}
-                                            className="w-full pl-12 pr-4 py-4 rounded-xl bg-white border-2 border-gray-300 text-gray-900 focus:border-[#06b6d4] focus:ring-4 focus:ring-[#06b6d4]/10 outline-none transition-all text-lg font-mono placeholder:font-sans placeholder:text-gray-400 shadow-sm"
-                                            placeholder="SN-XXXXXXXX"
-                                        />
-                                        <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500">
-                                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 17h.01M8 11h.01M12 12h.02" /></svg>
-                                        </div>
-                                    </div>
-                                </div>
-                                <button
-                                    type="submit"
-                                    disabled={status === 'loading'}
-                                    className="w-full py-4 bg-gradient-to-r from-[#06124f] to-[#06b6d4] text-white font-bold text-lg rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center"
+                            <div className="flex flex-col xs:flex-row flex-wrap items-stretch xs:items-center gap-3 sm:gap-5">
+                                <a
+                                    href="#warranty-checker"
+                                    className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-white text-sm font-medium rounded-full transition-all"
                                 >
-                                    {status === 'loading' ? (
-                                        <>
-                                            <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                            </svg>
-                                            Verifying...
-                                        </>
-                                    ) : 'Check Status'}
-                                </button>
-                            </form>
-
-                            {/* Result Section */}
-                            {status === 'active' && (
-                                <div className="mt-8 animate-fadeIn">
-                                    <div className="bg-green-50 border border-green-100 rounded-2xl p-6 flex flex-col md:flex-row items-center gap-6">
-                                        <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 text-green-600">
-                                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                        </div>
-                                        <div className="flex-grow text-center md:text-left">
-                                            <h3 className="text-xl font-bold text-green-800">Warranty Active</h3>
-                                            <p className="text-green-700 mt-1">{resultData.product}</p>
-                                            <div className="mt-3 flex flex-wrap justify-center md:justify-start gap-4 text-sm text-green-800/80">
-                                                <span className="flex items-center"><span className="font-bold mr-1">Type:</span> {resultData.type}</span>
-                                                <span className="flex items-center"><span className="font-bold mr-1">Expires:</span> {resultData.expiry}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-
-                            {status === 'expired' && (
-                                <div className="mt-8 animate-fadeIn">
-                                    <div className="bg-orange-50 border border-orange-100 rounded-2xl p-6 flex flex-col md:flex-row items-center gap-6">
-                                        <div className="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0 text-orange-600">
-                                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                        </div>
-                                        <div className="flex-grow text-center md:text-left">
-                                            <h3 className="text-xl font-bold text-orange-800">Warranty Expired</h3>
-                                            <p className="text-orange-700 mt-1">{resultData.product}</p>
-                                            <div className="mt-3 flex flex-wrap justify-center md:justify-start gap-4 text-sm text-orange-800/80">
-                                                <span className="flex items-center"><span className="font-bold mr-1">Expired on:</span> {resultData.expiry}</span>
-                                            </div>
-                                            <div className="mt-4">
-                                                <Link href="/contact" className="text-sm font-bold text-orange-700 hover:text-orange-900 underline decoration-2">Contact support for renewal options</Link>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-
-                            {status === 'invalid' && (
-                                <div className="mt-8 animate-fadeIn">
-                                    <div className="bg-red-50 border border-red-100 rounded-2xl p-6 text-center">
-                                        <h3 className="text-lg font-bold text-red-800 mb-2">Serial Number Not Found</h3>
-                                        <p className="text-red-600 text-sm">We couldn't find a record for "<span className="font-mono font-bold">{serial}</span>". Please double-check the number and try again.</p>
-                                    </div>
-                                </div>
-                            )}
-
-                            <div className="mt-12 pt-8 border-t border-gray-100 text-center">
-                                <p className="text-gray-500 mb-4">Having trouble?</p>
-                                <Link href="/contact" className="inline-flex items-center text-[#06124f] font-bold hover:text-[#06b6d4] transition-colors">
-                                    Contact Support Team <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                    Verify Serial Number
+                                </a>
+                                <Link
+                                    href="/contact"
+                                    className="inline-flex items-center justify-center min-h-[44px] gap-1 py-2 text-sm sm:text-base font-normal text-white hover:underline"
+                                >
+                                    <span>Contact Technical Desk</span>
+                                    <span aria-hidden="true" className="text-lg leading-none">&rsaquo;</span>
                                 </Link>
                             </div>
                         </div>
+
+                        {/* Right Frosted Hardware Showcase Card */}
+                        <div className="lg:col-span-6">
+                            <div className="rounded-[18px] sm:rounded-[22px] bg-white/[0.06] backdrop-blur-md border border-white/15 p-2.5 sm:p-3.5 shadow-2xl">
+                                <div className="relative aspect-[16/10] w-full rounded-[12px] sm:rounded-[16px] overflow-hidden bg-[#F5F5F7]">
+                                    <Image
+                                        src="/partner-products/inflow-security.jpg"
+                                        alt="VIROS Enterprise Hardware Protection"
+                                        fill
+                                        priority
+                                        sizes="(max-width: 1023px) 100vw, 50vw"
+                                        className="object-cover"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#04163b]/70 via-transparent to-transparent pointer-events-none" />
+                                    <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#04163b]/85 backdrop-blur-md border border-white/15 text-white text-xs font-medium">
+                                        <ShieldCheck className="w-4 h-4 text-[#38bdf8]" />
+                                        <span>100% Genuine OEM Serial Lookup</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            {/* Policy Overview */}
-            <section className="py-20 bg-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl font-black text-[#06124f] mb-4">Coverage You Can Count On</h2>
-                        <p className="text-gray-600 max-w-2xl mx-auto">Our standard warranty plan ensures your business keeps running smoothly with minimal downtime.</p>
+            {/* Warm Cream Warranty Serial Lookup Card */}
+            <section id="warranty-checker" className="py-10 sm:py-16 lg:py-20 bg-[#F9F7F1] border-b border-gray-200/80">
+                <div className="max-w-4xl mx-auto px-4 sm:px-8">
+                    <div className="bg-white rounded-[18px] sm:rounded-[22px] border border-gray-200/80 shadow-sm p-5 sm:p-10 lg:p-12 space-y-7">
+                        <div className="text-center space-y-2">
+                            <span className="text-xs font-medium uppercase tracking-widest text-[#0078D4] block">
+                                Instant Verification
+                            </span>
+                            <h2 className="text-2xl sm:text-3xl font-light text-black">
+                                Serial Number Lookup
+                            </h2>
+                        </div>
+
+                        {/* Subtle Help Info Box */}
+                        <div className="bg-[#F5F5F7] border border-gray-200/80 rounded-[14px] p-4 sm:p-5 flex items-start sm:items-center gap-3.5">
+                            <div className="w-9 h-9 rounded-[10px] bg-[#0078D4]/10 text-[#0078D4] flex items-center justify-center shrink-0">
+                                <HelpCircle className="w-5 h-5" />
+                            </div>
+                            <p className="text-xs sm:text-sm font-light text-[#262626] leading-relaxed">
+                                Need help finding your Serial Number? Check the barcode sticker on the back or bottom panel of your device, or on the original invoice.
+                            </p>
+                        </div>
+
+                        {/* Search Input & Button */}
+                        <form onSubmit={handleCheck} className="space-y-4">
+                            <label className="text-xs font-semibold text-[#262626] block">
+                                Enter Serial Number <span className="text-red-500">*</span>
+                            </label>
+                            <div className="flex flex-col sm:flex-row gap-3">
+                                <div className="relative flex-1">
+                                    <ScanBarcode className="w-5 h-5 text-[#616161] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <input
+                                        required
+                                        type="text"
+                                        value={serial}
+                                        onChange={(e) => setSerial(e.target.value)}
+                                        className="w-full min-h-[48px] pl-12 pr-4 py-3 rounded-full sm:rounded-[12px] bg-white border border-gray-300 text-sm sm:text-base font-mono placeholder:font-sans focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 outline-none transition-all"
+                                        placeholder="Enter device serial number"
+                                    />
+                                </div>
+                                <button
+                                    type="submit"
+                                    disabled={status === "loading"}
+                                    className="min-h-[48px] px-8 py-3 bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-white font-medium text-sm rounded-full transition-all disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                                >
+                                    {status === "loading" ? (
+                                        <>
+                                            <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                            <span>Verifying...</span>
+                                        </>
+                                    ) : (
+                                        <span>Check Status</span>
+                                    )}
+                                </button>
+                            </div>
+                        </form>
+
+                        {/* Status Result Cards */}
+                        {status === "active" && resultData && (
+                            <div className="bg-emerald-50 border border-emerald-200/80 rounded-[16px] p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 animate-fadeIn">
+                                <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                    <CheckCircle2 className="w-6 h-6" />
+                                </div>
+                                <div className="flex-1 text-center sm:text-left space-y-1.5">
+                                    <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold uppercase tracking-wider">
+                                        Warranty Active
+                                    </div>
+                                    <h3 className="text-lg sm:text-xl font-medium text-black">
+                                        {resultData.product}
+                                    </h3>
+                                    <div className="flex flex-wrap justify-center sm:justify-start gap-x-5 gap-y-1 text-xs sm:text-sm text-emerald-900/80 pt-1">
+                                        <span>
+                                            <strong className="font-semibold">Coverage Type:</strong> {resultData.type}
+                                        </span>
+                                        <span>
+                                            <strong className="font-semibold">Valid Until:</strong> {resultData.expiry}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {status === "expired" && resultData && (
+                            <div className="bg-amber-50 border border-amber-200/80 rounded-[16px] p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 animate-fadeIn">
+                                <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                    <AlertCircle className="w-6 h-6" />
+                                </div>
+                                <div className="flex-1 text-center sm:text-left space-y-1.5">
+                                    <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold uppercase tracking-wider">
+                                        Warranty Expired
+                                    </div>
+                                    <h3 className="text-lg sm:text-xl font-medium text-black">
+                                        {resultData.product}
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-amber-900/80">
+                                        Expired on: <strong>{resultData.expiry}</strong>
+                                    </p>
+                                    <div className="pt-2">
+                                        <Link
+                                            href="/contact"
+                                            className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-[#0078D4] hover:underline"
+                                        >
+                                            <span>Request AMC renewal or service support</span>
+                                            <ArrowRight className="w-3.5 h-3.5" />
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {status === "invalid" && (
+                            <div className="bg-rose-50 border border-rose-200/80 rounded-[16px] p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 animate-fadeIn">
+                                <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                                    <XCircle className="w-6 h-6" />
+                                </div>
+                                <div className="flex-1 text-center sm:text-left space-y-1">
+                                    <h3 className="text-base sm:text-lg font-medium text-rose-900">
+                                        Serial Number Not Found
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-rose-700 leading-relaxed">
+                                        We couldn&apos;t locate a record for &ldquo;<span className="font-mono font-semibold">{serial}</span>&rdquo;. Please double-check the serial number or contact our support desk with your invoice details.
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="pt-4 border-t border-gray-100 flex flex-col xs:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-[#616161]">
+                            <span>Having trouble verifying your device?</span>
+                            <Link
+                                href="/contact"
+                                className="inline-flex items-center gap-1 font-medium text-[#0078D4] hover:underline"
+                            >
+                                <span>Contact Support Team</span>
+                                <span aria-hidden="true">&rsaquo;</span>
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Coverage Plans Overview */}
+            <section className="py-12 sm:py-20 bg-white">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14">
+                    <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14 space-y-2.5">
+                        <span className="text-xs font-medium uppercase tracking-widest text-[#0078D4] block">
+                            Hardware Protection
+                        </span>
+                        <h2 className="text-2xl sm:text-4xl lg:text-5xl font-light text-black tracking-tight">
+                            Coverage you can count on
+                        </h2>
+                        <p className="text-sm sm:text-lg font-light text-[#424242]">
+                            Our warranty and AMC plans ensure your business keeps running smoothly with minimal downtime.
+                        </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {[
-                            { title: "1-Year Standard", desc: "Full coverage on parts and labor for manufacturing defects.", icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" },
-                            { title: "Express Replacement", desc: "Receive a replacement unit while yours is being serviced.", icon: "M13 10V3L4 14h7v7l9-11h-7z" },
-                            { title: "24/7 Tech Support", desc: "Round-the-clock access to our certified technical team.", icon: "M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" }
-                        ].map((item, i) => (
-                            <div key={i} className="p-8 rounded-2xl bg-gray-50 border border-gray-100 hover:border-[#06b6d4]/30 hover:shadow-lg transition-all duration-300 group">
-                                <div className="w-12 h-12 rounded-xl bg-white text-[#06124f] flex items-center justify-center shadow-md mb-6 group-hover:bg-[#06b6d4] group-hover:text-white transition-colors">
-                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={item.icon} /></svg>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+                        {COVERAGE_PLANS.map((plan) => {
+                            const Icon = plan.icon;
+                            return (
+                                <div
+                                    key={plan.title}
+                                    className="p-6 sm:p-8 rounded-[16px] sm:rounded-[20px] bg-[#F5F5F7] border border-gray-200/70 hover:border-[#0078D4]/30 transition-colors space-y-4"
+                                >
+                                    <div className="w-11 h-11 rounded-[12px] bg-[#0078D4]/10 text-[#0078D4] flex items-center justify-center">
+                                        <Icon className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-lg sm:text-xl font-medium text-black mb-2">
+                                            {plan.title}
+                                        </h3>
+                                        <p className="text-xs sm:text-sm font-light text-[#424242] leading-relaxed">
+                                            {plan.description}
+                                        </p>
+                                    </div>
                                 </div>
-                                <h3 className="text-xl font-bold text-[#06124f] mb-3">{item.title}</h3>
-                                <p className="text-gray-600 text-sm leading-relaxed">{item.desc}</p>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
+
+            {/* Bottom Deep Blue AMC CTA Banner */}
+            <section className="py-12 sm:py-20 bg-[#F9F7F1] border-t border-gray-200/80">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14">
+                    <div className="rounded-[16px] sm:rounded-[20px] bg-[#04163b] text-white p-7 sm:p-12 lg:p-14 text-center space-y-5 relative overflow-hidden">
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(0,120,212,0.25),transparent_55%)] pointer-events-none" />
+                        <div className="relative z-10 space-y-4">
+                            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-light text-white leading-tight">
+                                Need an Annual Maintenance Contract?
+                            </h2>
+                            <p className="text-sm sm:text-lg font-light text-white/80 max-w-2xl mx-auto">
+                                Protect all your printers, scanners, servers, and workstations under a single responsive SLA with preventive visits.
+                            </p>
+                            <div className="pt-2 flex flex-col xs:flex-row flex-wrap items-stretch xs:items-center justify-center gap-3 sm:gap-5">
+                                <Link
+                                    href="/contact"
+                                    className="inline-flex items-center justify-center min-h-[44px] px-7 py-2.5 bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-white text-sm font-medium rounded-full transition-all"
+                                >
+                                    Request AMC Proposal
+                                </Link>
+                                <Link
+                                    href="/services"
+                                    className="inline-flex items-center justify-center min-h-[44px] gap-1 py-2 text-sm sm:text-base font-normal text-white hover:underline"
+                                >
+                                    <span>Explore Services</span>
+                                    <span aria-hidden="true" className="text-lg leading-none">&rsaquo;</span>
+                                </Link>
                             </div>
-                        ))}
+                        </div>
                     </div>
                 </div>
             </section>

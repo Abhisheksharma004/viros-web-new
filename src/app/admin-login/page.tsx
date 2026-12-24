@@ -2,17 +2,28 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-
-const ACCENT = "#0a2a5e";
-const GRADIENT = "linear-gradient(135deg, #06124f, #0a2a5e)";
-const SHADOW = "rgba(10,42,94,0.35)";
+import {
+    ShieldCheck,
+    BarChart3,
+    Globe,
+    Package,
+    Eye,
+    EyeOff,
+    ArrowLeft,
+    KeyRound,
+    Mail,
+    CheckCircle2,
+    X,
+    Loader2,
+} from "lucide-react";
 
 const FEATURES = [
-    { icon: "🔒", text: "Secure encrypted access" },
-    { icon: "📊", text: "Real-time dashboard analytics" },
-    { icon: "🌐", text: "Full website content control" },
-    { icon: "📦", text: "Product & service management" },
+    { icon: ShieldCheck, text: "Secure encrypted portal & attendance access" },
+    { icon: BarChart3, text: "Real-time operations & revenue analytics" },
+    { icon: Globe, text: "Full website CMS & content governance" },
+    { icon: Package, text: "Product, AMC & service dispatch control" },
 ];
 
 type LoginErrorCode =
@@ -300,7 +311,7 @@ export default function AdminLoginPage() {
                 setError(
                     typeof data.message === "string"
                         ? data.message
-                        : "Invalid employee ID/email or password.",
+                        : "Invalid employee ID/email or password."
                 );
                 return;
             }
@@ -318,153 +329,128 @@ export default function AdminLoginPage() {
     };
 
     return (
-        <div className="min-h-screen lg:min-h-[calc(100vh-5rem)] flex flex-col lg:flex-row" style={{ fontFamily: "'Inter', sans-serif" }}>
+        <div className="min-h-[100dvh] lg:min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row bg-[#F9F7F1] antialiased overflow-x-clip">
+            {/* Mobile & Tablet Brand Header (hidden on desktop lg+) */}
+            <div className="lg:hidden relative overflow-hidden bg-[#04163b] text-white px-5 pt-6 pb-9 rounded-b-[28px] shadow-md">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(0,120,212,0.32),transparent_60%)] pointer-events-none" />
 
-            {/* ── Mobile Brand Header (hidden on desktop) ── */}
-            <div
-                className="lg:hidden relative overflow-hidden flex flex-col items-center justify-end pb-10 pt-14 px-6"
-                style={{
-                    background: "linear-gradient(160deg, #06124f 0%, #0a2a5e 55%, #0d3a7a 100%)",
-                    minHeight: "230px",
-                    borderRadius: "0 0 36px 36px",
-                }}
-            >
-                <div className="absolute -top-12 -right-12 w-52 h-52 rounded-full opacity-10" style={{ background: "#00bcd4" }} />
-                <div className="absolute -bottom-8 -left-8 w-40 h-40 rounded-full opacity-10" style={{ background: "#00bcd4" }} />
-                <svg className="absolute inset-0 w-full h-full opacity-5" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <pattern id="mgrid" width="32" height="32" patternUnits="userSpaceOnUse">
-                            <circle cx="1" cy="1" r="1" fill="white" />
-                        </pattern>
-                    </defs>
-                    <rect width="100%" height="100%" fill="url(#mgrid)" />
-                </svg>
-                <div className="relative z-10 flex flex-col items-center gap-3">
-                    <div className="bg-white rounded-md p-3 shadow-xl">
-                        <Image src="/logo.png" alt="Viros" width={52} height={52} className="object-contain" />
-                    </div>
-                    <div className="text-center">
-                        <p className="text-white font-black text-2xl tracking-wider">VIROS</p>
-                        <p className="text-white/50 text-xs tracking-widest uppercase mt-0.5">Management Portal</p>
-                    </div>
-                    <div
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold"
-                        style={{ background: "rgba(0,188,212,0.18)", color: "#00e5ff", border: "1px solid rgba(0,188,212,0.35)" }}
+                <div className="relative z-10 flex items-center justify-between mb-6">
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80 hover:text-white transition-colors px-3 py-1.5 rounded-full bg-white/10 border border-white/15"
                     >
-                        <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-                        Secure Access
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>Website</span>
+                    </Link>
+
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0078D4]/25 border border-[#0078D4]/40 text-[#38bdf8] text-[11px] font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
+                        Encrypted Portal
+                    </span>
+                </div>
+
+                <div className="relative z-10 flex flex-col items-center text-center gap-3">
+                    <div className="bg-white rounded-[14px] p-2.5 shadow-lg">
+                        <Image src="/logo.png" alt="VIROS" width={46} height={46} className="object-contain" />
+                    </div>
+                    <div>
+                        <h1 className="text-2xl font-light text-white tracking-tight">VIROS ONE PORTAL</h1>
+                        <p className="text-white/70 text-xs font-light mt-1">
+                            Unified workspace for Admin &amp; Employee operations
+                        </p>
                     </div>
                 </div>
             </div>
 
-            {/* ── Left Brand Panel (desktop only) ── */}
-            <div
-                className="hidden lg:flex lg:w-[52%] flex-col justify-between p-12 relative overflow-hidden"
-                style={{ background: "linear-gradient(145deg, #06124f 0%, #0a2a5e 45%, #0d3a7a 100%)" }}
-            >
-                {/* Background decoration */}
-                <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full opacity-10" style={{ background: "#00bcd4" }} />
-                    <div className="absolute -bottom-20 -left-20 w-80 h-80 rounded-full opacity-10" style={{ background: "#00bcd4" }} />
-                    <div className="absolute top-1/2 left-1/3 w-64 h-64 rounded-full opacity-5" style={{ background: "#ffffff" }} />
-                    {/* Grid dots */}
-                    <svg className="absolute inset-0 w-full h-full opacity-5" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                                <circle cx="1" cy="1" r="1" fill="white" />
-                            </pattern>
-                        </defs>
-                        <rect width="100%" height="100%" fill="url(#grid)" />
-                    </svg>
-                </div>
+            {/* Desktop Left Deep-Blue Surface Brand Panel */}
+            <div className="hidden lg:flex lg:w-[50%] xl:w-[52%] flex-col justify-between p-10 xl:p-14 relative overflow-hidden bg-[#04163b] text-white">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_25%,rgba(0,120,212,0.30),transparent_60%)] pointer-events-none" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_85%,rgba(56,189,248,0.12),transparent_55%)] pointer-events-none" />
 
-                {/* Logo */}
-                <div className="relative z-10">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-white rounded-md p-2 shadow-lg">
-                            <Image src="/logo.png" alt="Viros" width={44} height={44} className="object-contain" />
-                        </div>
-                        <div>
-                            <p className="text-white font-black text-xl tracking-wide">VIROS</p>
-                            <p className="text-white/50 text-xs tracking-widest uppercase">Management Portal</p>
+                {/* Brand Header */}
+                <div className="relative z-10 flex items-center gap-3.5">
+                    <div className="bg-white rounded-[12px] p-2 shadow-lg">
+                        <Image src="/logo.png" alt="VIROS" width={40} height={40} className="object-contain" />
+                    </div>
+                    <div>
+                        <div className="text-white font-medium text-lg tracking-wide">VIROS</div>
+                        <div className="text-[#38bdf8] text-[11px] font-medium tracking-widest uppercase">
+                            ONE PORTAL
                         </div>
                     </div>
                 </div>
 
-                {/* Center content */}
-                <div className="relative z-10 flex-1 flex flex-col justify-center py-12">
-                    <div
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-6 w-fit"
-                        style={{ background: "rgba(0,188,212,0.15)", color: "#00bcd4", border: "1px solid rgba(0,188,212,0.3)" }}
-                    >
-                        <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-                        Secure Admin Access
-                    </div>
+                {/* Editorial Value Proposition */}
+                <div className="relative z-10 py-10 max-w-lg">
+                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium mb-6 bg-[#0078D4]/25 text-[#38bdf8] border border-[#0078D4]/40">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
+                        Unified Admin &amp; Employee Access
+                    </span>
 
-                    <h1 className="text-4xl font-black text-white leading-tight mb-4">
-                        Welcome to<br />
-                        <span style={{ color: "#00bcd4" }}>VIROS Portal</span>
-                    </h1>
-                    <p className="text-white/60 text-base leading-relaxed max-w-sm mb-10">
-                        Centralized management for your website content, products, services and team operations.
+                    <h2 className="text-4xl xl:text-5xl font-light text-white leading-[1.1] tracking-tight mb-4">
+                        Welcome to{" "}
+                        <span className="text-[#38bdf8] font-normal">VIROS ONE PORTAL</span>
+                    </h2>
+                    <p className="text-white/75 text-base font-light leading-relaxed mb-9">
+                        Centralized command center for website operations, attendance, HR workflows, partner products, and enterprise customer support.
                     </p>
 
-                    {/* Feature list */}
                     <div className="grid grid-cols-1 gap-3">
-                        {FEATURES.map((f) => (
-                            <div key={f.text} className="flex items-center gap-3">
+                        {FEATURES.map((feat) => {
+                            const Icon = feat.icon;
+                            return (
                                 <div
-                                    className="w-9 h-9 rounded-md flex items-center justify-center text-base shrink-0"
-                                    style={{ background: "rgba(255,255,255,0.08)" }}
+                                    key={feat.text}
+                                    className="flex items-center gap-3.5 rounded-[12px] bg-white/[0.05] border border-white/10 px-4 py-3 backdrop-blur-xs"
                                 >
-                                    {f.icon}
+                                    <div className="w-9 h-9 rounded-[10px] bg-[#0078D4]/25 text-[#38bdf8] flex items-center justify-center shrink-0">
+                                        <Icon className="w-4 h-4" />
+                                    </div>
+                                    <span className="text-white/85 text-sm font-light">{feat.text}</span>
                                 </div>
-                                <span className="text-white/70 text-sm">{f.text}</span>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
 
-                {/* Bottom */}
-                <div className="relative z-10">
-                    <p className="text-white/30 text-xs">
-                        © {new Date().getFullYear()} VIROS. All rights reserved.
-                    </p>
+                {/* Footer Copyright */}
+                <div className="relative z-10 text-xs text-white/45 font-light">
+                    &copy; {new Date().getFullYear()} VIROS Entrepreneurs IT Solutions Pvt. Ltd. All rights reserved.
                 </div>
             </div>
 
-            {/* ── Right Form Panel ── */}
-            <div className="flex-1 flex flex-col bg-white lg:items-center lg:justify-center">
-                <div className="flex-1 flex flex-col px-5 pt-8 pb-8 lg:px-10 lg:pt-16 lg:pb-0 w-full lg:max-w-md">
-
-                    {/* Heading */}
-                    <div className="mb-6 lg:mb-8">
-                        <h2 className="text-xl lg:text-2xl font-black text-gray-900 mb-1">Sign in to your account</h2>
-                        <p className="text-gray-500 text-sm">Enter your credentials to access the portal</p>
+            {/* Right Sign-In Form Panel */}
+            <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 lg:p-12">
+                <div className="w-full max-w-md bg-white rounded-[18px] sm:rounded-[20px] border border-gray-200/80 shadow-sm p-6 sm:p-9">
+                    <div className="mb-7">
+                        <span className="text-xs font-medium uppercase tracking-widest text-[#0078D4] block mb-1.5">
+                            Portal Sign In
+                        </span>
+                        <h2 className="text-2xl sm:text-3xl font-light text-black tracking-tight">
+                            Sign in to your account
+                        </h2>
+                        <p className="text-xs sm:text-sm font-light text-[#616161] mt-1">
+                            Enter your employee ID or registered email to continue
+                        </p>
                     </div>
 
-                    {/* Form */}
                     <form
                         onSubmit={handleSubmit}
                         className="flex flex-col gap-4 [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
                     >
                         {error && (
                             <div
-                                className={`rounded-md border p-3.5 text-sm ${loginAlertStyles(loginErrorCode).box}`}
+                                className={`rounded-[12px] border p-3.5 text-xs sm:text-sm ${loginAlertStyles(loginErrorCode).box}`}
                                 role="alert"
                             >
-                                <p className="font-bold">
-                                    {loginAlertStyles(loginErrorCode).title}
-                                </p>
-                                <p className="mt-1.5 leading-relaxed">{error}</p>
+                                <p className="font-semibold">{loginAlertStyles(loginErrorCode).title}</p>
+                                <p className="mt-1 leading-relaxed">{error}</p>
                                 {loginErrorCode === "ATTENDANCE_PORTAL_DISABLED" && (
                                     <p className="mt-2 text-xs leading-relaxed opacity-90">
                                         {missedWorkingDays != null && missedWorkingDays >= 2
                                             ? `Missed check-in on ${missedWorkingDays} consecutive working day(s). `
                                             : null}
-                                        Please mark attendance daily on working days or apply leave in the
-                                        portal before absence. HR/Admin can enable your account again from
-                                        Employee Access.
+                                        Please mark attendance daily on working days or apply leave in the portal before absence. HR/Admin can enable your account again from Employee Access.
                                     </p>
                                 )}
                                 {loginErrorCode === "INVALID_CREDENTIALS" && (
@@ -475,29 +461,26 @@ export default function AdminLoginPage() {
                             </div>
                         )}
 
-                        {/* Identifier */}
                         <div>
-                            <label htmlFor="identifier" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                            <label htmlFor="identifier" className="block text-xs font-semibold text-[#262626] mb-1.5">
                                 Employee ID or Email
                             </label>
                             <input
                                 id="identifier"
                                 type="text"
-                                placeholder="e.g. EMP001 or name@company.com"
+                                placeholder="Enter Employee ID or email"
                                 autoComplete="username"
                                 value={formValues.identifier}
                                 onChange={handleInput}
                                 required
-                                className="w-full px-4 bg-gray-50 border border-gray-200 rounded-md text-sm text-gray-800 placeholder-gray-400 outline-none transition-all"
-                                style={{ height: "52px" }}
-                                onFocus={(e) => { e.currentTarget.style.boxShadow = `0 0 0 3px ${ACCENT}28`; e.currentTarget.style.borderColor = ACCENT; e.currentTarget.style.background = "#fff"; }}
-                                onBlur={(e) => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.borderColor = "#e5e7eb"; e.currentTarget.style.background = "#f9fafb"; }}
+                                className="w-full min-h-[46px] px-3.5 py-2.5 bg-white border border-gray-300 rounded-[10px] text-sm text-[#1a1a1a] placeholder:text-gray-400 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 transition-all"
                             />
                         </div>
 
-                        {/* Password */}
                         <div>
-                            <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-1.5">Password</label>
+                            <label htmlFor="password" className="block text-xs font-semibold text-[#262626] mb-1.5">
+                                Password
+                            </label>
                             <div className="relative">
                                 <input
                                     id="password"
@@ -507,90 +490,77 @@ export default function AdminLoginPage() {
                                     value={formValues.password}
                                     onChange={handleInput}
                                     required
-                                    className="w-full px-4 bg-gray-50 border border-gray-200 rounded-md text-sm text-gray-800 placeholder-gray-400 outline-none transition-all"
-                                    style={{ height: "52px" }}
-                                    onFocus={(e) => { e.currentTarget.style.boxShadow = `0 0 0 3px ${ACCENT}28`; e.currentTarget.style.borderColor = ACCENT; e.currentTarget.style.background = "#fff"; }}
-                                    onBlur={(e) => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.borderColor = "#e5e7eb"; e.currentTarget.style.background = "#f9fafb"; }}
+                                    className="w-full min-h-[46px] px-3.5 pr-11 py-2.5 bg-white border border-gray-300 rounded-[10px] text-sm text-[#1a1a1a] placeholder:text-gray-400 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 transition-all"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword((p) => !p)}
-                                    className="absolute inset-y-0 right-3 flex cursor-pointer items-center text-gray-400 hover:text-gray-600 transition-colors"
+                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                    className="absolute inset-y-0 right-2.5 flex items-center justify-center w-9 text-[#616161] hover:text-black transition-colors cursor-pointer"
                                 >
-                                    {showPassword ? (
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                                        </svg>
-                                    ) : (
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                        </svg>
-                                    )}
+                                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                 </button>
                             </div>
                         </div>
 
                         {/* Remember + Forgot */}
                         <div className="flex items-center justify-between py-1">
-                            <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                            <label className="flex items-center gap-2 cursor-pointer select-none min-h-[36px]">
                                 <input
                                     type="checkbox"
-                                    className="w-4 h-4 rounded"
-                                    style={{ accentColor: ACCENT }}
+                                    className="w-4 h-4 rounded accent-[#0078D4]"
                                     checked={rememberMe}
                                     onChange={(e) => setRememberMe(e.target.checked)}
                                 />
-                                <span className="text-sm text-gray-600">Remember me</span>
+                                <span className="text-xs sm:text-sm text-[#424242]">Remember me</span>
                             </label>
                             <button
                                 type="button"
                                 onClick={() => setForgotOpen(true)}
-                                className="cursor-pointer text-sm font-bold transition-colors hover:opacity-80"
-                                style={{ color: ACCENT }}
+                                className="min-h-[36px] text-xs sm:text-sm font-medium text-[#0078D4] hover:underline transition-colors cursor-pointer"
                             >
                                 Forgot password?
                             </button>
                         </div>
 
-                        {/* Submit */}
+                        {/* Primary Sign In CTA */}
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full cursor-pointer font-bold text-sm text-white tracking-wide rounded-md transition-all duration-200 active:scale-[0.97] hover:opacity-90 disabled:cursor-not-allowed"
-                            style={{ height: "54px", background: GRADIENT, boxShadow: `0 6px 20px ${SHADOW}` }}
+                            className="w-full min-h-[48px] px-6 py-3 bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-white font-medium text-sm rounded-full transition-all disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                         >
-                            {isLoading ? "Signing In..." : "Sign In"}
+                            {isLoading ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    <span>Signing In...</span>
+                                </>
+                            ) : (
+                                <span>Sign In</span>
+                            )}
                         </button>
-
                     </form>
 
-                    <p className="text-center text-xs text-gray-400 mt-6 lg:mt-8">
-                        © {new Date().getFullYear()} VIROS. All rights reserved.
+                    <p className="text-center text-xs text-[#616161] mt-6 lg:hidden">
+                        &copy; {new Date().getFullYear()} VIROS. All rights reserved.
                     </p>
-
                 </div>
             </div>
 
-            {/* Forgot password modal — employee OTP reset */}
+            {/* Forgot Password Modal — Admin & Employee OTP Reset */}
             {forgotOpen && (
                 <div
-                    className="fixed inset-0 z-50 flex cursor-pointer items-end justify-center overflow-hidden bg-[#06124f]/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+                    className="fixed inset-0 z-50 flex cursor-pointer items-end sm:items-center justify-center overflow-hidden bg-[#04163b]/65 p-0 sm:p-4 backdrop-blur-xs"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="forgot-password-title"
                     onClick={closeForgotModal}
                 >
                     <div
-                        className="relative z-10 flex w-full max-w-md max-h-[min(92dvh,720px)] cursor-default flex-col overflow-hidden rounded-t-md bg-white shadow-2xl sm:rounded-md [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
+                        className="relative z-10 flex w-full max-w-md max-h-[92dvh] cursor-default flex-col overflow-hidden rounded-t-2xl sm:rounded-[20px] bg-white shadow-2xl border border-gray-200 animate-slideUp [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div
-                            className="relative shrink-0 overflow-hidden px-6 pb-8 pt-6"
-                            style={{ background: "linear-gradient(145deg, #06124f 0%, #0a2a5e 55%, #0d3a7a 100%)" }}
-                        >
-                            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-20" style={{ background: "#00bcd4" }} />
-                            <div className="pointer-events-none absolute -bottom-6 -left-6 h-24 w-24 rounded-full opacity-15" style={{ background: "#00bcd4" }} />
+                        <div className="relative shrink-0 overflow-hidden px-6 pb-7 pt-6 bg-[#04163b] text-white">
+                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(0,120,212,0.32),transparent_60%)] pointer-events-none" />
 
                             <button
                                 type="button"
@@ -598,57 +568,46 @@ export default function AdminLoginPage() {
                                 className="absolute right-4 top-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
                                 aria-label="Close forgot password dialog"
                             >
-                                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+                                <X className="h-4 w-4" />
                             </button>
 
-                            <div className="relative flex flex-col items-center text-center">
-                                <div
-                                    className="mb-4 flex h-14 w-14 items-center justify-center rounded-md shadow-lg"
-                                    style={{ background: "rgba(0,188,212,0.2)", border: "1px solid rgba(0,188,212,0.4)" }}
-                                >
+                            <div className="relative z-10 flex flex-col items-center text-center">
+                                <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#0078D4]/25 border border-[#0078D4]/45 text-[#38bdf8]">
                                     {forgotStep === "success" ? (
-                                        <svg className="h-7 w-7 text-[#00e5ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                        </svg>
+                                        <CheckCircle2 className="h-6 w-6" />
                                     ) : forgotStep === "verify" ? (
-                                        <svg className="h-7 w-7 text-[#00e5ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                        </svg>
+                                        <Mail className="h-6 w-6" />
                                     ) : (
-                                        <svg className="h-7 w-7 text-[#00e5ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                                        </svg>
+                                        <KeyRound className="h-6 w-6" />
                                     )}
                                 </div>
-                                <h3 id="forgot-password-title" className="text-xl font-black text-white">
+                                <h3 id="forgot-password-title" className="text-xl font-light text-white">
                                     {forgotStep === "request" && "Forgot password?"}
                                     {forgotStep === "verify" && "Enter verification code"}
                                     {forgotStep === "success" && "Password updated"}
                                 </h3>
-                                <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/60">
+                                <p className="mt-1.5 max-w-xs text-xs sm:text-sm font-light leading-relaxed text-white/75">
                                     {forgotStep === "request" &&
-                                        "Enter employee ID or email. We verify admin (users) or employee (portal) accounts, then send a 7-digit OTP to the registered email."}
+                                        "Enter your employee ID or registered email to receive a 7-digit verification OTP."}
                                     {forgotStep === "verify" && (
                                         <>
                                             Code sent to{" "}
-                                            <span className="font-semibold text-white/80">{forgotEmail}</span>
+                                            <span className="font-medium text-white">{forgotEmail}</span>
                                         </>
                                     )}
                                     {forgotStep === "success" &&
-                                        "Your password has been updated. Sign in with your new password."}
+                                        "Your password has been updated. You can sign in now."}
                                 </p>
                             </div>
                         </div>
 
                         <div
-                            className={`min-h-0 flex-1 px-6 py-6 ${
+                            className={`min-h-0 flex-1 px-5 sm:px-6 py-5 sm:py-6 ${
                                 forgotStep === "verify" ? "overflow-y-auto overscroll-contain" : "overflow-x-hidden"
                             }`}
                         >
                             {forgotError && (
-                                <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700">
+                                <div className="mb-4 rounded-[10px] border border-red-200 bg-red-50 p-3 text-xs sm:text-sm font-medium text-red-700">
                                     {forgotError}
                                 </div>
                             )}
@@ -659,38 +618,26 @@ export default function AdminLoginPage() {
                                     className="flex flex-col gap-4 [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
                                 >
                                     <div>
-                                        <label htmlFor="forgot-identifier" className="mb-1.5 block text-sm font-semibold text-gray-700">
-                                            Employee ID or email
+                                        <label htmlFor="forgot-identifier" className="mb-1.5 block text-xs font-semibold text-[#262626]">
+                                            Employee ID or Email
                                         </label>
                                         <input
                                             id="forgot-identifier"
                                             type="text"
-                                            placeholder="e.g. EMP001 or name@company.com"
+                                            placeholder="Enter Employee ID or email"
                                             autoComplete="username"
                                             value={forgotIdentifier}
                                             onChange={(e) => setForgotIdentifier(e.target.value)}
                                             required
                                             disabled={forgotLoading}
-                                            className="w-full rounded-md border border-gray-200 bg-gray-50 px-4 text-sm text-gray-800 placeholder-gray-400 outline-none transition-all disabled:opacity-60"
-                                            style={{ height: "52px" }}
-                                            onFocus={(e) => {
-                                                e.currentTarget.style.boxShadow = `0 0 0 3px ${ACCENT}28`;
-                                                e.currentTarget.style.borderColor = ACCENT;
-                                                e.currentTarget.style.background = "#fff";
-                                            }}
-                                            onBlur={(e) => {
-                                                e.currentTarget.style.boxShadow = "none";
-                                                e.currentTarget.style.borderColor = "#e5e7eb";
-                                                e.currentTarget.style.background = "#f9fafb";
-                                            }}
+                                            className="w-full min-h-[46px] rounded-[10px] border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#1a1a1a] placeholder:text-gray-400 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 transition-all disabled:opacity-60"
                                         />
                                     </div>
 
                                     <button
                                         type="submit"
                                         disabled={forgotLoading}
-                                        className="w-full cursor-pointer rounded-md text-sm font-bold tracking-wide text-white transition-all duration-200 hover:opacity-90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-70"
-                                        style={{ height: "52px", background: GRADIENT, boxShadow: `0 6px 20px ${SHADOW}` }}
+                                        className="w-full min-h-[46px] cursor-pointer rounded-full bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-sm font-medium text-white transition-all disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {forgotLoading ? "Sending..." : "Send OTP"}
                                     </button>
@@ -703,7 +650,7 @@ export default function AdminLoginPage() {
                                     className="flex flex-col gap-4 [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
                                 >
                                     <div>
-                                        <label htmlFor="forgot-otp" className="mb-1.5 block text-sm font-semibold text-gray-700">
+                                        <label htmlFor="forgot-otp" className="mb-1.5 block text-xs font-semibold text-[#262626]">
                                             7-digit OTP
                                         </label>
                                         <input
@@ -717,24 +664,13 @@ export default function AdminLoginPage() {
                                             onChange={(e) => setForgotOtp(e.target.value.replace(/\D/g, ""))}
                                             required
                                             disabled={forgotLoading}
-                                            className="w-full rounded-md border border-gray-200 bg-gray-50 px-4 text-center font-mono text-2xl tracking-widest text-gray-800 outline-none transition-all disabled:opacity-60"
-                                            style={{ height: "52px" }}
-                                            onFocus={(e) => {
-                                                e.currentTarget.style.boxShadow = `0 0 0 3px ${ACCENT}28`;
-                                                e.currentTarget.style.borderColor = ACCENT;
-                                                e.currentTarget.style.background = "#fff";
-                                            }}
-                                            onBlur={(e) => {
-                                                e.currentTarget.style.boxShadow = "none";
-                                                e.currentTarget.style.borderColor = "#e5e7eb";
-                                                e.currentTarget.style.background = "#f9fafb";
-                                            }}
+                                            className="w-full min-h-[48px] rounded-[10px] border border-gray-300 bg-white px-4 text-center font-mono text-2xl tracking-widest text-[#1a1a1a] outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 transition-all disabled:opacity-60"
                                         />
-                                        <p className="mt-1 text-center text-xs text-gray-400">Expires in 15 minutes</p>
+                                        <p className="mt-1 text-center text-xs text-[#616161]">Expires in 15 minutes</p>
                                     </div>
 
                                     <div>
-                                        <label htmlFor="forgot-new-password" className="mb-1.5 block text-sm font-semibold text-gray-700">
+                                        <label htmlFor="forgot-new-password" className="mb-1.5 block text-xs font-semibold text-[#262626]">
                                             New password
                                         </label>
                                         <div className="relative">
@@ -745,42 +681,23 @@ export default function AdminLoginPage() {
                                                 value={forgotNewPassword}
                                                 onChange={(e) => setForgotNewPassword(e.target.value)}
                                                 required
-                                            minLength={forgotAccountType === "admin" ? 8 : 6}
-                                            disabled={forgotLoading}
-                                            className="w-full rounded-md border border-gray-200 bg-gray-50 px-4 pr-12 text-sm text-gray-800 placeholder-gray-400 outline-none transition-all disabled:opacity-60"
-                                            style={{ height: "52px" }}
-                                            onFocus={(e) => {
-                                                e.currentTarget.style.boxShadow = `0 0 0 3px ${ACCENT}28`;
-                                                e.currentTarget.style.borderColor = ACCENT;
-                                                e.currentTarget.style.background = "#fff";
-                                            }}
-                                            onBlur={(e) => {
-                                                e.currentTarget.style.boxShadow = "none";
-                                                e.currentTarget.style.borderColor = "#e5e7eb";
-                                                e.currentTarget.style.background = "#f9fafb";
-                                            }}
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowForgotPassword((p) => !p)}
-                                            className="absolute inset-y-0 right-3 flex cursor-pointer items-center text-gray-400 hover:text-gray-600"
-                                        >
-                                                {showForgotPassword ? (
-                                                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                                                    </svg>
-                                                ) : (
-                                                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                    </svg>
-                                                )}
+                                                minLength={forgotAccountType === "admin" ? 8 : 6}
+                                                disabled={forgotLoading}
+                                                className="w-full min-h-[46px] rounded-[10px] border border-gray-300 bg-white px-3.5 pr-11 py-2.5 text-sm text-[#1a1a1a] placeholder:text-gray-400 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 transition-all disabled:opacity-60"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowForgotPassword((p) => !p)}
+                                                aria-label={showForgotPassword ? "Hide password" : "Show password"}
+                                                className="absolute inset-y-0 right-2.5 flex w-9 cursor-pointer items-center justify-center text-[#616161] hover:text-black"
+                                            >
+                                                {showForgotPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                             </button>
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label htmlFor="forgot-confirm-password" className="mb-1.5 block text-sm font-semibold text-gray-700">
+                                        <label htmlFor="forgot-confirm-password" className="mb-1.5 block text-xs font-semibold text-[#262626]">
                                             Confirm password
                                         </label>
                                         <input
@@ -792,38 +709,25 @@ export default function AdminLoginPage() {
                                             required
                                             minLength={forgotAccountType === "admin" ? 8 : 6}
                                             disabled={forgotLoading}
-                                            className="w-full rounded-md border border-gray-200 bg-gray-50 px-4 text-sm text-gray-800 placeholder-gray-400 outline-none transition-all disabled:opacity-60"
-                                            style={{ height: "52px" }}
-                                            onFocus={(e) => {
-                                                e.currentTarget.style.boxShadow = `0 0 0 3px ${ACCENT}28`;
-                                                e.currentTarget.style.borderColor = ACCENT;
-                                                e.currentTarget.style.background = "#fff";
-                                            }}
-                                            onBlur={(e) => {
-                                                e.currentTarget.style.boxShadow = "none";
-                                                e.currentTarget.style.borderColor = "#e5e7eb";
-                                                e.currentTarget.style.background = "#f9fafb";
-                                            }}
+                                            className="w-full min-h-[46px] rounded-[10px] border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#1a1a1a] placeholder:text-gray-400 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 transition-all disabled:opacity-60"
                                         />
                                     </div>
 
                                     <button
                                         type="submit"
                                         disabled={forgotLoading}
-                                        className="w-full cursor-pointer rounded-md text-sm font-bold tracking-wide text-white transition-all duration-200 hover:opacity-90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-70"
-                                        style={{ height: "52px", background: GRADIENT, boxShadow: `0 6px 20px ${SHADOW}` }}
+                                        className="w-full min-h-[46px] cursor-pointer rounded-full bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-sm font-medium text-white transition-all disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {forgotLoading ? "Updating..." : "Reset password"}
                                     </button>
 
-                                    <p className="text-center text-xs text-gray-400">
+                                    <p className="text-center text-xs text-[#616161]">
                                         Didn&apos;t receive the code?{" "}
                                         <button
                                             type="button"
                                             onClick={handleResendOTP}
                                             disabled={forgotLoading}
-                                            className="cursor-pointer font-semibold transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                                            style={{ color: ACCENT }}
+                                            className="cursor-pointer font-medium text-[#0078D4] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             Resend OTP
                                         </button>
@@ -833,14 +737,11 @@ export default function AdminLoginPage() {
 
                             {forgotStep === "success" && (
                                 <div className="flex flex-col gap-4">
-                                    <div
-                                        className="flex items-start gap-3 rounded-md border px-4 py-3.5"
-                                        style={{ background: "rgba(0,188,212,0.08)", borderColor: "rgba(0,188,212,0.25)" }}
-                                    >
-                                        <span className="mt-0.5 text-lg">✓</span>
+                                    <div className="flex items-start gap-3 rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3.5">
+                                        <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-700 shrink-0" />
                                         <div>
-                                            <p className="text-sm font-semibold text-gray-800">Password reset complete</p>
-                                            <p className="mt-0.5 text-xs leading-relaxed text-gray-500">
+                                            <p className="text-sm font-medium text-black">Password reset complete</p>
+                                            <p className="mt-0.5 text-xs leading-relaxed text-[#424242]">
                                                 Only your portal password was updated. You can sign in now.
                                             </p>
                                         </div>
@@ -849,8 +750,7 @@ export default function AdminLoginPage() {
                                     <button
                                         type="button"
                                         onClick={closeForgotModal}
-                                        className="w-full cursor-pointer rounded-md text-sm font-bold tracking-wide text-white transition-all duration-200 hover:opacity-90 active:scale-[0.97]"
-                                        style={{ height: "52px", background: GRADIENT, boxShadow: `0 6px 20px ${SHADOW}` }}
+                                        className="w-full min-h-[46px] cursor-pointer rounded-full bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-sm font-medium text-white transition-all"
                                     >
                                         Continue to sign in
                                     </button>

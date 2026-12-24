@@ -14,6 +14,7 @@ export type EmployeeBirthdayAlert = {
     kind: EmployeeBirthdayKind;
     isSelf: boolean;
     displayDate: string;
+    profilePhotoUrl?: string;
 };
 
 type EmployeeBirthdayRow = RowDataPacket & {
@@ -22,6 +23,7 @@ type EmployeeBirthdayRow = RowDataPacket & {
     department: string | null;
     date_of_birth: string | Date | null;
     employee_status: string | null;
+    profile_photo_url: string | null;
 };
 
 type LegacyBirthdayRow = RowDataPacket & {
@@ -100,6 +102,7 @@ function alertFromRow(
         fullName: string;
         department: string;
         dob: string;
+        profilePhotoUrl?: string;
     },
     todayIso: string,
     viewerId: string,
@@ -121,6 +124,7 @@ function alertFromRow(
         kind: daysUntil === 0 ? "today" : "soon",
         isSelf: row.employeeId === viewerId,
         displayDate: formatBirthdayDisplayDate(row.dob, todayIso),
+        profilePhotoUrl: row.profilePhotoUrl,
     };
 }
 
@@ -162,7 +166,7 @@ export async function fetchEmployeeBirthdayAlerts(
     const alerts: EmployeeBirthdayAlert[] = [];
 
     const [employeeRows] = await pool.query(
-        `SELECT employee_id, full_name, department, date_of_birth, employee_status
+        `SELECT employee_id, full_name, department, date_of_birth, employee_status, profile_photo_url
          FROM admin_employees
          WHERE date_of_birth IS NOT NULL
          ORDER BY full_name ASC`,
@@ -180,6 +184,7 @@ export async function fetchEmployeeBirthdayAlerts(
                 fullName: String(row.full_name ?? "").trim() || "Team member",
                 department: String(row.department ?? "").trim(),
                 dob,
+                profilePhotoUrl: typeof row.profile_photo_url === "string" ? row.profile_photo_url.trim() : "",
             },
             todayIso,
             viewerId,

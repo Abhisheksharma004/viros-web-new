@@ -1,7 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Eye, Loader2, Pencil, Trash2, X } from "lucide-react";
+import {
+    Building2,
+    Check,
+    CheckCircle2,
+    Eye,
+    Loader2,
+    Mail,
+    PauseCircle,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+    X,
+} from "lucide-react";
 import { useModulePermission } from "@/context/ModulePermissionContext";
 
 type CompanyStatus = "Active" | "Inactive";
@@ -42,23 +55,30 @@ function mapApiRowToCompany(row: CompanyApiRow): Company {
     };
 }
 
-function CompanyStatusViewBadge({ status }: { status: CompanyStatus }) {
+function CompanyStatusBadge({ status }: { status: CompanyStatus }) {
     const isActive = status === "Active";
-    const tone = isActive
-        ? "bg-green-50 text-green-800 ring-1 ring-green-600/15"
-        : "bg-gray-100 text-gray-700 ring-1 ring-gray-200";
-
     return (
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
-            {isActive ? <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
+        <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium border ${
+                isActive
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
+                    : "bg-gray-100 text-[#616161] border-gray-200"
+            }`}
+        >
+            {isActive ? <Check className="h-3 w-3 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
             {status}
         </span>
     );
 }
 
+const INPUT_CLASS =
+    "w-full px-3.5 py-2 rounded-[10px] border border-gray-300 bg-white text-sm text-[#1a1a1a] placeholder:text-gray-400 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 transition-all";
+
 export default function AddCompanyPage() {
     const { write: canWrite, delete: canDelete, admin: isAdmin } = useModulePermission();
     const [companies, setCompanies] = useState<Company[]>([]);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [statusFilter, setStatusFilter] = useState<"All" | CompanyStatus>("All");
     const [modalMode, setModalMode] = useState<CompanyModalMode>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [viewDetail, setViewDetail] = useState<Company | null>(null);
@@ -79,12 +99,26 @@ export default function AddCompanyPage() {
         const inactive = companies.filter((c) => c.status === "Inactive").length;
         const withEmail = companies.filter((c) => c.email.trim().length > 0).length;
         return [
-            { label: "Total Companies", value: String(total), tone: "text-[#0a2a5e]" },
-            { label: "Active", value: String(active), tone: "text-[#06b6d4]" },
-            { label: "Inactive", value: String(inactive), tone: "text-gray-700" },
-            { label: "With email", value: String(withEmail), tone: "text-green-600" },
+            { label: "Total Companies", value: String(total), icon: Building2, iconTone: "bg-[#0078D4]/10 text-[#0078D4]" },
+            { label: "Active", value: String(active), icon: CheckCircle2, iconTone: "bg-emerald-50 text-emerald-600" },
+            { label: "Inactive", value: String(inactive), icon: PauseCircle, iconTone: "bg-gray-100 text-[#616161]" },
+            { label: "With Email", value: String(withEmail), icon: Mail, iconTone: "bg-[#0078D4]/10 text-[#0078D4]" },
         ];
     }, [companies]);
+
+    const filteredCompanies = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return companies.filter((c) => {
+            if (statusFilter !== "All" && c.status !== statusFilter) return false;
+            if (!q) return true;
+            return (
+                c.name.toLowerCase().includes(q) ||
+                c.contactPerson.toLowerCase().includes(q) ||
+                c.email.toLowerCase().includes(q) ||
+                c.phone.toLowerCase().includes(q)
+            );
+        });
+    }, [companies, searchQuery, statusFilter]);
 
     useEffect(() => {
         const load = async () => {
@@ -227,63 +261,136 @@ export default function AddCompanyPage() {
         }
     };
 
-    const getStatusStyles = (status: CompanyStatus) =>
-        status === "Active" ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-700";
-
     return (
-        <div className="space-y-6 relative">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                {loadError ? <p className="text-xs text-amber-600">{loadError}</p> : <span className="hidden sm:block" aria-hidden />}
-                {(canWrite || isAdmin) && (
-                    <button
-                        type="button"
-                        onClick={openAddModal}
-                        disabled={isLoading}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 transition-opacity shadow-sm disabled:opacity-60"
-                    >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                        </svg>
-                        Add Company
-                    </button>
-                )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {companyStats.map((item) => (
-                    <div key={item.label} className="bg-white rounded-md border border-gray-100 shadow-sm p-5">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{item.label}</p>
-                        <p className={`text-3xl font-black mt-2 ${item.tone}`}>{item.value}</p>
+        <div className="space-y-3.5 sm:space-y-4 relative">
+            {/* Compact Header Banner */}
+            <section className="relative overflow-hidden rounded-[14px] bg-[#04163b] text-white px-4 py-3.5 sm:px-5 sm:py-4 shadow-sm">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0078D4]/25 border border-[#0078D4]/40 text-[#38bdf8] text-[10px] font-medium mb-1.5">
+                            Asset Management
+                        </span>
+                        <h2 className="text-lg sm:text-xl font-light text-white tracking-tight">
+                            Registered Client Companies
+                        </h2>
+                        <p className="text-xs text-white/75 mt-0.5">
+                            Manage client organizations linked to hardware assets and AMC coverage.
+                        </p>
                     </div>
-                ))}
+
+                    {(canWrite || isAdmin) && (
+                        <button
+                            type="button"
+                            onClick={openAddModal}
+                            disabled={isLoading}
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] transition-all shadow-xs disabled:opacity-60 cursor-pointer shrink-0"
+                        >
+                            <Plus className="w-4 h-4" aria-hidden />
+                            <span>Add Company</span>
+                        </button>
+                    )}
+                </div>
+            </section>
+
+            {loadError ? (
+                <div className="rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+                    {loadError}
+                </div>
+            ) : null}
+
+            {/* KPI Summary Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {companyStats.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                        <div
+                            key={item.label}
+                            className="bg-white rounded-[12px] border border-gray-200/80 shadow-xs p-3.5 sm:p-4 flex items-start justify-between gap-3"
+                        >
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
+                                    {item.label}
+                                </p>
+                                <p className="text-2xl sm:text-[26px] font-light text-[#1a1a1a] tracking-tight mt-1">
+                                    {isLoading ? (
+                                        <span className="inline-block w-8 h-7 bg-[#F5F5F7] animate-pulse rounded-[6px]" />
+                                    ) : (
+                                        item.value
+                                    )}
+                                </p>
+                            </div>
+                            <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${item.iconTone}`}>
+                                <Icon className="w-4 h-4" aria-hidden />
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
-            <div className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <h2 className="text-base font-bold text-gray-900">Company Directory</h2>
-                    <div className="text-xs text-gray-500">Showing {companies.length} companies</div>
+            {/* Directory Table Card */}
+            <div className="bg-white rounded-[14px] border border-gray-200/80 shadow-xs overflow-hidden">
+                <div className="px-4 py-3 border-b border-gray-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                        <h3 className="text-base font-normal text-[#1a1a1a] tracking-tight">
+                            Company Directory
+                        </h3>
+                        <p className="text-[11px] text-[#616161]">
+                            Showing {filteredCompanies.length} of {companies.length} companies
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className="relative flex-1 sm:flex-initial min-w-[200px]">
+                            <Search className="w-3.5 h-3.5 text-[#616161] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search company, contact, email..."
+                                className="w-full pl-8 pr-3 py-1.5 rounded-full border border-gray-200 bg-[#F5F5F7]/70 text-xs text-[#1a1a1a] placeholder:text-[#616161] outline-none focus:bg-white focus:border-[#0078D4] transition-all"
+                            />
+                        </div>
+
+                        <div className="inline-flex items-center rounded-full border border-gray-200 bg-[#F5F5F7]/70 p-0.5">
+                            {(["All", "Active", "Inactive"] as const).map((tab) => (
+                                <button
+                                    key={tab}
+                                    type="button"
+                                    onClick={() => setStatusFilter(tab)}
+                                    className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                                        statusFilter === tab
+                                            ? "bg-[#0078D4] text-white shadow-xs"
+                                            : "text-[#616161] hover:text-[#1a1a1a]"
+                                    }`}
+                                >
+                                    {tab}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                 </div>
 
                 <div className="overflow-x-auto">
                     <table className="min-w-full">
-                        <thead className="bg-gray-50">
+                        <thead className="bg-[#F5F5F7]/80 border-b border-gray-200/70">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Company
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Contact person
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Phone
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Email
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Status
                                 </th>
-                                <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Actions
                                 </th>
                             </tr>
@@ -291,53 +398,54 @@ export default function AddCompanyPage() {
                         <tbody className="divide-y divide-gray-100">
                             {isLoading && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={6}>
-                                        Loading companies...
+                                    <td className="px-4 py-8 text-sm text-[#616161]" colSpan={6}>
+                                        <div className="flex items-center gap-2">
+                                            <Loader2 className="w-4 h-4 animate-spin text-[#0078D4]" />
+                                            <span>Loading companies...</span>
+                                        </div>
                                     </td>
                                 </tr>
                             )}
-                            {!isLoading && companies.length === 0 && (
+                            {!isLoading && filteredCompanies.length === 0 && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={6}>
-                                        {loadError || "No companies yet. Add a company to get started."}
+                                    <td className="px-4 py-8 text-sm text-[#616161] text-center" colSpan={6}>
+                                        {companies.length === 0
+                                            ? loadError || "No companies yet. Add a company to get started."
+                                            : "No companies match the current search or filter."}
                                     </td>
                                 </tr>
                             )}
                             {!isLoading &&
-                                companies.map((c) => (
-                                    <tr key={c.id} className="hover:bg-gray-50 transition-colors">
-                                        <td className="px-6 py-4 text-sm font-semibold text-gray-900">{c.name}</td>
-                                        <td className="px-6 py-4 text-sm text-gray-700">
+                                filteredCompanies.map((c) => (
+                                    <tr key={c.id} className="hover:bg-[#F5F5F7]/60 transition-colors">
+                                        <td className="px-4 py-2.5 text-sm font-semibold text-[#1a1a1a]">{c.name}</td>
+                                        <td className="px-4 py-2.5 text-sm text-[#262626]">
                                             {c.contactPerson.trim() ? c.contactPerson : (
                                                 <span className="text-gray-400">—</span>
                                             )}
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">
+                                        <td className="px-4 py-2.5 text-sm text-[#262626] whitespace-nowrap">
                                             {c.phone.trim() ? c.phone : (
                                                 <span className="text-gray-400">—</span>
                                             )}
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-700 max-w-[240px] sm:max-w-xs">
+                                        <td className="px-4 py-2.5 text-sm text-[#262626] max-w-[240px] sm:max-w-xs">
                                             {c.email.trim() ? (
-                                                <span className="break-all text-gray-900">{c.email}</span>
+                                                <span className="break-all text-[#1a1a1a]">{c.email}</span>
                                             ) : (
                                                 <span className="text-gray-400">—</span>
                                             )}
                                         </td>
-                                        <td className="px-6 py-4">
-                                            <span
-                                                className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusStyles(c.status)}`}
-                                            >
-                                                {c.status}
-                                            </span>
+                                        <td className="px-4 py-2.5">
+                                            <CompanyStatusBadge status={c.status} />
                                         </td>
-                                        <td className="px-6 py-4 text-right">
+                                        <td className="px-4 py-2.5 text-right">
                                             <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                                                 <button
                                                     type="button"
                                                     onClick={() => openViewCompany(c)}
                                                     disabled={isSubmitting}
-                                                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200/80 bg-white text-[#616161] transition hover:border-[#0078D4]/45 hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                     title="View company"
                                                     aria-label="View company"
                                                 >
@@ -348,7 +456,7 @@ export default function AddCompanyPage() {
                                                         type="button"
                                                         onClick={() => openEditCompany(c)}
                                                         disabled={isSubmitting}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-[#0a2a5e] shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200/80 bg-white text-[#262626] transition hover:border-[#0078D4]/45 hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                         title="Edit company"
                                                         aria-label="Edit company"
                                                     >
@@ -360,7 +468,7 @@ export default function AddCompanyPage() {
                                                         type="button"
                                                         onClick={() => void handleDeleteCompany(c)}
                                                         disabled={isSubmitting}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-700 shadow-sm transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-red-200 bg-red-50/80 text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                         title="Delete company"
                                                         aria-label="Delete company"
                                                     >
@@ -376,65 +484,93 @@ export default function AddCompanyPage() {
                 </div>
             </div>
 
+            {/* View Company Modal */}
             {modalMode === "view" && viewDetail && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
-                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]" aria-hidden onClick={closeModal} />
+                    <div className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs" aria-hidden onClick={closeModal} />
                     <div
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="company-view-title"
-                        className="relative flex max-h-[min(90vh,680px)] w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-200 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,680px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-6 py-5">
-                            <h3 id="company-view-title" className="text-lg font-bold tracking-tight text-[#001540]">
-                                Company details
-                            </h3>
+                        <div className="relative overflow-hidden bg-[#04163b] text-white flex shrink-0 items-center justify-between gap-4 px-5 py-4">
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                            <div className="relative z-10">
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8] block">
+                                    Company Record
+                                </span>
+                                <h3 id="company-view-title" className="text-lg font-light tracking-tight text-white">
+                                    Company Details
+                                </h3>
+                            </div>
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="shrink-0 rounded-md p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                                className="relative z-10 shrink-0 rounded-[8px] p-1.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
                                 aria-label="Close"
                             >
                                 <X className="h-5 w-5" strokeWidth={2} />
                             </button>
                         </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                                <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Company name</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">{viewDetail.name}</p>
+                        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div className="sm:col-span-2 rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Company name
+                                    </p>
+                                    <p className="mt-1 text-sm font-semibold text-[#1a1a1a] break-words">
+                                        {viewDetail.name}
+                                    </p>
                                 </div>
-                                <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Status</p>
-                                    <div className="mt-1">
-                                        <CompanyStatusViewBadge status={viewDetail.status} />
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Status
+                                    </p>
+                                    <div className="mt-1.5">
+                                        <CompanyStatusBadge status={viewDetail.status} />
                                     </div>
                                 </div>
-                                <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Contact person</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Contact person
+                                    </p>
+                                    <p className="mt-1 text-sm font-medium text-[#1a1a1a] break-words">
                                         {viewDetail.contactPerson.trim() || "—"}
                                     </p>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-medium text-gray-500">Phone</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Phone
+                                    </p>
+                                    <p className="mt-1 text-sm font-medium text-[#1a1a1a] break-words">
                                         {viewDetail.phone.trim() || "—"}
                                     </p>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-medium text-gray-500">Email</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Email
+                                    </p>
+                                    <p className="mt-1 text-sm font-medium text-[#1a1a1a] break-words">
                                         {viewDetail.email.trim() || "—"}
                                     </p>
                                 </div>
                             </div>
                         </div>
-                        <div className="flex shrink-0 justify-end border-t border-gray-100 px-6 py-4">
+                        <div className="flex shrink-0 justify-end gap-2.5 border-t border-gray-100 px-5 py-3.5">
+                            {(canWrite || isAdmin) && (
+                                <button
+                                    type="button"
+                                    onClick={() => openEditCompany(viewDetail)}
+                                    className="rounded-full border border-gray-200 px-4 py-2 text-xs sm:text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                                >
+                                    Edit
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="rounded-md bg-[#001540] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                                className="rounded-full bg-[#0078D4] hover:bg-[#106ebe] px-5 py-2 text-xs sm:text-sm font-medium text-white shadow-xs transition-colors cursor-pointer"
                             >
                                 Close
                             </button>
@@ -443,10 +579,11 @@ export default function AddCompanyPage() {
                 </div>
             )}
 
+            {/* Add / Edit Company Modal */}
             {(modalMode === "add" || modalMode === "edit") && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={() => {
                             if (!isSubmitting) closeModal();
@@ -456,14 +593,18 @@ export default function AddCompanyPage() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="add-company-title"
-                        className="relative w-full max-w-lg bg-white rounded-md shadow-2xl border border-gray-100 overflow-hidden max-h-[min(90vh,720px)] flex flex-col"
+                        className="relative w-full max-w-lg bg-white rounded-[16px] shadow-2xl border border-gray-200/80 overflow-hidden max-h-[min(90vh,720px)] flex flex-col"
                     >
-                        <div className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-[#06124f] to-[#0a2a5e] flex items-start justify-between gap-4 shrink-0">
-                            <div className="min-w-0">
-                                <h3 id="add-company-title" className="text-lg font-bold text-white">
-                                    {modalMode === "edit" ? "Edit company" : "Add Company"}
+                        <div className="relative overflow-hidden px-5 py-4 border-b border-white/10 bg-[#04163b] text-white flex items-start justify-between gap-4 shrink-0">
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.34),transparent_60%)]" />
+                            <div className="relative z-10 min-w-0">
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8] block">
+                                    Asset Management
+                                </span>
+                                <h3 id="add-company-title" className="text-lg font-light text-white tracking-tight">
+                                    {modalMode === "edit" ? "Edit Company" : "Add Company"}
                                 </h3>
-                                <p className="text-xs text-cyan-100/90 mt-0.5">
+                                <p className="text-xs text-white/70 mt-0.5">
                                     {modalMode === "edit"
                                         ? "Update company details and save changes."
                                         : "Register a new company for assets and AMC."}
@@ -474,18 +615,16 @@ export default function AddCompanyPage() {
                                 onClick={() => {
                                     if (!isSubmitting) closeModal();
                                 }}
-                                className="shrink-0 text-white/70 hover:text-white rounded-md p-1.5 hover:bg-white/10 transition-colors"
+                                className="relative z-10 shrink-0 text-white/75 hover:text-white rounded-[8px] p-1.5 hover:bg-white/10 transition-colors cursor-pointer"
                                 aria-label="Close"
                             >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+                                <X className="w-5 h-5" />
                             </button>
                         </div>
 
-                        <form onSubmit={handleSaveCompany} className="p-6 overflow-y-auto flex-1 flex flex-col gap-4">
+                        <form onSubmit={handleSaveCompany} className="p-5 overflow-y-auto flex-1 flex flex-col gap-3.5">
                             <div>
-                                <label htmlFor="co-name" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                <label htmlFor="co-name" className="block text-xs font-semibold text-[#262626] mb-1">
                                     Company name
                                 </label>
                                 <input
@@ -494,14 +633,14 @@ export default function AddCompanyPage() {
                                     value={formValues.name}
                                     onChange={handleInputChange}
                                     required
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e]"
+                                    className={INPUT_CLASS}
                                     placeholder="e.g. Acme Industries Pvt Ltd"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <div>
-                                    <label htmlFor="co-contact" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                    <label htmlFor="co-contact" className="block text-xs font-semibold text-[#262626] mb-1">
                                         Contact person
                                     </label>
                                     <input
@@ -509,12 +648,12 @@ export default function AddCompanyPage() {
                                         name="contactPerson"
                                         value={formValues.contactPerson}
                                         onChange={handleInputChange}
-                                        className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e]"
+                                        className={INPUT_CLASS}
                                         placeholder="Full name"
                                     />
                                 </div>
                                 <div>
-                                    <label htmlFor="co-phone" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                    <label htmlFor="co-phone" className="block text-xs font-semibold text-[#262626] mb-1">
                                         Phone
                                     </label>
                                     <input
@@ -523,13 +662,14 @@ export default function AddCompanyPage() {
                                         type="tel"
                                         value={formValues.phone}
                                         onChange={handleInputChange}
-                                        className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e]"
+                                        className={INPUT_CLASS}
+                                        placeholder="+91 98..."
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label htmlFor="co-email" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                <label htmlFor="co-email" className="block text-xs font-semibold text-[#262626] mb-1">
                                     Email
                                 </label>
                                 <input
@@ -538,12 +678,13 @@ export default function AddCompanyPage() {
                                     type="email"
                                     value={formValues.email}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e]"
+                                    className={INPUT_CLASS}
+                                    placeholder="contact@company.com"
                                 />
                             </div>
 
                             <div>
-                                <label htmlFor="co-status" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                <label htmlFor="co-status" className="block text-xs font-semibold text-[#262626] mb-1">
                                     Status
                                 </label>
                                 <select
@@ -551,33 +692,33 @@ export default function AddCompanyPage() {
                                     name="status"
                                     value={formValues.status}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] bg-white"
+                                    className={INPUT_CLASS}
                                 >
                                     <option value="Active">Active</option>
                                     <option value="Inactive">Inactive</option>
                                 </select>
                             </div>
 
-                            <div className="pt-2 flex items-center justify-end gap-3 border-t border-gray-100 -mx-6 px-6 -mb-2 pb-0 mt-2">
+                            <div className="pt-3.5 flex items-center justify-end gap-2.5 border-t border-gray-100 -mx-5 px-5 mt-1">
                                 <button
                                     type="button"
                                     onClick={() => {
                                         if (!isSubmitting) closeModal();
                                     }}
                                     disabled={isSubmitting}
-                                    className="px-4 py-2.5 rounded-md border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                                    className="px-4 py-2 rounded-full border border-gray-200 text-xs sm:text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 transition-opacity shadow-sm disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] transition-colors shadow-xs disabled:opacity-60 cursor-pointer"
                                 >
                                     {isSubmitting ? (
                                         <>
                                             <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden />
-                                            Saving...
+                                            <span>Saving...</span>
                                         </>
                                     ) : modalMode === "edit" ? (
                                         "Save changes"

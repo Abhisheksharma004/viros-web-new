@@ -36,7 +36,7 @@ export default function LayoutWrapper({
           <Navbar />
         </div>
       )}
-      <main className={hideNavAndFooter ? "" : mobileHideNavAndFooter ? "lg:pt-20" : "pt-20"}>
+      <main className={hideNavAndFooter ? "" : mobileHideNavAndFooter ? "lg:pt-16" : "pt-16"}>
         {children}
       </main>
       {!hideNavAndFooter && (

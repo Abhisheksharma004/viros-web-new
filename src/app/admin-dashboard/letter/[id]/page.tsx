@@ -34,28 +34,31 @@ export default function LetterDetailPage() {
     const [isDownloading, setIsDownloading] = useState(false);
 
     useEffect(() => {
-        if (!Number.isFinite(id) || id < 1) {
-            setError("Invalid letter id");
-            setIsLoading(false);
-            return;
-        }
-
-        const load = async () => {
-            try {
-                const resp = await fetch(`/api/admin/letters/${id}`, { cache: "no-store" });
-                const data = await resp.json().catch(() => ({}));
-                if (!resp.ok) {
-                    throw new Error(typeof data.message === "string" ? data.message : "Failed to load letter");
-                }
-                setLetter(mapApiRow((data.letter ?? data) as LetterApiRow));
-            } catch (err) {
-                setError(err instanceof Error ? err.message : "Failed to load letter");
-            } finally {
+        const timer = setTimeout(() => {
+            if (!Number.isFinite(id) || id < 1) {
+                setError("Invalid letter id");
                 setIsLoading(false);
+                return;
             }
-        };
 
-        void load();
+            const load = async () => {
+                try {
+                    const resp = await fetch(`/api/admin/letters/${id}`, { cache: "no-store" });
+                    const data = await resp.json().catch(() => ({}));
+                    if (!resp.ok) {
+                        throw new Error(typeof data.message === "string" ? data.message : "Failed to load letter");
+                    }
+                    setLetter(mapApiRow((data.letter ?? data) as LetterApiRow));
+                } catch (err) {
+                    setError(err instanceof Error ? err.message : "Failed to load letter");
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            void load();
+        }, 0);
+        return () => clearTimeout(timer);
     }, [id]);
 
     const handleDownloadPdf = async () => {
@@ -93,18 +96,22 @@ export default function LetterDetailPage() {
     if (isLoading) {
         return (
             <div className="flex min-h-[40vh] items-center justify-center">
-                <Loader2 className="h-6 w-6 animate-spin text-[#0a2a5e]" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#0078D4]" />
             </div>
         );
     }
 
     if (!letter) {
         return (
-            <div className="space-y-4">
-                <Link href="/admin-dashboard/letter" className="text-sm font-semibold text-[#0a2a5e]">
-                    ← Back to letters
+            <div className="space-y-3.5">
+                <Link
+                    href="/admin-dashboard/letter"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0078D4] hover:underline"
+                >
+                    <ArrowLeft className="h-4 w-4" aria-hidden />
+                    Back to letters
                 </Link>
-                <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                <p className="rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                     {error || "Letter not found."}
                 </p>
             </div>
@@ -112,46 +119,67 @@ export default function LetterDetailPage() {
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <Link
-                    href="/admin-dashboard/letter"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0a2a5e] hover:text-[#06b6d4]"
-                >
-                    <ArrowLeft className="h-4 w-4" aria-hidden />
-                    Back to letters
-                </Link>
-                <div className="flex flex-wrap items-center gap-2">
-                    <StatusBadge status={letter.status} />
-                    <button
-                        type="button"
-                        onClick={() => void handleDownloadPdf()}
-                        disabled={isDownloading}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-gradient-to-r from-[#06124f] to-[#0a2a5e] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:opacity-60"
-                    >
-                        {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                        Download PDF
-                    </button>
-                    <Link
-                        href={`/admin-dashboard/letter/${id}/edit`}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-[#0a2a5e] hover:bg-gray-50"
-                    >
-                        <Pencil className="h-4 w-4" />
-                        Edit
-                    </Link>
-                    <button
-                        type="button"
-                        onClick={() => void handleDelete()}
-                        disabled={isDeleting}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-60"
-                    >
-                        {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                        Delete
-                    </button>
-                </div>
-            </div>
+        <div className="space-y-3.5 sm:space-y-4">
+            <section className="relative overflow-hidden rounded-[14px] border border-[#0078D4]/20 bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full blur-2xl"
+                    style={{
+                        background:
+                            "radial-gradient(circle, rgba(0,120,212,0.34) 0%, rgba(0,120,212,0) 72%)",
+                    }}
+                    aria-hidden
+                />
+                <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                Letter
+                            </span>
+                            <StatusBadge status={letter.status} />
+                        </div>
+                        <h1 className="mt-1.5 text-lg font-light tracking-tight text-white sm:text-xl">
+                            {letter.letterNumber} — {letter.subject}
+                        </h1>
+                    </div>
 
-            <div className="overflow-hidden rounded-md border border-gray-200 bg-gray-50 shadow-sm">
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <Link
+                            href="/admin-dashboard/letter"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 sm:text-sm"
+                        >
+                            <ArrowLeft className="h-4 w-4" aria-hidden />
+                            Back
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => void handleDownloadPdf()}
+                            disabled={isDownloading}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0078D4] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] disabled:opacity-60 sm:text-sm"
+                        >
+                            {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                            Download PDF
+                        </button>
+                        <Link
+                            href={`/admin-dashboard/letter/${id}/edit`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 sm:text-sm"
+                        >
+                            <Pencil className="h-3.5 w-3.5" />
+                            Edit
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => void handleDelete()}
+                            disabled={isDeleting}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-300/30 bg-red-500/20 px-3.5 py-2 text-xs font-semibold text-red-100 transition hover:bg-red-500/30 disabled:opacity-60 sm:text-sm"
+                        >
+                            {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-[#F5F5F7]/80 shadow-sm">
                 <LetterDocumentView letter={letter} />
             </div>
         </div>

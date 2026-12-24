@@ -1,10 +1,13 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.emp-dark, .emp-dark *, .adm-dark, .adm-dark *));
+
 @keyframes slide-in-right {
   from {
     transform: translateX(100%);
     opacity: 0;
   }
+
   to {
     transform: translateX(0);
     opacity: 1;
@@ -16,13 +19,22 @@
 }
 
 :root {
+  --an-grid: rgba(15, 23, 42, 0.08);
+  --an-grid-v: rgba(15, 23, 42, 0.06);
+  --an-tick-off: rgba(15, 23, 42, 0.1);
+  --an-ring-outer: rgba(15, 23, 42, 0.1);
+  --an-ring-inner: rgba(15, 23, 42, 0.06);
+  --an-point-stroke: #ffffff;
   --background: #ffffff;
-  --foreground: #171717;
-  --brand-navy: #022B42;
-  --brand-teal: #00C2CB;
-  /* System stacks — avoids next/font/google fetch during Turbopack production builds */
-  --font-geist-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --foreground: #1a1a1a;
+  --brand-navy: #0067b8;
+  --brand-teal: #005da6;
+  --ms-blue: #0067b8;
+  --ms-blue-hover: #005da6;
+  --ms-surface: #f2f2f2;
+  /* System stacks — Segoe UI first for crisp Microsoft Fluent typography */
+  --font-geist-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
   --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
 }
@@ -44,11 +56,49 @@
   }
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Thin, sharp-edged vertical scrollbar matched to VIROS blue palette */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f4f9;
+  border-radius: 0px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #0078D4;
+  border-radius: 0px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #04163b;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-corner {
+  background: #f1f4f9;
+}
+
 body {
   background: #ffffff;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans);
   min-height: 100vh;
+  overflow-x: clip;
 }
 
 /* Force crystal clear visibility for all inputs, selects, textareas and placeholders */
@@ -56,14 +106,16 @@ input,
 select,
 textarea,
 option {
-  color: #0f172a !important; /* Dark slate-900: strong, crisp readability */
+  color: #0f172a !important;
+  /* Dark slate-900: strong, crisp readability */
   background-color: #ffffff;
 }
 
 input::placeholder,
 textarea::placeholder,
 select::placeholder {
-  color: #64748b !important; /* Slate-500: high-contrast clearly visible text */
+  color: #64748b !important;
+  /* Slate-500: high-contrast clearly visible text */
   -webkit-text-fill-color: #64748b !important;
   opacity: 1 !important;
 }
@@ -109,13 +161,76 @@ textarea:-ms-input-placeholder {
   width: max-content;
 }
 
+@keyframes marquee-reverse {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee-reverse {
+  animation: marquee-reverse 30s linear infinite;
+  width: max-content;
+}
+
 .animate-marquee:hover,
-.group:hover .animate-marquee {
+.animate-marquee-reverse:hover,
+.group:hover .animate-marquee,
+.group:hover .animate-marquee-reverse {
   animation-play-state: paused;
+}
+
+@keyframes accordion-progress {
+  0% {
+    width: 0%;
+  }
+
+  100% {
+    width: 100%;
+  }
+}
+
+.animate-accordion-progress {
+  animation: accordion-progress 4.5s linear forwards;
+}
+
+@keyframes marquee-vertical {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.animate-marquee-vertical {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  animation: marquee-vertical 11s linear infinite;
+}
+
+.animate-marquee-vertical:hover {
+  animation-play-state: paused;
+}
+
+/* Hide scrollbar for mobile app-style horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Barcode scanner — horizontal line sweeps up and down */
 @keyframes barcode-scan-sweep {
+
   0%,
   100% {
     top: 10%;
@@ -128,6 +243,52 @@ textarea:-ms-input-placeholder {
 
 .animate-barcode-scan-sweep {
   animation: barcode-scan-sweep 2.4s ease-in-out infinite;
+}
+
+/* Smooth gentle float & badge nudge for floating support launcher */
+@keyframes float-gentle {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 3.2s ease-in-out infinite;
+}
+
+.animate-float-gentle:hover {
+  animation-play-state: paused;
+}
+
+@keyframes chat-nudge {
+
+  0%,
+  65%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  74% {
+    transform: scale(1.18) rotate(-10deg);
+  }
+
+  82% {
+    transform: scale(1.12) rotate(8deg);
+  }
+
+  90% {
+    transform: scale(1.06) rotate(-4deg);
+  }
+}
+
+.animate-chat-nudge {
+  animation: chat-nudge 4s ease-in-out infinite;
 }
 
 /* Line clamp utility */
@@ -145,48 +306,60 @@ textarea:-ms-input-placeholder {
     top: 77.15%;
     opacity: 0.2;
   }
+
   5% {
     opacity: 1;
   }
+
   10% {
     left: 10.45%;
     top: 57.56%;
   }
+
   20% {
     left: 17.30%;
     top: 40.48%;
   }
+
   30% {
     left: 26.68%;
     top: 27.25%;
   }
+
   40% {
     left: 37.87%;
     top: 18.87%;
   }
+
   50% {
     left: 50.00%;
     top: 16.00%;
   }
+
   60% {
     left: 62.13%;
     top: 18.87%;
   }
+
   70% {
     left: 73.32%;
     top: 27.25%;
   }
+
   80% {
     left: 82.70%;
     top: 40.48%;
   }
+
   90% {
     left: 89.55%;
     top: 57.56%;
   }
+
   95% {
     opacity: 1;
   }
+
   100% {
     left: 93.33%;
     top: 77.15%;
@@ -205,48 +378,60 @@ textarea:-ms-input-placeholder {
     top: 20.85%;
     opacity: 0.2;
   }
+
   5% {
     opacity: 1;
   }
+
   10% {
     left: 10.45%;
     top: 40.44%;
   }
+
   20% {
     left: 17.30%;
     top: 57.52%;
   }
+
   30% {
     left: 26.68%;
     top: 70.75%;
   }
+
   40% {
     left: 37.87%;
     top: 79.13%;
   }
+
   50% {
     left: 50.00%;
     top: 82.00%;
   }
+
   60% {
     left: 62.13%;
     top: 79.13%;
   }
+
   70% {
     left: 73.32%;
     top: 70.75%;
   }
+
   80% {
     left: 82.70%;
     top: 57.52%;
   }
+
   90% {
     left: 89.55%;
     top: 40.44%;
   }
+
   95% {
     opacity: 1;
   }
+
   100% {
     left: 93.33%;
     top: 20.85%;
@@ -323,4 +508,214 @@ textarea:-ms-input-placeholder {
   display: none;
   width: 0;
   height: 0;
+}
+
+/* Scoped Dark Mode for Employee (.emp-dark) & Admin (.adm-dark) Dashboards */
+:where(.emp-dark, .adm-dark) {
+  color-scheme: dark;
+  --an-grid: rgba(255, 255, 255, 0.09);
+  --an-grid-v: rgba(255, 255, 255, 0.07);
+  --an-tick-off: rgba(255, 255, 255, 0.1);
+  --an-ring-outer: rgba(255, 255, 255, 0.14);
+  --an-ring-inner: rgba(255, 255, 255, 0.08);
+  --an-point-stroke: #04163b;
+}
+
+:where(.emp-dark, .adm-dark) .bg-white {
+  background-color: #111a2e;
+}
+
+:where(.emp-dark, .adm-dark) .bg-white\/95,
+:where(.emp-dark, .adm-dark) .bg-white\/90 {
+  background-color: rgba(17, 26, 46, 0.94);
+}
+
+:where(.emp-dark, .adm-dark) aside .bg-white {
+  background-color: #ffffff;
+}
+
+:where(.emp-dark, .adm-dark) .bg-\[\#F5F5F7\],
+:where(.emp-dark, .adm-dark) .bg-\[\#F5F5F7\]\/80,
+:where(.emp-dark, .adm-dark) .bg-\[\#F5F5F7\]\/70,
+:where(.emp-dark, .adm-dark) .bg-\[\#F5F5F7\]\/60,
+:where(.emp-dark, .adm-dark) .bg-gray-50,
+:where(.emp-dark, .adm-dark) .bg-gray-50\/90,
+:where(.emp-dark, .adm-dark) .bg-gray-50\/80,
+:where(.emp-dark, .adm-dark) .bg-gray-50\/70,
+:where(.emp-dark, .adm-dark) .bg-gray-50\/60,
+:where(.emp-dark, .adm-dark) .bg-gray-50\/50,
+:where(.emp-dark, .adm-dark) .bg-gray-100 {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+:where(.emp-dark, .adm-dark) .text-\[\#1a1a1a\],
+:where(.emp-dark, .adm-dark) .text-gray-900,
+:where(.emp-dark, .adm-dark) .text-gray-800 {
+  color: #f1f5f9;
+}
+
+:where(.emp-dark, .adm-dark) .text-\[\#262626\],
+:where(.emp-dark, .adm-dark) .text-gray-700 {
+  color: #cbd5e1;
+}
+
+:where(.emp-dark, .adm-dark) .text-\[\#616161\],
+:where(.emp-dark, .adm-dark) .text-gray-600,
+:where(.emp-dark, .adm-dark) .text-gray-500 {
+  color: #94a3b8;
+}
+
+:where(.emp-dark, .adm-dark) .text-gray-400 {
+  color: #94a3b8;
+}
+
+:where(.emp-dark, .adm-dark) .text-black {
+  color: #ffffff;
+}
+
+:where(.emp-dark, .adm-dark) .text-\[\#04163b\],
+:where(.emp-dark, .adm-dark) .text-\[\#0a2a5e\] {
+  color: #93c5fd;
+}
+
+:where(.emp-dark, .adm-dark) .text-\[\#0078D4\] {
+  color: #38bdf8;
+}
+
+:where(.emp-dark, .adm-dark) .bg-gray-200,
+:where(.emp-dark, .adm-dark) .bg-gray-200\/80,
+:where(.emp-dark, .adm-dark) .bg-gray-300 {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+:where(.emp-dark, .adm-dark) .border-gray-200,
+:where(.emp-dark, .adm-dark) .border-gray-200\/90,
+:where(.emp-dark, .adm-dark) .border-gray-200\/80,
+:where(.emp-dark, .adm-dark) .border-gray-200\/70,
+:where(.emp-dark, .adm-dark) .border-gray-200\/60,
+:where(.emp-dark, .adm-dark) .border-gray-100,
+:where(.emp-dark, .adm-dark) .border-gray-300 {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:where(.emp-dark, .adm-dark) .divide-gray-100> :not(:last-child),
+:where(.emp-dark, .adm-dark) .divide-gray-200> :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:where(.emp-dark, .adm-dark) .ring-gray-100,
+:where(.emp-dark, .adm-dark) .ring-gray-200 {
+  --tw-ring-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Status & alert tints in Dark Mode */
+:where(.emp-dark, .adm-dark) .bg-emerald-50,
+:where(.emp-dark, .adm-dark) .bg-green-50,
+:where(.emp-dark, .adm-dark) .bg-teal-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+:where(.emp-dark, .adm-dark) .text-emerald-700,
+:where(.emp-dark, .adm-dark) .text-emerald-800,
+:where(.emp-dark, .adm-dark) .text-emerald-900,
+:where(.emp-dark, .adm-dark) .text-green-700,
+:where(.emp-dark, .adm-dark) .text-green-800,
+:where(.emp-dark, .adm-dark) .text-teal-700,
+:where(.emp-dark, .adm-dark) .text-teal-800 {
+  color: #6ee7b7;
+}
+:where(.emp-dark, .adm-dark) .border-emerald-200,
+:where(.emp-dark, .adm-dark) .border-emerald-200\/80,
+:where(.emp-dark, .adm-dark) .border-green-200,
+:where(.emp-dark, .adm-dark) .border-teal-200 {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+:where(.emp-dark, .adm-dark) .bg-amber-50,
+:where(.emp-dark, .adm-dark) .bg-amber-50\/50,
+:where(.emp-dark, .adm-dark) .bg-amber-50\/70 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+:where(.emp-dark, .adm-dark) .text-amber-700,
+:where(.emp-dark, .adm-dark) .text-amber-800,
+:where(.emp-dark, .adm-dark) .text-amber-900,
+:where(.emp-dark, .adm-dark) .text-amber-900\/90 {
+  color: #fcd34d;
+}
+:where(.emp-dark, .adm-dark) .border-amber-200,
+:where(.emp-dark, .adm-dark) .border-amber-200\/80 {
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+:where(.emp-dark, .adm-dark) .bg-red-50,
+:where(.emp-dark, .adm-dark) .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+:where(.emp-dark, .adm-dark) .text-red-600,
+:where(.emp-dark, .adm-dark) .text-red-700,
+:where(.emp-dark, .adm-dark) .text-red-800,
+:where(.emp-dark, .adm-dark) .text-red-900,
+:where(.emp-dark, .adm-dark) .text-rose-700,
+:where(.emp-dark, .adm-dark) .text-rose-800,
+:where(.emp-dark, .adm-dark) .text-rose-900 {
+  color: #fda4af;
+}
+:where(.emp-dark, .adm-dark) .border-red-200,
+:where(.emp-dark, .adm-dark) .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+:where(.emp-dark, .adm-dark) .bg-blue-50,
+:where(.emp-dark, .adm-dark) .bg-sky-50,
+:where(.emp-dark, .adm-dark) .bg-cyan-50,
+:where(.emp-dark, .adm-dark) .bg-cyan-100 {
+  background-color: rgba(56, 189, 248, 0.14);
+}
+:where(.emp-dark, .adm-dark) .text-blue-700,
+:where(.emp-dark, .adm-dark) .text-blue-800,
+:where(.emp-dark, .adm-dark) .text-blue-900,
+:where(.emp-dark, .adm-dark) .text-cyan-700,
+:where(.emp-dark, .adm-dark) .text-cyan-800 {
+  color: #7dd3fc;
+}
+:where(.emp-dark, .adm-dark) .border-blue-200,
+:where(.emp-dark, .adm-dark) .border-cyan-200 {
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+:where(.emp-dark, .adm-dark) .bg-purple-50,
+:where(.emp-dark, .adm-dark) .bg-indigo-50 {
+  background-color: rgba(168, 85, 247, 0.15);
+}
+:where(.emp-dark, .adm-dark) .text-purple-700,
+:where(.emp-dark, .adm-dark) .text-purple-800,
+:where(.emp-dark, .adm-dark) .text-purple-900,
+:where(.emp-dark, .adm-dark) .text-indigo-700,
+:where(.emp-dark, .adm-dark) .text-indigo-800,
+:where(.emp-dark, .adm-dark) .text-indigo-900 {
+  color: #d8b4fe;
+}
+:where(.emp-dark, .adm-dark) .border-purple-200,
+:where(.emp-dark, .adm-dark) .border-indigo-200 {
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+:where(.emp-dark, .adm-dark) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:where(.emp-dark, .adm-dark) select,
+:where(.emp-dark, .adm-dark) textarea {
+  background-color: #0b1324;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f1f5f9;
+}
+
+:where(.emp-dark, .adm-dark) input::placeholder,
+:where(.emp-dark, .adm-dark) textarea::placeholder {
+  color: #64748b;
+}
+
+:where(.emp-dark, .adm-dark) .hover\:bg-\[\#F5F5F7\]:hover,
+:where(.emp-dark, .adm-dark) .hover\:bg-\[\#F5F5F7\]\/70:hover,
+:where(.emp-dark, .adm-dark) .hover\:bg-\[\#F5F5F7\]\/50:hover,
+:where(.emp-dark, .adm-dark) .hover\:bg-gray-50:hover,
+:where(.emp-dark, .adm-dark) .hover\:bg-gray-100:hover {
+  background-color: rgba(255, 255, 255, 0.08);
 }

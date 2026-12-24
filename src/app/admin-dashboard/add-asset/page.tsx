@@ -1,7 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Download, Eye, Loader2, Pencil, Search, Trash2, Upload, X } from "lucide-react";
+import {
+    Check,
+    CheckCircle2,
+    Download,
+    Eye,
+    Loader2,
+    Package,
+    PauseCircle,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+    Upload,
+    Wrench,
+    X,
+} from "lucide-react";
 import { useModulePermission } from "@/context/ModulePermissionContext";
 
 type AssetStatus = "Active" | "Inactive" | "Maintenance";
@@ -94,20 +109,26 @@ function mapApiRowToAsset(row: AssetApiRow): Asset {
     };
 }
 
-function AssetStatusViewBadge({ status }: { status: AssetStatus }) {
-    const tones: Record<
-        AssetStatus,
-        { badge: string; showCheck: boolean }
-    > = {
-        Active: { badge: "bg-green-50 text-green-800 ring-1 ring-green-600/15", showCheck: true },
-        Inactive: { badge: "bg-gray-100 text-gray-700 ring-1 ring-gray-200", showCheck: false },
-        Maintenance: { badge: "bg-amber-50 text-amber-800 ring-1 ring-amber-600/15", showCheck: false },
+function AssetStatusBadge({ status }: { status: AssetStatus }) {
+    const tones: Record<AssetStatus, { badge: string; showCheck: boolean }> = {
+        Active: {
+            badge: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
+            showCheck: true,
+        },
+        Inactive: {
+            badge: "bg-gray-100 text-[#616161] border-gray-200",
+            showCheck: false,
+        },
+        Maintenance: {
+            badge: "bg-amber-50 text-amber-700 border-amber-200/70",
+            showCheck: false,
+        },
     };
     const t = tones[status];
 
     return (
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${t.badge}`}>
-            {t.showCheck ? <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
+        <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${t.badge}`}>
+            {t.showCheck ? <Check className="h-3 w-3 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
             {status}
         </span>
     );
@@ -117,6 +138,12 @@ type CompanyApiRow = {
     id: number | string | null;
     company_name?: string | null;
 };
+
+const INPUT_CLASS =
+    "w-full px-3.5 py-2 rounded-[10px] border border-gray-300 bg-white text-sm text-[#1a1a1a] placeholder:text-gray-400 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 transition-all";
+
+const FILTER_INPUT_CLASS =
+    "w-full px-3 py-1.5 rounded-[10px] border border-gray-200 bg-[#F5F5F7]/70 text-xs sm:text-sm text-[#1a1a1a] placeholder:text-[#616161] outline-none focus:bg-white focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 transition-all";
 
 export default function AddAssetPage() {
     const { write: canWrite, delete: canDelete, admin: isAdmin } = useModulePermission();
@@ -143,9 +170,6 @@ export default function AddAssetPage() {
     const [filterCompanyId, setFilterCompanyId] = useState("");
     const [filterCategory, setFilterCategory] = useState("");
     const [filterStatus, setFilterStatus] = useState("");
-
-    const filterSelectClass =
-        "w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] bg-white";
 
     const categoryFilterOptions = useMemo(() => {
         const names = new Set<string>();
@@ -208,10 +232,10 @@ export default function AddAssetPage() {
         const inactive = assets.filter((a) => a.status === "Inactive").length;
         const maintenance = assets.filter((a) => a.status === "Maintenance").length;
         return [
-            { label: "Total Assets", value: String(total), tone: "text-[#0a2a5e]" },
-            { label: "Active", value: String(active), tone: "text-[#06b6d4]" },
-            { label: "Maintenance", value: String(maintenance), tone: "text-amber-600" },
-            { label: "Inactive", value: String(inactive), tone: "text-gray-700" },
+            { label: "Total Assets", value: String(total), icon: Package, iconTone: "bg-[#0078D4]/10 text-[#0078D4]" },
+            { label: "Active", value: String(active), icon: CheckCircle2, iconTone: "bg-emerald-50 text-emerald-600" },
+            { label: "Maintenance", value: String(maintenance), icon: Wrench, iconTone: "bg-amber-50 text-amber-600" },
+            { label: "Inactive", value: String(inactive), icon: PauseCircle, iconTone: "bg-gray-100 text-[#616161]" },
         ];
     }, [assets]);
 
@@ -450,74 +474,108 @@ export default function AddAssetPage() {
         }
     };
 
-    const getStatusStyles = (status: AssetStatus) => {
-        if (status === "Active") return "bg-green-50 text-green-700";
-        if (status === "Maintenance") return "bg-amber-50 text-amber-700";
-        return "bg-gray-100 text-gray-700";
-    };
-
     const tableColSpan = 7;
 
     return (
-        <div className="space-y-6 relative">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                {loadError ? <p className="text-xs text-amber-600">{loadError}</p> : <span className="hidden sm:block" aria-hidden />}
-                <div className="flex flex-wrap gap-2 sm:justify-end sm:ml-auto">
-                    <input
-                        ref={csvFileInputRef}
-                        type="file"
-                        accept=".csv,text/csv"
-                        className="sr-only"
-                        aria-label="Select CSV file with assets"
-                        onChange={handleCsvFileSelected}
-                    />
-                    {(canWrite || isAdmin) && (
-                        <button
-                            type="button"
-                            onClick={openCsvImportModal}
-                            disabled={isLoading || csvImportBusy}
-                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-[#0a2a5e] border border-gray-200 bg-white hover:bg-gray-50 transition-colors shadow-sm disabled:opacity-60"
-                        >
-                            <Upload className="w-4 h-4 shrink-0" aria-hidden />
-                            Import CSV
-                        </button>
-                    )}
-                    {(canWrite || isAdmin) && (
-                        <button
-                            type="button"
-                            onClick={openAddModal}
-                            disabled={isLoading}
-                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 transition-opacity shadow-sm disabled:opacity-60"
-                        >
-                            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                            </svg>
-                            Add Asset
-                        </button>
-                    )}
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {assetStats.map((item) => (
-                    <div key={item.label} className="bg-white rounded-md border border-gray-100 shadow-sm p-5">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{item.label}</p>
-                        <p className={`text-3xl font-black mt-2 ${item.tone}`}>{item.value}</p>
+        <div className="space-y-3.5 sm:space-y-4 relative">
+            {/* Compact Hero Header Banner */}
+            <section className="relative overflow-hidden rounded-[14px] bg-[#04163b] text-white px-4 py-3.5 sm:px-5 sm:py-4 shadow-sm">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0078D4]/25 border border-[#0078D4]/40 text-[#38bdf8] text-[10px] font-medium mb-1.5">
+                            Asset Management
+                        </span>
+                        <h2 className="text-lg sm:text-xl font-light text-white tracking-tight">
+                            Hardware &amp; Asset Registry
+                        </h2>
+                        <p className="text-xs text-white/75 mt-0.5">
+                            Register barcode printers, RFID readers, and client equipment or bulk import via CSV.
+                        </p>
                     </div>
-                ))}
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <input
+                            ref={csvFileInputRef}
+                            type="file"
+                            accept=".csv,text/csv"
+                            className="sr-only"
+                            aria-label="Select CSV file with assets"
+                            onChange={handleCsvFileSelected}
+                        />
+                        {(canWrite || isAdmin) && (
+                            <button
+                                type="button"
+                                onClick={openCsvImportModal}
+                                disabled={isLoading || csvImportBusy}
+                                className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-normal text-white bg-white/10 hover:bg-white/20 border border-white/15 transition-all disabled:opacity-60 cursor-pointer"
+                            >
+                                <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                                <span>Import CSV</span>
+                            </button>
+                        )}
+                        {(canWrite || isAdmin) && (
+                            <button
+                                type="button"
+                                onClick={openAddModal}
+                                disabled={isLoading}
+                                className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] transition-all shadow-xs disabled:opacity-60 cursor-pointer"
+                            >
+                                <Plus className="w-4 h-4 shrink-0" aria-hidden />
+                                <span>Add Asset</span>
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </section>
+
+            {loadError ? (
+                <div className="rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+                    {loadError}
+                </div>
+            ) : null}
+
+            {/* KPI Summary Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {assetStats.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                        <div
+                            key={item.label}
+                            className="bg-white rounded-[12px] border border-gray-200/80 shadow-xs p-3.5 sm:p-4 flex items-start justify-between gap-3"
+                        >
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
+                                    {item.label}
+                                </p>
+                                <p className="text-2xl sm:text-[26px] font-light text-[#1a1a1a] tracking-tight mt-1">
+                                    {isLoading ? (
+                                        <span className="inline-block w-8 h-7 bg-[#F5F5F7] animate-pulse rounded-[6px]" />
+                                    ) : (
+                                        item.value
+                                    )}
+                                </p>
+                            </div>
+                            <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${item.iconTone}`}>
+                                <Icon className="w-4 h-4" aria-hidden />
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
-            <div className="bg-white rounded-md border border-gray-100 shadow-sm p-4 sm:p-5">
+            {/* Filter Bar */}
+            <div className="bg-white rounded-[14px] border border-gray-200/80 shadow-xs p-3.5 sm:p-4">
                 <div
-                    className={`grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] ${hasActiveFilters ? "xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]" : ""}`}
+                    className={`grid grid-cols-1 items-end gap-2.5 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] ${hasActiveFilters ? "xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]" : ""}`}
                 >
                     <div className="min-w-0 sm:col-span-2 xl:col-span-1">
-                        <label htmlFor="asset-search" className="mb-1.5 block text-xs font-semibold text-gray-600">
+                        <label htmlFor="asset-search" className="mb-1 block text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                             Search
                         </label>
                         <div className="relative">
                             <Search
-                                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#616161]"
                                 aria-hidden
                             />
                             <input
@@ -527,12 +585,12 @@ export default function AddAssetPage() {
                                 onChange={(e) => setSearch(e.target.value)}
                                 disabled={isLoading}
                                 placeholder="Tag, name, category, company…"
-                                className={`${filterSelectClass} pl-10`}
+                                className={`${FILTER_INPUT_CLASS} pl-8`}
                             />
                         </div>
                     </div>
                     <div className="min-w-0">
-                        <label htmlFor="asset-filter-company" className="mb-1.5 block text-xs font-semibold text-gray-600">
+                        <label htmlFor="asset-filter-company" className="mb-1 block text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                             Company
                         </label>
                         <select
@@ -540,7 +598,7 @@ export default function AddAssetPage() {
                             value={filterCompanyId}
                             onChange={(e) => setFilterCompanyId(e.target.value)}
                             disabled={isLoading}
-                            className={filterSelectClass}
+                            className={FILTER_INPUT_CLASS}
                         >
                             <option value="">All companies</option>
                             <option value="none">Unassigned</option>
@@ -552,7 +610,7 @@ export default function AddAssetPage() {
                         </select>
                     </div>
                     <div className="min-w-0">
-                        <label htmlFor="asset-filter-category" className="mb-1.5 block text-xs font-semibold text-gray-600">
+                        <label htmlFor="asset-filter-category" className="mb-1 block text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                             Category
                         </label>
                         <select
@@ -560,7 +618,7 @@ export default function AddAssetPage() {
                             value={filterCategory}
                             onChange={(e) => setFilterCategory(e.target.value)}
                             disabled={isLoading}
-                            className={filterSelectClass}
+                            className={FILTER_INPUT_CLASS}
                         >
                             <option value="">All categories</option>
                             <option value="__none__">Uncategorized</option>
@@ -572,7 +630,7 @@ export default function AddAssetPage() {
                         </select>
                     </div>
                     <div className="min-w-0">
-                        <label htmlFor="asset-filter-status" className="mb-1.5 block text-xs font-semibold text-gray-600">
+                        <label htmlFor="asset-filter-status" className="mb-1 block text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                             Status
                         </label>
                         <select
@@ -580,7 +638,7 @@ export default function AddAssetPage() {
                             value={filterStatus}
                             onChange={(e) => setFilterStatus(e.target.value)}
                             disabled={isLoading}
-                            className={filterSelectClass}
+                            className={FILTER_INPUT_CLASS}
                         >
                             <option value="">All statuses</option>
                             <option value="Active">Active</option>
@@ -592,7 +650,7 @@ export default function AddAssetPage() {
                         <button
                             type="button"
                             onClick={clearFilters}
-                            className="shrink-0 rounded-md border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 sm:col-span-2 xl:col-span-1"
+                            className="shrink-0 rounded-full border border-gray-200 px-4 py-1.5 text-xs sm:text-sm font-medium text-[#262626] transition hover:bg-[#F5F5F7] sm:col-span-2 xl:col-span-1 cursor-pointer"
                         >
                             Clear
                         </button>
@@ -600,10 +658,11 @@ export default function AddAssetPage() {
                 </div>
             </div>
 
-            <div className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <h2 className="text-base font-bold text-gray-900">Asset Registry</h2>
-                    <div className="text-xs text-gray-500">
+            {/* Asset Registry Table */}
+            <div className="bg-white rounded-[14px] border border-gray-200/80 shadow-xs overflow-hidden">
+                <div className="px-4 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <h3 className="text-base font-normal text-[#1a1a1a] tracking-tight">Asset Registry</h3>
+                    <div className="text-[11px] text-[#616161]">
                         {hasActiveFilters
                             ? `Showing ${filteredAssets.length} of ${assets.length} assets`
                             : `Showing ${assets.length} assets`}
@@ -612,27 +671,27 @@ export default function AddAssetPage() {
 
                 <div className="overflow-x-auto">
                     <table className="min-w-full">
-                        <thead className="bg-gray-50">
+                        <thead className="bg-[#F5F5F7]/80 border-b border-gray-200/70">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Tag / Serial
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Category
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Asset name
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Description
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Company
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Status
                                 </th>
-                                <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-[#616161] uppercase tracking-wider">
                                     Actions
                                 </th>
                             </tr>
@@ -640,26 +699,29 @@ export default function AddAssetPage() {
                         <tbody className="divide-y divide-gray-100">
                             {isLoading && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={tableColSpan}>
-                                        Loading assets...
+                                    <td className="px-4 py-8 text-sm text-[#616161]" colSpan={tableColSpan}>
+                                        <div className="flex items-center gap-2">
+                                            <Loader2 className="w-4 h-4 animate-spin text-[#0078D4]" />
+                                            <span>Loading assets...</span>
+                                        </div>
                                     </td>
                                 </tr>
                             )}
                             {!isLoading && assets.length === 0 && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={tableColSpan}>
+                                    <td className="px-4 py-8 text-sm text-[#616161] text-center" colSpan={tableColSpan}>
                                         {loadError || "No assets yet. Add an asset to get started."}
                                     </td>
                                 </tr>
                             )}
                             {!isLoading && assets.length > 0 && filteredAssets.length === 0 && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={tableColSpan}>
+                                    <td className="px-4 py-8 text-sm text-[#616161] text-center" colSpan={tableColSpan}>
                                         No assets match your search or filters.{" "}
                                         <button
                                             type="button"
                                             onClick={clearFilters}
-                                            className="font-semibold text-[#0a2a5e] hover:underline"
+                                            className="font-medium text-[#0078D4] hover:underline cursor-pointer"
                                         >
                                             Clear filters
                                         </button>
@@ -668,15 +730,15 @@ export default function AddAssetPage() {
                             )}
                             {!isLoading &&
                                 filteredAssets.map((a) => (
-                                    <tr key={a.id} className="hover:bg-gray-50 transition-colors">
-                                        <td className="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">
-                                            {a.tagCode.trim() ? a.tagCode : <span className="text-gray-400">—</span>}
+                                    <tr key={a.id} className="hover:bg-[#F5F5F7]/60 transition-colors">
+                                        <td className="px-4 py-2.5 text-sm text-[#262626] whitespace-nowrap font-mono text-xs">
+                                            {a.tagCode.trim() ? a.tagCode : <span className="text-gray-400 font-sans">—</span>}
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-700">
+                                        <td className="px-4 py-2.5 text-sm text-[#262626]">
                                             {a.category.trim() ? a.category : <span className="text-gray-400">—</span>}
                                         </td>
-                                        <td className="px-6 py-4 text-sm font-semibold text-gray-900">{a.name}</td>
-                                        <td className="px-6 py-4 text-sm text-gray-700 max-w-[220px]">
+                                        <td className="px-4 py-2.5 text-sm font-semibold text-[#1a1a1a]">{a.name}</td>
+                                        <td className="px-4 py-2.5 text-xs sm:text-sm text-[#616161] max-w-[220px]">
                                             {a.description.trim() ? (
                                                 <span className="line-clamp-2 break-words" title={a.description.trim()}>
                                                     {a.description.trim()}
@@ -685,27 +747,23 @@ export default function AddAssetPage() {
                                                 <span className="text-gray-400">—</span>
                                             )}
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-700 max-w-[180px] sm:max-w-xs">
+                                        <td className="px-4 py-2.5 text-sm text-[#262626] max-w-[180px] sm:max-w-xs">
                                             {a.companyName.trim() ? (
                                                 <span className="break-words">{a.companyName}</span>
                                             ) : (
                                                 <span className="text-gray-400">—</span>
                                             )}
                                         </td>
-                                        <td className="px-6 py-4">
-                                            <span
-                                                className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusStyles(a.status)}`}
-                                            >
-                                                {a.status}
-                                            </span>
+                                        <td className="px-4 py-2.5">
+                                            <AssetStatusBadge status={a.status} />
                                         </td>
-                                        <td className="px-6 py-4 text-right">
+                                        <td className="px-4 py-2.5 text-right">
                                             <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                                                 <button
                                                     type="button"
                                                     onClick={() => openViewAsset(a)}
                                                     disabled={isSubmitting}
-                                                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200/80 bg-white text-[#616161] transition hover:border-[#0078D4]/45 hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                     title="View asset"
                                                     aria-label="View asset"
                                                 >
@@ -716,7 +774,7 @@ export default function AddAssetPage() {
                                                         type="button"
                                                         onClick={() => openEditAsset(a)}
                                                         disabled={isSubmitting}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-[#0a2a5e] shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200/80 bg-white text-[#262626] transition hover:border-[#0078D4]/45 hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                         title="Edit asset"
                                                         aria-label="Edit asset"
                                                     >
@@ -728,7 +786,7 @@ export default function AddAssetPage() {
                                                         type="button"
                                                         onClick={() => void handleDeleteAsset(a)}
                                                         disabled={isSubmitting}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-700 shadow-sm transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-red-200 bg-red-50/80 text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                         title="Delete asset"
                                                         aria-label="Delete asset"
                                                     >
@@ -744,71 +802,87 @@ export default function AddAssetPage() {
                 </div>
             </div>
 
+            {/* View Asset Modal */}
             {modalMode === "view" && viewDetail && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
-                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]" aria-hidden onClick={closeModal} />
+                    <div className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs" aria-hidden onClick={closeModal} />
                     <div
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="asset-view-title"
-                        className="relative flex max-h-[min(90vh,680px)] w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-200 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,680px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-6 py-5">
-                            <h3 id="asset-view-title" className="text-lg font-bold tracking-tight text-[#001540]">
-                                Asset details
-                            </h3>
+                        <div className="relative overflow-hidden bg-[#04163b] text-white flex shrink-0 items-center justify-between gap-4 px-5 py-4">
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                            <div className="relative z-10">
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8] block">
+                                    Asset Record
+                                </span>
+                                <h3 id="asset-view-title" className="text-lg font-light tracking-tight text-white">
+                                    Asset Details
+                                </h3>
+                            </div>
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="shrink-0 rounded-md p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                                className="relative z-10 shrink-0 rounded-[8px] p-1.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
                                 aria-label="Close"
                             >
                                 <X className="h-5 w-5" strokeWidth={2} />
                             </button>
                         </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                                <div>
-                                    <p className="text-xs font-medium text-gray-500">Tag / Serial</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">
+                        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Tag / Serial</p>
+                                    <p className="mt-1 text-sm font-medium text-[#1a1a1a] break-words">
                                         {viewDetail.tagCode.trim() || "—"}
                                     </p>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-medium text-gray-500">Category</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Category</p>
+                                    <p className="mt-1 text-sm font-medium text-[#1a1a1a] break-words">
                                         {viewDetail.category.trim() || "—"}
                                     </p>
                                 </div>
-                                <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Asset name</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">{viewDetail.name}</p>
+                                <div className="sm:col-span-2 rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Asset name</p>
+                                    <p className="mt-1 text-sm font-semibold text-[#1a1a1a] break-words">{viewDetail.name}</p>
                                 </div>
-                                <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Asset description</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 whitespace-pre-wrap break-words">
+                                <div className="sm:col-span-2 rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Asset description</p>
+                                    <p className="mt-1 text-sm text-[#262626] whitespace-pre-wrap break-words">
                                         {viewDetail.description.trim() || "—"}
                                     </p>
                                 </div>
-                                <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Company</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Company</p>
+                                    <p className="mt-1 text-sm font-medium text-[#1a1a1a] break-words">
                                         {viewDetail.companyName.trim() || "—"}
                                     </p>
                                 </div>
-                                <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Status</p>
-                                    <div className="mt-1">
-                                        <AssetStatusViewBadge status={viewDetail.status} />
+                                <div className="rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Status</p>
+                                    <div className="mt-1.5">
+                                        <AssetStatusBadge status={viewDetail.status} />
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div className="flex shrink-0 justify-end border-t border-gray-100 px-6 py-4">
+                        <div className="flex shrink-0 justify-end gap-2.5 border-t border-gray-100 px-5 py-3.5">
+                            {(canWrite || isAdmin) && (
+                                <button
+                                    type="button"
+                                    onClick={() => openEditAsset(viewDetail)}
+                                    className="rounded-full border border-gray-200 px-4 py-2 text-xs sm:text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                                >
+                                    Edit
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="rounded-md bg-[#001540] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                                className="rounded-full bg-[#0078D4] hover:bg-[#106ebe] px-5 py-2 text-xs sm:text-sm font-medium text-white shadow-xs transition-colors cursor-pointer"
                             >
                                 Close
                             </button>
@@ -817,10 +891,11 @@ export default function AddAssetPage() {
                 </div>
             )}
 
+            {/* Import CSV Modal */}
             {modalMode === "importCsv" && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={() => {
                             if (!csvImportBusy) closeModal();
@@ -830,73 +905,79 @@ export default function AddAssetPage() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="import-csv-title"
-                        className="relative flex max-h-[min(90vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-200 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-6 py-5">
-                            <h3 id="import-csv-title" className="text-lg font-bold tracking-tight text-[#001540]">
-                                Import assets (CSV)
-                            </h3>
+                        <div className="relative overflow-hidden bg-[#04163b] text-white flex shrink-0 items-center justify-between gap-4 px-5 py-4">
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                            <div className="relative z-10">
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8] block">
+                                    Bulk Upload
+                                </span>
+                                <h3 id="import-csv-title" className="text-lg font-light tracking-tight text-white">
+                                    Import Assets (CSV)
+                                </h3>
+                            </div>
                             <button
                                 type="button"
                                 onClick={() => {
                                     if (!csvImportBusy) closeModal();
                                 }}
-                                className="shrink-0 rounded-md p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                                className="relative z-10 shrink-0 rounded-[8px] p-1.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
                                 aria-label="Close"
                             >
                                 <X className="h-5 w-5" strokeWidth={2} />
                             </button>
                         </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 space-y-4 text-sm text-gray-700">
-                            <p>
+                        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 space-y-4 text-sm text-[#262626]">
+                            <p className="leading-relaxed">
                                 Upload a comma-separated CSV with a header row. The column{" "}
-                                <span className="font-semibold text-gray-900">asset_name</span>{" "}
-                                (or <span className="font-semibold text-gray-900">name</span>) is{" "}
-                                <span className="font-semibold text-gray-900">required</span>. Optional columns match the
+                                <span className="font-semibold text-[#1a1a1a]">asset_name</span>{" "}
+                                (or <span className="font-semibold text-[#1a1a1a]">name</span>) is{" "}
+                                <span className="font-semibold text-[#1a1a1a]">required</span>. Optional columns match the
                                 form:{" "}
-                                <span className="font-mono text-xs text-[#0a2a5e]">
+                                <span className="font-mono text-xs text-[#0078D4]">
                                     tag_code, category, asset_description, company_name / company_id, status
                                 </span>
-                                . Use <span className="font-mono text-xs text-[#0a2a5e]">Active</span>,{" "}
-                                <span className="font-mono text-xs text-[#0a2a5e]">Inactive</span>, or{" "}
-                                <span className="font-mono text-xs text-[#0a2a5e]">Maintenance</span> for status. Up to{" "}
+                                . Use <span className="font-mono text-xs text-[#0078D4]">Active</span>,{" "}
+                                <span className="font-mono text-xs text-[#0078D4]">Inactive</span>, or{" "}
+                                <span className="font-mono text-xs text-[#0078D4]">Maintenance</span> for status. Up to{" "}
                                 <span className="font-semibold">2000</span> data rows per file.
                             </p>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-2.5">
                                 <button
                                     type="button"
                                     onClick={downloadAssetCsvTemplate}
                                     disabled={csvImportBusy}
-                                    className="inline-flex items-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50 disabled:opacity-60"
+                                    className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs sm:text-sm font-medium text-[#262626] transition hover:bg-[#F5F5F7] disabled:opacity-60 cursor-pointer"
                                 >
                                     <Download className="h-4 w-4 shrink-0" aria-hidden />
-                                    Download template
+                                    <span>Download template</span>
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => csvFileInputRef.current?.click()}
                                     disabled={csvImportBusy}
-                                    className="inline-flex items-center gap-2 rounded-md bg-[#001540] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
+                                    className="inline-flex items-center gap-2 rounded-full bg-[#0078D4] hover:bg-[#106ebe] px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
                                 >
                                     {csvImportBusy ? (
                                         <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
                                     ) : (
                                         <Upload className="h-4 w-4 shrink-0" aria-hidden />
                                     )}
-                                    Choose CSV…
+                                    <span>Choose CSV…</span>
                                 </button>
                             </div>
                             {csvImportLastResult && (
                                 <div
-                                    className={`rounded-md border px-4 py-3 text-sm ${
+                                    className={`rounded-[12px] border px-4 py-3 text-sm ${
                                         csvImportLastResult.created > 0
-                                            ? "border-green-200 bg-green-50 text-green-900"
+                                            ? "border-emerald-200 bg-emerald-50 text-emerald-900"
                                             : "border-amber-200 bg-amber-50 text-amber-950"
                                     }`}
                                 >
                                     <p className="font-semibold">{csvImportLastResult.message}</p>
                                     {csvImportLastResult.created > 0 ? (
-                                        <p className="mt-1 text-green-900/90">Created {csvImportLastResult.created} asset(s).</p>
+                                        <p className="mt-1 text-emerald-900/90">Created {csvImportLastResult.created} asset(s).</p>
                                     ) : null}
                                     {csvImportLastResult.errors.length > 0 ? (
                                         <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-xs border-t border-current/10 pt-2">
@@ -911,13 +992,13 @@ export default function AddAssetPage() {
                                 </div>
                             )}
                         </div>
-                        <div className="flex shrink-0 justify-end border-t border-gray-100 px-6 py-4">
+                        <div className="flex shrink-0 justify-end border-t border-gray-100 px-5 py-3.5">
                             <button
                                 type="button"
                                 onClick={() => {
                                     if (!csvImportBusy) closeModal();
                                 }}
-                                className="rounded-md border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+                                className="rounded-full border border-gray-200 bg-white px-5 py-2 text-xs sm:text-sm font-medium text-[#262626] transition hover:bg-[#F5F5F7] disabled:opacity-60 cursor-pointer"
                             >
                                 Close
                             </button>
@@ -926,10 +1007,11 @@ export default function AddAssetPage() {
                 </div>
             )}
 
+            {/* Add / Edit Asset Modal */}
             {(modalMode === "add" || modalMode === "edit") && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={() => {
                             if (!isSubmitting) closeModal();
@@ -939,14 +1021,18 @@ export default function AddAssetPage() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="add-asset-title"
-                        className="relative w-full max-w-lg bg-white rounded-md shadow-2xl border border-gray-100 overflow-hidden max-h-[min(90vh,720px)] flex flex-col"
+                        className="relative w-full max-w-lg bg-white rounded-[16px] shadow-2xl border border-gray-200/80 overflow-hidden max-h-[min(90vh,720px)] flex flex-col"
                     >
-                        <div className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-[#06124f] to-[#0a2a5e] flex items-start justify-between gap-4 shrink-0">
-                            <div className="min-w-0">
-                                <h3 id="add-asset-title" className="text-lg font-bold text-white">
-                                    {modalMode === "edit" ? "Edit asset" : "Add Asset"}
+                        <div className="relative overflow-hidden px-5 py-4 border-b border-white/10 bg-[#04163b] text-white flex items-start justify-between gap-4 shrink-0">
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.34),transparent_60%)]" />
+                            <div className="relative z-10 min-w-0">
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8] block">
+                                    Asset Management
+                                </span>
+                                <h3 id="add-asset-title" className="text-lg font-light text-white tracking-tight">
+                                    {modalMode === "edit" ? "Edit Asset" : "Add Asset"}
                                 </h3>
-                                <p className="text-xs text-cyan-100/90 mt-0.5">
+                                <p className="text-xs text-white/70 mt-0.5">
                                     {modalMode === "edit"
                                         ? "Update asset details and save changes."
                                         : "Register hardware and optionally link it to a company."}
@@ -957,19 +1043,17 @@ export default function AddAssetPage() {
                                 onClick={() => {
                                     if (!isSubmitting) closeModal();
                                 }}
-                                className="shrink-0 text-white/70 hover:text-white rounded-md p-1.5 hover:bg-white/10 transition-colors"
+                                className="relative z-10 shrink-0 text-white/75 hover:text-white rounded-[8px] p-1.5 hover:bg-white/10 transition-colors cursor-pointer"
                                 aria-label="Close"
                             >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+                                <X className="w-5 h-5" />
                             </button>
                         </div>
 
-                        <form onSubmit={handleSaveAsset} className="p-6 overflow-y-auto flex-1 flex flex-col gap-4">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <form onSubmit={handleSaveAsset} className="p-5 overflow-y-auto flex-1 flex flex-col gap-3.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <div>
-                                    <label htmlFor="ast-tag" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                    <label htmlFor="ast-tag" className="block text-xs font-semibold text-[#262626] mb-1">
                                         Tag / Serial
                                     </label>
                                     <input
@@ -977,12 +1061,12 @@ export default function AddAssetPage() {
                                         name="tagCode"
                                         value={formValues.tagCode}
                                         onChange={handleInputChange}
-                                        className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e]"
+                                        className={INPUT_CLASS}
                                         placeholder="RFID / S/N"
                                     />
                                 </div>
                                 <div>
-                                    <label htmlFor="ast-cat" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                    <label htmlFor="ast-cat" className="block text-xs font-semibold text-[#262626] mb-1">
                                         Category
                                     </label>
                                     <input
@@ -990,14 +1074,14 @@ export default function AddAssetPage() {
                                         name="category"
                                         value={formValues.category}
                                         onChange={handleInputChange}
-                                        className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e]"
+                                        className={INPUT_CLASS}
                                         placeholder="e.g. Reader, Tag"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label htmlFor="ast-name" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                <label htmlFor="ast-name" className="block text-xs font-semibold text-[#262626] mb-1">
                                     Asset name
                                 </label>
                                 <input
@@ -1006,15 +1090,15 @@ export default function AddAssetPage() {
                                     value={formValues.assetName}
                                     onChange={handleInputChange}
                                     required
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e]"
+                                    className={INPUT_CLASS}
                                     placeholder="e.g. UHF Reader PR-902"
                                 />
                             </div>
 
                             <div>
-                                <label htmlFor="ast-description" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                                <label htmlFor="ast-description" className="block text-xs font-semibold text-[#262626] mb-1">
                                     Asset description{" "}
-                                    <span className="font-normal text-gray-400">(optional)</span>
+                                    <span className="font-normal text-[#616161]">(optional)</span>
                                 </label>
                                 <textarea
                                     id="ast-description"
@@ -1022,69 +1106,71 @@ export default function AddAssetPage() {
                                     rows={3}
                                     value={formValues.assetDescription}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] resize-none"
+                                    className={`${INPUT_CLASS} resize-none`}
                                     placeholder="Specs, location, commissioning notes…"
                                 />
                             </div>
 
-                            <div>
-                                <label htmlFor="ast-company" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                                    Company{" "}
-                                    <span className="font-normal text-gray-400">(optional)</span>
-                                </label>
-                                <select
-                                    id="ast-company"
-                                    name="companyId"
-                                    value={formValues.companyId}
-                                    onChange={handleInputChange}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] bg-white"
-                                >
-                                    <option value="">— None —</option>
-                                    {companyOptions.map((c) => (
-                                        <option key={c.id} value={String(c.id)}>
-                                            {c.name}
-                                        </option>
-                                    ))}
-                                </select>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label htmlFor="ast-company" className="block text-xs font-semibold text-[#262626] mb-1">
+                                        Company{" "}
+                                        <span className="font-normal text-[#616161]">(optional)</span>
+                                    </label>
+                                    <select
+                                        id="ast-company"
+                                        name="companyId"
+                                        value={formValues.companyId}
+                                        onChange={handleInputChange}
+                                        className={INPUT_CLASS}
+                                    >
+                                        <option value="">— None —</option>
+                                        {companyOptions.map((c) => (
+                                            <option key={c.id} value={String(c.id)}>
+                                                {c.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="ast-status" className="block text-xs font-semibold text-[#262626] mb-1">
+                                        Status
+                                    </label>
+                                    <select
+                                        id="ast-status"
+                                        name="status"
+                                        value={formValues.status}
+                                        onChange={handleInputChange}
+                                        className={INPUT_CLASS}
+                                    >
+                                        <option value="Active">Active</option>
+                                        <option value="Maintenance">Maintenance</option>
+                                        <option value="Inactive">Inactive</option>
+                                    </select>
+                                </div>
                             </div>
 
-                            <div>
-                                <label htmlFor="ast-status" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                                    Status
-                                </label>
-                                <select
-                                    id="ast-status"
-                                    name="status"
-                                    value={formValues.status}
-                                    onChange={handleInputChange}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] bg-white"
-                                >
-                                    <option value="Active">Active</option>
-                                    <option value="Maintenance">Maintenance</option>
-                                    <option value="Inactive">Inactive</option>
-                                </select>
-                            </div>
-
-                            <div className="pt-2 flex items-center justify-end gap-3 border-t border-gray-100 -mx-6 px-6 -mb-2 pb-0 mt-2">
+                            <div className="pt-3.5 flex items-center justify-end gap-2.5 border-t border-gray-100 -mx-5 px-5 mt-1">
                                 <button
                                     type="button"
                                     onClick={() => {
                                         if (!isSubmitting) closeModal();
                                     }}
                                     disabled={isSubmitting}
-                                    className="px-4 py-2.5 rounded-md border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                                    className="px-4 py-2 rounded-full border border-gray-200 text-xs sm:text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 transition-opacity shadow-sm disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] transition-colors shadow-xs disabled:opacity-60 cursor-pointer"
                                 >
                                     {isSubmitting ? (
                                         <>
                                             <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden />
-                                            Saving...
+                                            <span>Saving...</span>
                                         </>
                                     ) : modalMode === "edit" ? (
                                         "Save changes"

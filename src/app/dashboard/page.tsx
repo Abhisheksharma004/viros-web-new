@@ -1,92 +1,120 @@
 "use client";
 
 import Link from "next/link";
+import { useState, useEffect } from "react";
+import {
+    Briefcase,
+    Package,
+    MessageSquareQuote,
+    Users,
+    Plus,
+    Image as ImageIcon,
+    Settings,
+    Megaphone,
+    Info,
+    Award,
+    Mail,
+    Menu,
+    PanelBottom,
+    FileText,
+    Building2,
+    ArrowUpRight,
+    Globe,
+} from "lucide-react";
 
-const initialStats = [
+interface DashboardStats {
+    services: number;
+    products: number;
+    testimonials: number;
+    clientsAndPartners: number;
+}
+
+const statCards = [
     {
         title: "Total Services",
-        key: "services",
-        value: "...",
-        change: "Active services",
-        icon: (
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-        ),
-        color: "from-blue-500 to-blue-600",
-        href: "/dashboard/services"
+        key: "services" as const,
+        change: "Active service offerings",
+        icon: Briefcase,
+        href: "/dashboard/services",
     },
     {
         title: "Total Products",
-        key: "products",
-        value: "...",
-        change: "Listed products",
-        icon: (
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
-        ),
-        color: "from-green-500 to-green-600",
-        href: "/admin-dashboard/products"
+        key: "products" as const,
+        change: "Listed hardware & solutions",
+        icon: Package,
+        href: "/admin-dashboard/products",
     },
     {
         title: "Testimonials",
-        key: "testimonials",
-        value: "...",
-        change: "Client reviews",
-        icon: (
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-            </svg>
-        ),
-        color: "from-purple-500 to-purple-600",
-        href: "/dashboard/testimonials"
+        key: "testimonials" as const,
+        change: "Customer stories",
+        icon: MessageSquareQuote,
+        href: "/dashboard/testimonials",
     },
     {
         title: "Clients & Partners",
-        key: "clientsAndPartners",
-        value: "...",
-        change: "Total associations",
-        icon: (
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-        ),
-        color: "from-orange-500 to-orange-600",
-        href: "/dashboard/clients"
-    }
+        key: "clientsAndPartners" as const,
+        change: "Active brand associations",
+        icon: Users,
+        href: "/dashboard/clients",
+    },
 ];
 
 const quickActions = [
-    { title: "Add New Service", href: "/dashboard/services", icon: "+" },
-    { title: "Add Product", href: "/admin-dashboard/products", icon: "+" },
-    { title: "Manage Hero", href: "/dashboard/hero", icon: "🖼️" },
-    { title: "Site Settings", href: "/dashboard/settings", icon: "⚙️" }
+    {
+        title: "Manage Services",
+        description: "Edit AIDC & IT service cards",
+        href: "/dashboard/services",
+        icon: Plus,
+    },
+    {
+        title: "Manage Products",
+        description: "Update catalog & datasheets",
+        href: "/admin-dashboard/products",
+        icon: Package,
+    },
+    {
+        title: "Hero Slider",
+        description: "Homepage banners & videos",
+        href: "/dashboard/hero",
+        icon: ImageIcon,
+    },
+    {
+        title: "What's New",
+        description: "Announcements & launches",
+        href: "/dashboard/whats-new",
+        icon: Megaphone,
+    },
 ];
 
-const recentActivity = [
-    { action: "New testimonial added", time: "2 hours ago", type: "success" },
-    { action: "Service updated: Hardware Solutions", time: "5 hours ago", type: "info" },
-    { action: "New client logo uploaded", time: "1 day ago", type: "success" },
-    { action: "Product deleted: Old Scanner Model", time: "2 days ago", type: "warning" }
+const contentSections = [
+    { title: "About Page", href: "/dashboard/about", icon: Info, group: "Pages" },
+    { title: "Clients", href: "/dashboard/clients", icon: Users, group: "Brands" },
+    { title: "Partners", href: "/dashboard/partners", icon: Building2, group: "Brands" },
+    { title: "Certificates", href: "/dashboard/certificates", icon: Award, group: "Trust" },
+    { title: "Contact Page", href: "/dashboard/contact", icon: Mail, group: "Pages" },
+    { title: "Navbar", href: "/dashboard/navbar", icon: Menu, group: "Layout" },
+    { title: "Footer", href: "/dashboard/footer", icon: PanelBottom, group: "Layout" },
+    { title: "Legal Pages", href: "/dashboard/legal", icon: FileText, group: "Compliance" },
+    { title: "Site Settings", href: "/dashboard/settings", icon: Settings, group: "System" },
 ];
-
-import { useState, useEffect } from 'react';
 
 export default function DashboardPage() {
-    const [stats, setStats] = useState(initialStats);
+    const [stats, setStats] = useState<DashboardStats | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchStats = async () => {
             try {
-                const response = await fetch('/api/dashboard/stats');
+                const response = await fetch("/api/dashboard/stats");
                 if (response.ok) {
                     const data = await response.json();
-                    setStats(prevStats => prevStats.map(stat => ({
-                        ...stat,
-                        value: data[stat.key]?.toString() || "0"
-                    })));
+                    setStats({
+                        services: Number(data.services ?? 0),
+                        products: Number(data.products ?? 0),
+                        testimonials: Number(data.testimonials ?? 0),
+                        clientsAndPartners: Number(data.clientsAndPartners ?? 0),
+                    });
                 }
             } catch (error) {
                 console.error("Failed to fetch dashboard stats", error);
@@ -99,94 +127,177 @@ export default function DashboardPage() {
     }, []);
 
     return (
-        <div className="space-y-6">
-            {/* Page Header */}
-            <div>
-                <h1 className="text-3xl font-bold text-gray-900">Dashboard Overview</h1>
-                <p className="text-gray-600 mt-1">Welcome back! Here's what's happening with your website.</p>
-            </div>
+        <div className="space-y-3.5 sm:space-y-4">
+            {/* Editorial Deep-Blue Banner (matched to HeroSection / Admin Login) */}
+            <section className="relative overflow-hidden rounded-[14px] bg-[#04163b] text-white px-4 py-4 sm:px-5 sm:py-5 shadow-sm">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.34),transparent_60%)]" />
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_90%,rgba(56,189,248,0.12),transparent_55%)]" />
 
-            {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {stats.map((stat, index) => (
-                    <Link
-                        key={index}
-                        href={stat.href}
-                        className="group bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
-                    >
-                        <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                                <p className="text-sm font-medium text-gray-600 mb-1">{stat.title}</p>
-                                <p className="text-3xl font-bold text-gray-900 mb-2">
-                                    {loading ? (
-                                        <span className="inline-block w-8 h-8 bg-gray-200 animate-pulse rounded"></span>
-                                    ) : (
-                                        stat.value
-                                    )}
-                                </p>
-                                <p className="text-xs text-gray-500">{stat.change}</p>
-                            </div>
-                            <div className={`w-14 h-14 rounded-xl bg-linear-to-br ${stat.color} flex items-center justify-center text-white shadow-lg`}>
-                                {stat.icon}
-                            </div>
-                        </div>
-                    </Link>
-                ))}
-            </div>
+                <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div className="max-w-2xl">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0078D4]/25 border border-[#0078D4]/40 text-[#38bdf8] text-[10px] font-medium mb-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
+                            VIROS Website CMS
+                        </span>
+                        <h1 className="text-xl sm:text-2xl lg:text-3xl font-light text-white tracking-tight">
+                            Website Management Overview
+                        </h1>
+                        <p className="text-xs sm:text-sm font-light text-white/75 mt-1 leading-relaxed">
+                            Manage homepage slides, AIDC services, partner brands, customer testimonials, and site navigation from one workspace.
+                        </p>
+                    </div>
 
-            {/* Quick Actions & Recent Activity */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Quick Actions */}
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                    <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-                    <div className="grid grid-cols-2 gap-4">
-                        {quickActions.map((action, index) => (
-                            <Link
-                                key={index}
-                                href={action.href}
-                                className="flex flex-col items-center justify-center p-4 border-2 border-gray-200 rounded-xl hover:border-[#06b6d4] hover:bg-[#06b6d4]/5 transition-all duration-200 group"
-                            >
-                                <span className="text-3xl mb-2">{action.icon}</span>
-                                <span className="text-sm font-medium text-gray-700 text-center group-hover:text-[#06b6d4]">
-                                    {action.title}
-                                </span>
-                            </Link>
-                        ))}
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <Link
+                            href="/dashboard/hero"
+                            className="inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-white text-xs sm:text-sm font-medium rounded-full transition-all"
+                        >
+                            Edit Hero Slider
+                        </Link>
+                        <Link
+                            href="/"
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-normal rounded-full transition-all"
+                        >
+                            <Globe className="w-3.5 h-3.5" />
+                            <span>Live Website</span>
+                        </Link>
                     </div>
                 </div>
+            </section>
 
-                {/* Recent Activity */}
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                    <h2 className="text-xl font-bold text-gray-900 mb-4">Recent Activity</h2>
-                    <div className="space-y-4">
-                        {recentActivity.map((activity, index) => (
-                            <div key={index} className="flex items-start space-x-3 pb-4 border-b border-gray-100 last:border-0 last:pb-0">
-                                <div className={`w-2 h-2 rounded-full mt-2 shrink-0 ${activity.type === 'success' ? 'bg-green-500' :
-                                    activity.type === 'warning' ? 'bg-orange-500' :
-                                        'bg-blue-500'
-                                    }`} />
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-medium text-gray-900">{activity.action}</p>
-                                    <p className="text-xs text-gray-500 mt-1">{activity.time}</p>
+            {/* KPI Stats Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {statCards.map((stat) => {
+                    const Icon = stat.icon;
+                    const value = stats ? stats[stat.key] : 0;
+
+                    return (
+                        <Link
+                            key={stat.key}
+                            href={stat.href}
+                            className="group bg-white rounded-[12px] p-3.5 sm:p-4 border border-gray-200/80 shadow-xs hover:border-[#0078D4]/40 hover:shadow-md transition-all duration-200"
+                        >
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        {stat.title}
+                                    </p>
+                                    <p className="text-2xl sm:text-[26px] font-light text-[#1a1a1a] tracking-tight mt-1 mb-0.5">
+                                        {loading ? (
+                                            <span className="inline-block w-10 h-7 bg-[#F5F5F7] animate-pulse rounded-[6px]" />
+                                        ) : (
+                                            value
+                                        )}
+                                    </p>
+                                    <p className="text-[11px] text-[#616161]">{stat.change}</p>
+                                </div>
+                                <div className="w-9 h-9 rounded-[10px] bg-[#0078D4]/10 text-[#0078D4] group-hover:bg-[#0078D4] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                                    <Icon className="w-4 h-4" />
                                 </div>
                             </div>
-                        ))}
+                            <div className="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] font-medium text-[#0078D4]">
+                                <span>Manage section</span>
+                                <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            </div>
+                        </Link>
+                    );
+                })}
+            </div>
+
+            {/* Quick Actions & Content Sections Directory */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
+                {/* Quick Actions */}
+                <div className="bg-white rounded-[14px] p-4 border border-gray-200/80 shadow-xs">
+                    <div className="flex items-center justify-between mb-3">
+                        <div>
+                            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#0078D4] block">
+                                Shortcuts
+                            </span>
+                            <h2 className="text-base sm:text-lg font-normal text-[#1a1a1a] tracking-tight">
+                                Quick Actions
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {quickActions.map((action) => {
+                            const Icon = action.icon;
+                            return (
+                                <Link
+                                    key={action.title}
+                                    href={action.href}
+                                    className="group flex items-start gap-3 p-3 rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 hover:bg-white hover:border-[#0078D4]/45 hover:shadow-xs transition-all"
+                                >
+                                    <div className="w-8 h-8 rounded-[8px] bg-white border border-gray-200/80 text-[#0078D4] group-hover:bg-[#0078D4] group-hover:text-white group-hover:border-[#0078D4] flex items-center justify-center shrink-0 transition-colors">
+                                        <Icon className="w-4 h-4" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-xs sm:text-sm font-semibold text-[#1a1a1a] group-hover:text-[#0078D4] transition-colors">
+                                            {action.title}
+                                        </p>
+                                        <p className="text-[11px] text-[#616161] mt-0.5 leading-snug">
+                                            {action.description}
+                                        </p>
+                                    </div>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {/* Website Content Sections */}
+                <div className="bg-white rounded-[14px] p-4 border border-gray-200/80 shadow-xs">
+                    <div className="flex items-center justify-between mb-3">
+                        <div>
+                            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#0078D4] block">
+                                Content Directory
+                            </span>
+                            <h2 className="text-base sm:text-lg font-normal text-[#1a1a1a] tracking-tight">
+                                Website Sections
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {contentSections.map((section) => {
+                            const Icon = section.icon;
+                            return (
+                                <Link
+                                    key={section.href}
+                                    href={section.href}
+                                    className="group flex items-center gap-2 px-3 py-2 rounded-[8px] border border-gray-200/80 bg-white hover:border-[#0078D4]/45 hover:bg-[#0078D4]/[0.03] transition-all"
+                                >
+                                    <Icon className="w-3.5 h-3.5 text-[#0078D4] shrink-0" />
+                                    <span className="text-xs sm:text-sm font-medium text-[#262626] group-hover:text-[#0078D4] truncate transition-colors">
+                                        {section.title}
+                                    </span>
+                                </Link>
+                            );
+                        })}
                     </div>
                 </div>
             </div>
 
-            {/* System Status */}
-            <div className="bg-linear-to-r from-[#06b6d4] to-[#06124f] rounded-2xl p-6 text-white shadow-lg">
-                <div className="flex items-center justify-between">
+            {/* System Status Strip */}
+            <div className="bg-white rounded-[12px] px-4 py-3 border border-gray-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                    <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shrink-0" />
                     <div>
-                        <h3 className="text-lg font-bold mb-1">System Status</h3>
-                        <p className="text-white/80 text-sm">All systems operational</p>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                        <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse" />
-                        <span className="text-sm font-medium">Online</span>
+                        <p className="text-xs sm:text-sm font-semibold text-[#1a1a1a]">
+                            Website &amp; Database Connected
+                        </p>
+                        <p className="text-[11px] text-[#616161]">
+                            Changes saved in this CMS reflect directly on the public VIROS website.
+                        </p>
                     </div>
                 </div>
+                <Link
+                    href="/admin-dashboard"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0078D4] hover:underline shrink-0"
+                >
+                    <span>Open VIROS ONE Operations</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
             </div>
         </div>
     );

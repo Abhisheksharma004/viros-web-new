@@ -3,7 +3,53 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+    Award,
+    Banknote,
+    BarChart3,
+    Building,
+    Building2,
+    Calculator,
+    CalendarCheck2,
+    CalendarClock,
+    CalendarDays,
+    CheckSquare,
+    ChevronDown,
+    ClipboardList,
+    Clock,
+    Cpu,
+    FileBarChart2,
+    FilePlus2,
+    FileSpreadsheet,
+    FileText,
+    FileWarning,
+    FolderKanban,
+    Globe,
+    HardDrive,
+    History,
+    IdCard,
+    IndianRupee,
+    KeyRound,
+    LayoutDashboard,
+    Mail,
+    Package,
+    PanelLeftClose,
+    PanelLeftOpen,
+    ScrollText,
+    Shield,
+    ShieldCheck,
+    ShoppingBag,
+    Target,
+    UserCheck,
+    UserCog,
+    UserMinus,
+    Users,
+    Wallet,
+    Wrench,
+    X,
+    Briefcase,
+} from "lucide-react";
 
 /** Pick the single best-matching sub-route (longest href) so nested paths do not highlight shorter parents. */
 function pickActiveSubHref(pathname: string | null, subs: { href: string }[]): string | null {
@@ -16,447 +62,227 @@ function pickActiveSubHref(pathname: string | null, subs: { href: string }[]): s
 export const menuItems = [
     {
         title: "Dashboard",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-            </svg>
-        ),
+        icon: <LayoutDashboard className="w-5 h-5" />,
         href: "/admin-dashboard",
     },
     {
         title: "Asset Management",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                />
-            </svg>
-        ),
+        icon: <Cpu className="w-5 h-5" />,
         subItems: [
             {
                 title: "Add Company",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                        />
-                    </svg>
-                ),
+                icon: <Building className="w-4 h-4" />,
                 href: "/admin-dashboard/add-company",
             },
             {
                 title: "Add Asset",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                        />
-                    </svg>
-                ),
+                icon: <HardDrive className="w-4 h-4" />,
                 href: "/admin-dashboard/add-asset",
             },
             {
                 title: "AMC Report",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                        />
-                    </svg>
-                ),
+                icon: <FileBarChart2 className="w-4 h-4" />,
                 href: "/admin-dashboard/amc-report",
             },
             {
                 title: "Without AMC Report",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                        />
-                    </svg>
-                ),
+                icon: <FileWarning className="w-4 h-4" />,
                 href: "/admin-dashboard/without-amc-report",
             },
         ],
     },
     {
         title: "User Management",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-        ),
+        icon: <UserCog className="w-5 h-5" />,
         subItems: [
             {
                 title: "User Access",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                ),
+                icon: <KeyRound className="w-4 h-4" />,
                 href: "/admin-dashboard/users",
             },
         ],
     },
     {
         title: "HRMS",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-        ),
+        icon: <IdCard className="w-5 h-5" />,
         subItems: [
             {
-                title: "All Employees",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                ),
+                title: "Employees",
+                icon: <Users className="w-4 h-4" />,
                 href: "/admin-dashboard/employees",
             },
             {
                 title: "Employee Access",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                    </svg>
-                ),
+                icon: <UserCheck className="w-4 h-4" />,
                 href: "/admin-dashboard/employee-access",
             },
             {
                 title: "Attendance",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                    </svg>
-                ),
+                icon: <CalendarCheck2 className="w-4 h-4" />,
                 href: "/admin-dashboard/attendance",
             },
             {
                 title: "Leave Policy",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                        />
-                    </svg>
-                ),
+                icon: <ScrollText className="w-4 h-4" />,
                 href: "/admin-dashboard/leave-policy",
             },
             {
                 title: "Corporate Calendar",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                    </svg>
-                ),
+                icon: <CalendarDays className="w-4 h-4" />,
                 href: "/admin-dashboard/corporate-calendar",
             },
             {
                 title: "Leave Request",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                    </svg>
-                ),
+                icon: <CalendarClock className="w-4 h-4" />,
                 href: "/admin-dashboard/leave-request",
             },
             {
                 title: "Salary Setup",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                        />
-                    </svg>
-                ),
+                icon: <IndianRupee className="w-4 h-4" />,
                 href: "/admin-dashboard/salary",
             },
             {
                 title: "Advance Payment",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
-                        />
-                    </svg>
-                ),
+                icon: <Banknote className="w-4 h-4" />,
                 href: "/admin-dashboard/advance-payment",
             },
             {
                 title: "Payroll",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
-                        />
-                    </svg>
-                ),
+                icon: <Calculator className="w-4 h-4" />,
                 href: "/admin-dashboard/payroll",
             },
             {
                 title: "Expense Management",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
-                        />
-                    </svg>
-                ),
+                icon: <Wallet className="w-4 h-4" />,
                 href: "/admin-dashboard/expense-management",
             },
             {
                 title: "Emp. Shift",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                        />
-                    </svg>
-                ),
+                icon: <Clock className="w-4 h-4" />,
                 href: "/admin-dashboard/shift",
             },
         ],
     },
     {
         title: "Careers",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-        ),
+        icon: <Briefcase className="w-5 h-5" />,
         subItems: [
             {
                 title: "Job Post",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                    </svg>
-                ),
+                icon: <FilePlus2 className="w-4 h-4" />,
                 href: "/admin-dashboard/careers/job-post",
             },
             {
                 title: "Applications",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                ),
+                icon: <FileText className="w-4 h-4" />,
                 href: "/admin-dashboard/careers/applications",
             },
         ],
     },
     {
         title: "Work Management",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-            </svg>
-        ),
+        icon: <ClipboardList className="w-5 h-5" />,
         subItems: [
             {
                 title: "Emp. Work Report",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                ),
+                icon: <Wrench className="w-4 h-4" />,
                 href: "/admin-dashboard/work-entries",
             },
             {
                 title: "Task Management",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                    </svg>
-                ),
+                icon: <CheckSquare className="w-4 h-4" />,
                 href: "/admin-dashboard/tasks",
             },
         ],
     },
     {
         title: "Department",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-            </svg>
-        ),
+        icon: <Building2 className="w-5 h-5" />,
         subItems: [
             {
                 title: "Department",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                ),
+                icon: <Building2 className="w-4 h-4" />,
                 href: "/admin-dashboard/department",
             },
             {
                 title: "Roles",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                    </svg>
-                ),
+                icon: <Shield className="w-4 h-4" />,
                 href: "/admin-dashboard/roles",
             },
         ],
     },
     {
         title: "Reports",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-        ),
+        icon: <BarChart3 className="w-5 h-5" />,
         subItems: [
             {
                 title: "Leads",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                ),
+                icon: <Target className="w-4 h-4" />,
                 href: "/admin-dashboard/leads",
             },
             {
                 title: "Activity Log",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                    </svg>
-                ),
+                icon: <History className="w-4 h-4" />,
                 href: "/admin-dashboard/activity",
             },
             {
                 title: "Archived Employee",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7a4 4 0 11-8 0 4 4 0 018 0zM9 14a6 6 0 00-6 6v1h12v-1a6 6 0 00-6-6zM21 12H15" />
-                    </svg>
-                ),
+                icon: <UserMinus className="w-4 h-4" />,
                 href: "/admin-dashboard/delete-employee",
             },
         ],
     },
     {
         title: "Project",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-        ),
+        icon: <FolderKanban className="w-5 h-5" />,
         subItems: [
             {
                 title: "Proposal",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                ),
+                icon: <FileSpreadsheet className="w-4 h-4" />,
                 href: "/admin-dashboard/proposal",
             },
             {
                 title: "Letter",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76" />
-                    </svg>
-                ),
+                icon: <Mail className="w-4 h-4" />,
                 href: "/admin-dashboard/letter",
             },
             {
                 title: "Offer Letter",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                ),
+                icon: <Award className="w-4 h-4" />,
                 href: "/admin-dashboard/offer-letter",
             },
         ],
     },
     {
         title: "Products",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
-        ),
+        icon: <Package className="w-5 h-5" />,
         href: "/admin-dashboard/products",
     },
     {
         title: "Orders & Bookings",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-            </svg>
-        ),
+        icon: <ShoppingBag className="w-5 h-5" />,
         href: "/admin-dashboard/orders",
     },
     {
         title: "Warranty",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-        ),
+        icon: <ShieldCheck className="w-5 h-5" />,
         href: "/admin-dashboard/warranty",
     },
     {
         title: "Website Dashboard",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
-        ),
+        icon: <Globe className="w-5 h-5" />,
         href: "/dashboard",
     },
 ];
+
+function getActiveParentTitle(pathname: string | null): string | null {
+    for (const item of menuItems) {
+        if (item.subItems && pickActiveSubHref(pathname, item.subItems)) {
+            return item.title;
+        }
+    }
+    return null;
+}
 
 export default function AdminSidebar({
     isOpen,
@@ -466,57 +292,156 @@ export default function AdminSidebar({
     onClose: () => void;
 }) {
     const pathname = usePathname();
-    const [openSections, setOpenSections] = useState<string[]>([]);
+    const activeParent = getActiveParentTitle(pathname);
+    const [toggleState, setToggleState] = useState<{ path: string | null; title: string | null } | null>(null);
+    const [collapsed, setCollapsed] = useState(true);
+    const [flyout, setFlyout] = useState<{ title: string; top: number; path: string | null } | null>(null);
+    const asideRef = useRef<HTMLElement>(null);
+    const flyoutRef = useRef<HTMLDivElement>(null);
+
+    const activeFlyout =
+        collapsed && flyout && flyout.path === pathname ? flyout : null;
+    const activeFlyoutItem = activeFlyout
+        ? menuItems.find((item) => item.title === activeFlyout.title && item.subItems)
+        : null;
+    const activeFlyoutSubHref = activeFlyoutItem?.subItems
+        ? pickActiveSubHref(pathname, activeFlyoutItem.subItems)
+        : null;
 
     useEffect(() => {
-        for (const item of menuItems) {
-            if (item.subItems && pickActiveSubHref(pathname, item.subItems)) {
-                setOpenSections([item.title]);
+        if (!activeFlyout) return;
+
+        const handlePointerDown = (event: MouseEvent) => {
+            const target = event.target as Node;
+            if (
+                asideRef.current?.contains(target) ||
+                flyoutRef.current?.contains(target)
+            ) {
                 return;
             }
-        }
-        setOpenSections([]);
-    }, [pathname]);
+            setFlyout(null);
+        };
 
-    const toggleSection = (title: string) => {
-        setOpenSections((prev) => (prev.includes(title) ? [] : [title]));
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setFlyout(null);
+            }
+        };
+
+        document.addEventListener("mousedown", handlePointerDown);
+        window.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("mousedown", handlePointerDown);
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [activeFlyout]);
+
+    const openSection =
+        toggleState && toggleState.path === pathname ? toggleState.title : activeParent;
+
+    const toggleSection = (
+        title: string,
+        subItemCount: number,
+        event: React.MouseEvent<HTMLButtonElement>,
+    ) => {
+        const isDesktop = typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
+        if (collapsed && isDesktop) {
+            if (activeFlyout?.title === title) {
+                setFlyout(null);
+                return;
+            }
+            const rect = event.currentTarget.getBoundingClientRect();
+            const estimatedHeight = Math.min(subItemCount * 34 + 52, 420);
+            const clampedTop = Math.max(
+                12,
+                Math.min(rect.top, window.innerHeight - estimatedHeight - 12),
+            );
+            setFlyout({
+                title,
+                top: clampedTop,
+                path: pathname,
+            });
+            return;
+        }
+        setToggleState({
+            path: pathname,
+            title: openSection === title ? null : title,
+        });
+    };
+
+    const handleToggleCollapse = () => {
+        setFlyout(null);
+        setCollapsed((prev) => !prev);
     };
 
     return (
         <>
             {/* Mobile Overlay */}
             {isOpen && (
-                <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose}>
-                </div>
+                <div
+                    className="fixed inset-0 bg-[#04163b]/60 backdrop-blur-xs z-40 lg:hidden"
+                    onClick={onClose}
+                />
             )}
 
             <aside
+                ref={asideRef}
                 className={`
-                    fixed top-0 left-0 z-50 h-screen w-64 bg-[#06124f] text-white
-                    transform transition-transform duration-300 ease-in-out
+                    fixed top-0 left-0 z-50 h-screen w-60 bg-[#04163b] text-white border-r border-white/10
+                    flex flex-col transform transition-[width,transform] duration-200 ease-in-out
                     lg:translate-x-0 lg:static lg:z-auto
+                    ${collapsed ? "lg:w-[68px]" : "lg:w-60"}
                     ${isOpen ? "translate-x-0" : "-translate-x-full"}
                 `}
             >
-                <div className="flex items-center justify-between p-6 border-b border-white/10">
-                    <Link href="/admin-dashboard" className="flex items-center space-x-3">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(0,120,212,0.24),transparent_55%)]" />
+
+                {/* Brand Header — crisp white bar aligned with top header (56px) */}
+                <div
+                    className={`relative z-10 h-14 shrink-0 flex items-center bg-white border-b border-gray-200/80 ${collapsed ? "justify-between px-4 lg:justify-center lg:px-2" : "justify-between px-4"
+                        }`}
+                >
+                    <Link
+                        href="/admin-dashboard"
+                        onClick={onClose}
+                        className="flex items-center min-w-0"
+                    >
                         <Image
-                            src="/logo.png"
+                            src="/newlogo.png"
                             alt="VIROS Logo"
-                            width={40}
-                            height={40}
-                            className="object-contain bg-white p-1 rounded-md"
+                            width={180}
+                            height={52}
+                            className={`h-8 w-auto object-contain ${collapsed ? "lg:hidden" : ""}`}
+                            priority
                         />
-                        <span className="font-bold text-lg">VIROS365</span>
+                        {collapsed && (
+                            <Image
+                                src="/logo.png"
+                                alt="VIROS Logo"
+                                width={36}
+                                height={36}
+                                className="hidden lg:block h-8 w-8 object-contain"
+                                priority
+                            />
+                        )}
                     </Link>
-                    <button onClick={onClose} className="lg:hidden text-white/60 hover:text-white">
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close navigation menu"
+                        className="lg:hidden p-1 rounded-[8px] text-[#262626] hover:text-black hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                    >
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <nav className="admin-sidebar-scroll h-[calc(100vh-80px)] space-y-1 overflow-y-auto p-4 pr-2">
+                <nav
+                    onScroll={() => {
+                        if (flyout) setFlyout(null);
+                    }}
+                    className="relative z-10 flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto overflow-x-hidden admin-sidebar-scroll"
+                >
                     {menuItems.map((item) => {
                         const activeSubHref = item.subItems ? pickActiveSubHref(pathname, item.subItems) : null;
                         const isItemActive = item.href ? pathname === item.href : activeSubHref !== null;
@@ -526,55 +451,60 @@ export default function AdminSidebar({
                                 <Link
                                     key={item.title}
                                     href={item.href!}
-                                    onClick={onClose}
-                                    className={`
-                                        flex items-center space-x-3 px-4 py-3 rounded-md
-                                        transition-all duration-200
-                                        ${isItemActive
-                                            ? "bg-[#06b6d4] text-white shadow-lg"
-                                            : "text-white/70 hover:bg-white/10 hover:text-white"}
-                                    `}
+                                    onClick={() => {
+                                        setFlyout(null);
+                                        onClose();
+                                    }}
+                                    title={collapsed ? item.title : undefined}
+                                    aria-label={item.title}
+                                    className={`flex items-center gap-2.5 px-3 py-2 rounded-[8px] text-[13px] transition-all duration-200 ${collapsed ? "lg:justify-center lg:px-0" : ""
+                                        } ${isItemActive
+                                            ? "bg-[#0078D4] text-white shadow-sm"
+                                            : "text-white/75 hover:bg-white/10 hover:text-white"
+                                        }`}
                                 >
-                                    {item.icon}
-                                    <span className="font-medium">{item.title}</span>
+                                    <span className="shrink-0">{item.icon}</span>
+                                    <span className={`font-medium truncate ${collapsed ? "lg:hidden" : ""}`}>
+                                        {item.title}
+                                    </span>
                                 </Link>
                             );
                         }
 
-                        const sectionOpen = openSections.includes(item.title);
+                        const sectionOpen = openSection === item.title;
 
                         return (
                             <div key={item.title}>
                                 <button
-                                    onClick={() => toggleSection(item.title)}
-                                    className={`
-                                        w-full flex items-center justify-between px-4 py-3 rounded-md
-                                        transition-all duration-200
-                                        ${isItemActive
-                                            ? "bg-[#06b6d4] text-white shadow-lg"
-                                            : "text-white/70 hover:bg-white/10 hover:text-white"}
-                                    `}
+                                    type="button"
+                                    onClick={(e) => toggleSection(item.title, item.subItems.length, e)}
+                                    title={collapsed ? item.title : undefined}
+                                    aria-label={item.title}
+                                    aria-expanded={collapsed ? activeFlyout?.title === item.title : sectionOpen}
+                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-[8px] text-[13px] transition-all duration-200 cursor-pointer ${collapsed ? "lg:justify-center lg:px-0" : ""
+                                        } ${isItemActive || activeFlyout?.title === item.title
+                                            ? "bg-[#0078D4] text-white shadow-sm"
+                                            : "text-white/75 hover:bg-white/10 hover:text-white"
+                                        }`}
                                 >
-                                    <div className="flex items-center space-x-3">
-                                        {item.icon}
-                                        <span className="font-medium">{item.title}</span>
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                        <span className="shrink-0">{item.icon}</span>
+                                        <span className={`font-medium truncate ${collapsed ? "lg:hidden" : ""}`}>
+                                            {item.title}
+                                        </span>
                                     </div>
-                                    <svg
-                                        className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-in-out motion-reduce:transition-none ${sectionOpen ? "rotate-180" : ""}`}
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                    </svg>
+                                    <ChevronDown
+                                        className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-in-out motion-reduce:transition-none ${sectionOpen ? "rotate-180" : ""
+                                            } ${collapsed ? "lg:hidden" : ""}`}
+                                    />
                                 </button>
 
                                 <div
                                     className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${sectionOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                                        }`}
+                                        } ${collapsed ? "lg:hidden" : ""}`}
                                 >
                                     <div className="min-h-0 overflow-hidden">
-                                        <div className="ml-4 mt-1 space-y-1 pb-0.5">
+                                        <div className="ml-3 pl-2.5 border-l border-white/15 mt-0.5 space-y-0.5 pb-0.5">
                                             {item.subItems.map((sub) => {
                                                 const subActive = activeSubHref === sub.href;
                                                 return (
@@ -582,16 +512,13 @@ export default function AdminSidebar({
                                                         key={sub.href}
                                                         href={sub.href}
                                                         onClick={onClose}
-                                                        className={`
-                                                        flex items-center space-x-3 px-4 py-2 rounded-md
-                                                        transition-colors duration-200
-                                                        ${subActive
-                                                                ? "bg-[#06b6d4] text-white shadow-lg"
-                                                                : "text-white/60 hover:bg-white/10 hover:text-white"}
-                                                    `}
+                                                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-[7px] text-[12.5px] transition-colors duration-150 ${subActive
+                                                                ? "bg-[#0078D4] text-white font-medium shadow-xs"
+                                                                : "text-white/65 hover:bg-white/10 hover:text-white"
+                                                            }`}
                                                     >
                                                         {sub.icon}
-                                                        <span className="text-sm">{sub.title}</span>
+                                                        <span>{sub.title}</span>
                                                     </Link>
                                                 );
                                             })}
@@ -602,7 +529,65 @@ export default function AdminSidebar({
                         );
                     })}
                 </nav>
+
+                {/* Bottom Collapse Toggle (desktop lg+) */}
+                <div className="hidden lg:block relative z-10 p-2.5 border-t border-white/10 bg-[#04163b]/90">
+                    <button
+                        type="button"
+                        onClick={handleToggleCollapse}
+                        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        className={`flex w-full items-center px-3 py-1.5 rounded-[8px] text-xs font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer ${collapsed ? "justify-center px-0" : "justify-between"
+                            }`}
+                    >
+                        <span className="flex items-center gap-2">
+                            {collapsed ? (
+                                <PanelLeftOpen className="w-4 h-4 text-[#38bdf8] shrink-0" />
+                            ) : (
+                                <PanelLeftClose className="w-4 h-4 text-[#38bdf8] shrink-0" />
+                            )}
+                            <span className={collapsed ? "hidden" : ""}>Collapse Sidebar</span>
+                        </span>
+                    </button>
+                </div>
             </aside>
+
+            {/* Collapsed Icon-Rail Floating Sub-Menu Popover (desktop lg+) */}
+            {activeFlyout && activeFlyoutItem?.subItems && (
+                <div
+                    ref={flyoutRef}
+                    style={{ top: activeFlyout.top }}
+                    className="hidden lg:block fixed left-[74px] z-[60] w-56 max-h-[calc(100vh-24px)] overflow-y-auto rounded-[12px] bg-[#04163b] text-white border border-white/15 shadow-2xl"
+                >
+                    <div className="px-3.5 py-2.5 border-b border-white/10 bg-white/[0.04] flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            {activeFlyoutItem.title}
+                        </span>
+                    </div>
+                    <div className="p-1.5 space-y-0.5">
+                        {activeFlyoutItem.subItems.map((sub) => {
+                            const subActive = activeFlyoutSubHref === sub.href;
+                            return (
+                                <Link
+                                    key={sub.href}
+                                    href={sub.href}
+                                    onClick={() => {
+                                        setFlyout(null);
+                                        onClose();
+                                    }}
+                                    className={`flex items-center gap-2.5 px-3 py-2 rounded-[8px] text-[13px] transition-colors ${subActive
+                                            ? "bg-[#0078D4] text-white font-medium shadow-xs"
+                                            : "text-white/80 hover:bg-white/10 hover:text-white"
+                                        }`}
+                                >
+                                    <span className="shrink-0">{sub.icon}</span>
+                                    <span className="truncate">{sub.title}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
         </>
     );
 }

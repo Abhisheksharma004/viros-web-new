@@ -75,6 +75,7 @@ async function runEnsureAdminEmployeesTable() {
             account_number VARCHAR(64) NULL,
             ifsc_code VARCHAR(32) NULL,
             upi_id VARCHAR(128) NULL,
+            profile_photo_url MEDIUMTEXT NULL,
             is_deleted TINYINT(1) NOT NULL DEFAULT 0,
             deleted_at TIMESTAMP NULL DEFAULT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -93,6 +94,9 @@ async function runEnsureAdminEmployeesTable() {
         }
         if (!colNames.has("deleted_at")) {
             await pool.query(`ALTER TABLE admin_employees ADD COLUMN deleted_at TIMESTAMP NULL DEFAULT NULL AFTER is_deleted`);
+        }
+        if (!colNames.has("profile_photo_url")) {
+            await pool.query(`ALTER TABLE admin_employees ADD COLUMN profile_photo_url MEDIUMTEXT NULL AFTER upi_id`);
         }
     } catch {
         // ignore migration check errors
@@ -300,5 +304,6 @@ export function employeeRowToFormState(row: Record<string, unknown>): Record<str
         accountNumber: cellText(row.account_number),
         ifscCode: cellText(row.ifsc_code),
         upiId: cellText(row.upi_id),
+        profilePhotoUrl: cellString(row.profile_photo_url),
     };
 }

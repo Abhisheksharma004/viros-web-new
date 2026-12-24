@@ -13,7 +13,6 @@ import {
     Trash2,
 } from "lucide-react";
 import AddWorkEntryModal, { type WorkFormValues } from "@/components/employee-dashboard/AddWorkEntryModal";
-import { expensePrimaryButtonClass } from "@/lib/employeeExpenseUi";
 import type { EmployeeWorkEntryRow, WorkEntrySummary, WorkStatus } from "@/lib/employeeWorkShared";
 
 type WorkEntriesPayload = {
@@ -111,27 +110,30 @@ export default function MyWorkPage() {
     }, [month]);
 
     useEffect(() => {
-        void loadEntries();
+        const timer = window.setTimeout(() => {
+            void loadEntries();
+        }, 0);
+        return () => window.clearTimeout(timer);
     }, [loadEntries]);
 
     const stats = [
         {
             label: "Total entries",
             value: String(summary.total),
-            tone: "text-[#0a2a5e]",
-            ring: "ring-[#0a2a5e]/15",
+            tone: "text-[#0078D4]",
+            dot: "bg-[#0078D4]",
         },
         {
             label: "In progress",
             value: String(summary.inProgress),
-            tone: "text-blue-600",
-            ring: "ring-blue-200",
+            tone: "text-amber-700",
+            dot: "bg-amber-500",
         },
         {
             label: "Completed",
             value: String(summary.completed),
-            tone: "text-emerald-600",
-            ring: "ring-emerald-200",
+            tone: "text-emerald-700",
+            dot: "bg-emerald-500",
         },
     ];
 
@@ -245,14 +247,44 @@ export default function MyWorkPage() {
 
     return (
         <>
-            <div className="mx-auto w-full min-w-0 max-w-6xl space-y-3 pb-2 sm:space-y-6 sm:pb-6">
+            <div className="w-full space-y-2.5 sm:space-y-3">
+                {/* Fluent Dark Navy Hero */}
+                <div className="relative overflow-hidden rounded-[10px] bg-[#04163b] px-3.5 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                    <div
+                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(0,120,212,0.34),transparent_55%)]"
+                        aria-hidden
+                    />
+                    <div className="relative z-10 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                            <span className="inline-flex items-center rounded-full border border-[#38bdf8]/30 bg-[#0078D4]/25 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                Daily Activity
+                            </span>
+                            <h2 className="mt-1.5 text-lg sm:text-xl font-semibold tracking-tight text-white">
+                                My Work Log
+                            </h2>
+                            <p className="mt-0.5 text-xs sm:text-sm text-white/75">
+                                Log daily tasks, client visits, duration, and completion progress.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={openAddModal}
+                            className="inline-flex w-fit items-center gap-1.5 rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition cursor-pointer shrink-0"
+                        >
+                            <Plus className="h-4 w-4" aria-hidden />
+                            <span>Add work entry</span>
+                        </button>
+                    </div>
+                </div>
+
                 {loadError ? (
-                    <div className="flex flex-col gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
                         <span>{loadError}</span>
                         <button
                             type="button"
                             onClick={() => void loadEntries()}
-                            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-red-100 px-4 py-2 text-xs font-semibold text-red-800 touch-manipulation active:scale-[0.98]"
+                            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[6px] bg-red-100 px-4 py-2 text-xs font-semibold text-red-800 touch-manipulation cursor-pointer"
                         >
                             <RefreshCw className="h-3.5 w-3.5" aria-hidden />
                             Retry
@@ -260,17 +292,20 @@ export default function MyWorkPage() {
                     </div>
                 ) : null}
 
-                <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                     {stats.map((item) => (
                         <div
                             key={item.label}
-                            className={`min-w-0 rounded-md border bg-white p-2 shadow-sm ring-1 sm:p-4 ${item.ring}`}
+                            className="min-w-0 rounded-[8px] border border-gray-200/80 bg-white p-2.5 shadow-xs sm:p-3.5"
                         >
-                            <p className="text-[10px] font-bold uppercase leading-tight tracking-wide text-gray-500 sm:text-xs">
-                                {item.label}
-                            </p>
+                            <div className="flex items-center justify-between gap-1.5">
+                                <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-[#616161] sm:text-[11px]">
+                                    {item.label}
+                                </p>
+                                <span className={`h-2 w-2 shrink-0 rounded-full ${item.dot}`} />
+                            </div>
                             <p
-                                className={`mt-1 text-xl font-black leading-none tabular-nums sm:mt-2 sm:text-3xl ${item.tone}`}
+                                className={`mt-1.5 text-xl font-bold leading-none tabular-nums sm:text-2xl ${item.tone}`}
                             >
                                 {isLoading ? "—" : item.value}
                             </p>
@@ -278,82 +313,66 @@ export default function MyWorkPage() {
                     ))}
                 </div>
 
-                <section className="overflow-hidden rounded-md border border-[#0a2a5e]/10 bg-white shadow-sm">
-                    <div className="border-b border-gray-100 px-3 py-3 sm:px-6 sm:py-4">
-                        <div className="flex flex-col gap-3">
-                            <div className="flex items-start justify-between gap-3">
-                                <div className="flex min-w-0 items-center gap-2">
-                                    <ClipboardList
-                                        className="h-5 w-5 shrink-0 text-[#0a2a5e]"
-                                        aria-hidden
-                                    />
-                                    <div className="min-w-0">
-                                        <h2 className="text-sm font-bold text-gray-900 sm:text-base">
-                                            Work log
-                                        </h2>
-                                        <p className="truncate text-[11px] text-gray-500 sm:text-xs">
-                                            Track daily tasks, activities, and progress
-                                        </p>
-                                    </div>
+                <section className="overflow-hidden rounded-[8px] border border-gray-200/80 bg-white shadow-xs">
+                    <div className="border-b border-gray-100 px-3 py-2.5 sm:px-4 sm:py-3">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-center gap-2.5">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#0078D4]/10 text-[#0078D4]">
+                                    <ClipboardList className="h-4 w-4" aria-hidden />
+                                </span>
+                                <div className="min-w-0">
+                                    <h2 className="text-sm font-semibold text-[#1a1a1a] sm:text-base">
+                                        Work entries ({entries.length}{hasAnyEntries ? `/${totalCount}` : ""})
+                                    </h2>
+                                    <p className="truncate text-xs text-[#616161]">
+                                        Track daily tasks, activities, and progress
+                                    </p>
                                 </div>
-                                <p className="shrink-0 rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-600">
-                                    {entries.length}
-                                    {hasAnyEntries ? `/${totalCount}` : ""}
-                                </p>
                             </div>
 
-                            <div className="flex w-full items-center gap-1 rounded-md border border-gray-200 bg-gray-50 p-1">
+                            <div className="flex w-full items-center gap-1 rounded-[6px] border border-gray-200/80 bg-[#F5F5F7] p-1 sm:w-auto sm:min-w-[260px]">
                                 <button
                                     type="button"
                                     onClick={() => setMonth((m) => shiftMonth(m, -1))}
-                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-gray-600 touch-manipulation transition active:scale-95 hover:bg-white"
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[#262626] touch-manipulation transition hover:bg-white cursor-pointer"
                                     aria-label="Previous month"
                                 >
-                                    <ChevronLeft className="h-5 w-5" />
+                                    <ChevronLeft className="h-4 w-4" />
                                 </button>
-                                <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 px-1 text-xs font-semibold text-gray-800 sm:text-sm">
-                                    <Calendar className="h-4 w-4 shrink-0 text-[#0a2a5e]" aria-hidden />
+                                <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 px-2 text-xs font-semibold text-[#1a1a1a] sm:text-sm">
+                                    <Calendar className="h-3.5 w-3.5 shrink-0 text-[#0078D4]" aria-hidden />
                                     <span className="truncate sm:hidden">{monthShortLabel}</span>
                                     <span className="hidden truncate sm:inline">{monthLabel}</span>
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => setMonth((m) => shiftMonth(m, 1))}
-                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-gray-600 touch-manipulation transition active:scale-95 hover:bg-white"
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[#262626] touch-manipulation transition hover:bg-white cursor-pointer"
                                     aria-label="Next month"
                                 >
-                                    <ChevronRight className="h-5 w-5" />
+                                    <ChevronRight className="h-4 w-4" />
                                 </button>
                             </div>
-
-                            <button
-                                type="button"
-                                onClick={openAddModal}
-                                className={`${expensePrimaryButtonClass} !rounded-md !hidden sm:!inline-flex`}
-                            >
-                                <Plus className="h-4 w-4" aria-hidden />
-                                Add work entry
-                            </button>
                         </div>
                     </div>
 
-                    <div className="px-3 py-3 sm:p-6">
+                    <div className="p-3 sm:p-4">
                         {isLoading ? (
-                            <div className="flex min-h-[12rem] flex-col items-center justify-center gap-2 py-10 text-sm text-gray-500">
-                                <Loader2 className="h-8 w-8 animate-spin text-[#0a2a5e]" aria-hidden />
+                            <div className="flex min-h-[12rem] flex-col items-center justify-center gap-2 py-10 text-sm text-[#616161]">
+                                <Loader2 className="h-7 w-7 animate-spin text-[#0078D4]" aria-hidden />
                                 Loading work entries…
                             </div>
                         ) : !hasAnyEntries ? (
                             <div className="flex flex-col items-center justify-center gap-3 px-2 py-12 text-center">
                                 <ClipboardList className="h-10 w-10 text-gray-300" aria-hidden />
-                                <p className="text-sm font-medium text-gray-600">No work entries yet.</p>
-                                <p className="max-w-sm text-xs text-gray-500">
+                                <p className="text-sm font-medium text-[#1a1a1a]">No work entries yet.</p>
+                                <p className="max-w-sm text-xs text-[#616161]">
                                     Log what you worked on each day — task, activity, duration, and status.
                                 </p>
                                 <button
                                     type="button"
                                     onClick={openAddModal}
-                                    className="inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-md border border-[#0a2a5e]/20 bg-[#0a2a5e]/5 px-4 py-2.5 text-sm font-semibold text-[#0a2a5e] touch-manipulation active:scale-[0.98] hover:bg-[#0a2a5e]/10"
+                                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[6px] border border-[#0078D4]/30 bg-[#0078D4]/[0.06] px-4 py-2 text-sm font-semibold text-[#0078D4] transition hover:bg-[#0078D4]/[0.12] cursor-pointer"
                                 >
                                     <Plus className="h-4 w-4" aria-hidden />
                                     Add your first entry
@@ -362,16 +381,16 @@ export default function MyWorkPage() {
                         ) : !hasMonthEntries ? (
                             <div className="flex flex-col items-center justify-center gap-3 px-2 py-12 text-center">
                                 <ClipboardList className="h-10 w-10 text-gray-300" aria-hidden />
-                                <p className="text-sm font-medium text-gray-600">
+                                <p className="text-sm font-medium text-[#1a1a1a]">
                                     No work entries for {monthLabel}
                                 </p>
-                                <p className="max-w-sm text-xs text-gray-500">
+                                <p className="max-w-sm text-xs text-[#616161]">
                                     Use the arrows to browse other months, or add an entry for this month.
                                 </p>
                                 <button
                                     type="button"
                                     onClick={openAddModal}
-                                    className="inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-md border border-[#0a2a5e]/20 bg-[#0a2a5e]/5 px-4 py-2.5 text-sm font-semibold text-[#0a2a5e] touch-manipulation active:scale-[0.98] hover:bg-[#0a2a5e]/10"
+                                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[6px] border border-[#0078D4]/30 bg-[#0078D4]/[0.06] px-4 py-2 text-sm font-semibold text-[#0078D4] transition hover:bg-[#0078D4]/[0.12] cursor-pointer"
                                 >
                                     <Plus className="h-4 w-4" aria-hidden />
                                     Add entry for {monthShortLabel}
@@ -379,60 +398,60 @@ export default function MyWorkPage() {
                             </div>
                         ) : (
                             <>
-                                <div className="space-y-3 md:hidden">
+                                <div className="space-y-2.5 md:hidden">
                                     {entries.map((row) => (
                                         <article
                                             key={row.id}
-                                            className="flex flex-col rounded-md border border-[#0a2a5e]/10 bg-white shadow-sm"
+                                            className="flex flex-col rounded-[8px] border border-gray-200/80 bg-white shadow-2xs"
                                         >
-                                            <div className="flex flex-col gap-3 p-4 pb-3">
-                                                <div className="flex items-start justify-between gap-3">
+                                            <div className="flex flex-col gap-2.5 p-3.5 pb-2.5">
+                                                <div className="flex items-start justify-between gap-2.5">
                                                     <div className="min-w-0 flex-1">
-                                                        <p className="text-xs font-semibold uppercase tracking-wide text-[#0a2a5e]">
+                                                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0078D4]">
                                                             {formatDisplayDate(row.work_date)}
                                                         </p>
-                                                        <h3 className="mt-1 line-clamp-2 text-base font-bold leading-snug text-gray-900">
+                                                        <h3 className="mt-1 line-clamp-2 text-sm sm:text-base font-semibold leading-snug text-[#1a1a1a]">
                                                             {row.task}
                                                         </h3>
                                                     </div>
                                                     <span
-                                                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${statusBadgeClass(row.status)}`}
+                                                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${statusBadgeClass(row.status)}`}
                                                     >
                                                         {row.status}
                                                     </span>
                                                 </div>
-                                                <p className="line-clamp-3 text-sm text-gray-700">{row.activity}</p>
+                                                <p className="line-clamp-3 text-xs sm:text-sm text-[#262626]">{row.activity}</p>
                                             </div>
-                                            <div className="flex items-center justify-between gap-2 border-t border-gray-100 px-4 pb-4 pt-3">
-                                                <div className="min-w-0 text-sm">
-                                                    <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                                            <div className="flex items-center justify-between gap-2 border-t border-gray-100 px-3.5 pb-3 pt-2.5">
+                                                <div className="min-w-0 text-xs">
+                                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
                                                         Duration
                                                     </p>
-                                                    <p className="font-medium text-gray-800">
+                                                    <p className="font-medium text-[#1a1a1a]">
                                                         {row.duration || "—"}
                                                     </p>
                                                     {row.remark ? (
-                                                        <p className="mt-1 truncate text-xs text-gray-500">
+                                                        <p className="mt-0.5 truncate text-[11px] text-[#616161]">
                                                             {row.remark}
                                                         </p>
                                                     ) : null}
                                                 </div>
-                                                <div className="flex shrink-0 items-center gap-2">
+                                                <div className="flex shrink-0 items-center gap-1.5">
                                                     <button
                                                         type="button"
                                                         onClick={() => openEditModal(row)}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#0a2a5e]/20 text-[#0a2a5e] touch-manipulation active:scale-95"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-gray-200 text-[#262626] hover:border-[#0078D4]/40 hover:text-[#0078D4] touch-manipulation cursor-pointer"
                                                         aria-label="Edit entry"
                                                     >
-                                                        <Pencil className="h-4 w-4" />
+                                                        <Pencil className="h-3.5 w-3.5" />
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={() => void handleDelete(row.id)}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-red-200 text-red-600 touch-manipulation active:scale-95"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-red-200 text-red-600 hover:bg-red-50 touch-manipulation cursor-pointer"
                                                         aria-label="Remove entry"
                                                     >
-                                                        <Trash2 className="h-4 w-4" />
+                                                        <Trash2 className="h-3.5 w-3.5" />
                                                     </button>
                                                 </div>
                                             </div>
@@ -440,29 +459,29 @@ export default function MyWorkPage() {
                                     ))}
                                 </div>
 
-                                <div className="-mx-1 hidden overflow-x-auto md:block">
+                                <div className="-mx-5 -my-5 hidden overflow-x-auto md:block">
                                     <table className="min-w-full">
-                                        <thead className="border-b border-[#0a2a5e]/10 bg-[#0a2a5e]/5">
+                                        <thead className="border-b border-gray-200 bg-[#F5F5F7]">
                                             <tr>
-                                                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 lg:px-6">
+                                                <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                                     Date
                                                 </th>
-                                                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 lg:px-6">
+                                                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                                     Task
                                                 </th>
-                                                <th className="min-w-[200px] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 lg:px-6">
+                                                <th className="min-w-[200px] px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                                     Activity
                                                 </th>
-                                                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 lg:px-6">
+                                                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                                     Duration
                                                 </th>
-                                                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 lg:px-6">
+                                                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                                     Status
                                                 </th>
-                                                <th className="min-w-[120px] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 lg:px-6">
+                                                <th className="min-w-[120px] px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                                     Remark
                                                 </th>
-                                                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 lg:px-6">
+                                                <th className="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                                     Action
                                                 </th>
                                             </tr>
@@ -471,49 +490,49 @@ export default function MyWorkPage() {
                                             {entries.map((row) => (
                                                 <tr
                                                     key={row.id}
-                                                    className="transition-colors hover:bg-[#06b6d4]/5"
+                                                    className="transition-colors hover:bg-[#0078D4]/[0.04]"
                                                 >
-                                                    <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-700 lg:px-6">
+                                                    <td className="whitespace-nowrap px-5 py-3.5 text-sm text-[#262626]">
                                                         {formatDisplayDate(row.work_date)}
                                                     </td>
-                                                    <td className="px-4 py-4 text-sm font-semibold text-gray-900 lg:px-6">
+                                                    <td className="px-4 py-3.5 text-sm font-semibold text-[#1a1a1a]">
                                                         {row.task}
                                                     </td>
-                                                    <td className="px-4 py-4 text-sm text-gray-700 lg:px-6">
+                                                    <td className="px-4 py-3.5 text-sm text-[#262626]">
                                                         {row.activity}
                                                     </td>
-                                                    <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-700 lg:px-6">
+                                                    <td className="whitespace-nowrap px-4 py-3.5 text-sm text-[#262626]">
                                                         {row.duration || "—"}
                                                     </td>
-                                                    <td className="px-4 py-4 lg:px-6">
+                                                    <td className="px-4 py-3.5">
                                                         <span
-                                                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${statusBadgeClass(row.status)}`}
+                                                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${statusBadgeClass(row.status)}`}
                                                         >
                                                             {row.status}
                                                         </span>
                                                     </td>
-                                                    <td className="px-4 py-4 text-sm text-gray-600 lg:px-6">
+                                                    <td className="px-4 py-3.5 text-sm text-[#616161]">
                                                         {row.remark || "—"}
                                                     </td>
-                                                    <td className="px-4 py-4 text-right lg:px-6">
-                                                        <div className="inline-flex items-center justify-end gap-2">
+                                                    <td className="px-5 py-3.5 text-right">
+                                                        <div className="inline-flex items-center justify-end gap-1.5">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openEditModal(row)}
-                                                                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#0a2a5e]/20 bg-[#0a2a5e]/5 text-[#0a2a5e] transition hover:bg-[#0a2a5e]/10"
+                                                                className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-gray-200 bg-white text-[#262626] transition hover:border-[#0078D4]/40 hover:text-[#0078D4] cursor-pointer"
                                                                 title="Edit"
                                                                 aria-label="Edit entry"
                                                             >
-                                                                <Pencil className="h-4 w-4" />
+                                                                <Pencil className="h-3.5 w-3.5" />
                                                             </button>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => void handleDelete(row.id)}
-                                                                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-700 transition hover:bg-red-100"
+                                                                className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-red-200 bg-red-50 text-red-600 transition hover:bg-red-100 cursor-pointer"
                                                                 title="Remove"
                                                                 aria-label="Remove entry"
                                                             >
-                                                                <Trash2 className="h-4 w-4" />
+                                                                <Trash2 className="h-3.5 w-3.5" />
                                                             </button>
                                                         </div>
                                                     </td>
@@ -531,7 +550,7 @@ export default function MyWorkPage() {
             <button
                 type="button"
                 onClick={openAddModal}
-                className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-r from-[#06124f] to-[#0a2a5e] text-white shadow-lg touch-manipulation transition active:scale-95 sm:hidden"
+                className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 z-40 inline-flex h-13 w-13 items-center justify-center rounded-full bg-[#0078D4] hover:bg-[#106ebe] text-white shadow-lg touch-manipulation transition active:scale-95 sm:hidden cursor-pointer"
                 aria-label="Add work entry"
             >
                 <Plus className="h-6 w-6" aria-hidden />

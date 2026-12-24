@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import EmployeeAvatar from "@/components/common/EmployeeAvatar";
+import { useEmployeePhotoMap } from "@/hooks/useEmployeePhotoMap";
 import {
     computeAdvanceDeductionForPayrollMonth,
     type AdvancePaymentStatus,
@@ -119,6 +121,7 @@ function payrollMonthParts(ym: string): { year: number; month: number } | null {
 
 export default function PayrollPage() {
     const { write: canWrite, admin: isAdmin } = useModulePermission();
+    const employeePhotoMap = useEmployeePhotoMap();
     const [payrollMonth, setPayrollMonth] = useState(() => new Date().toISOString().slice(0, 7));
     const [salaries, setSalaries] = useState<SalaryApiRow[]>([]);
     const [advances, setAdvances] = useState<AdvanceApiRow[]>([]);
@@ -137,9 +140,6 @@ export default function PayrollPage() {
     const [showBulkConfirmModal, setShowBulkConfirmModal] = useState(false);
     const [isBulkPaying, setIsBulkPaying] = useState(false);
     const [bulkProgress, setBulkProgress] = useState<{ current: number; total: number } | null>(null);
-
-    const inputClass =
-        "w-full rounded-md border border-gray-200 px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-[#06b6d4] focus:ring-2 focus:ring-[#06b6d4]/20 disabled:bg-gray-50";
 
     const fetchPayrollData = useCallback(async () => {
         const parts = payrollMonthParts(payrollMonth);
@@ -212,7 +212,10 @@ export default function PayrollPage() {
     }, [payrollMonth]);
 
     useEffect(() => {
-        void fetchPayrollData();
+        const timer = setTimeout(() => {
+            void fetchPayrollData();
+        }, 0);
+        return () => clearTimeout(timer);
     }, [fetchPayrollData]);
 
     const activeSalaries = useMemo(
@@ -487,47 +490,51 @@ export default function PayrollPage() {
     }, [payrollTableRows]);
 
     return (
-        <div className="mx-auto max-w-7xl space-y-5">
-            {/* Toolbar */}
-            <div className="flex flex-col gap-4 rounded-md border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#06b6d4]/10 text-[#06b6d4]">
-                        <CalendarDays className="h-5 w-5" />
-                    </div>
+        <div className="space-y-3.5 sm:space-y-4">
+            {/* Hero Header Banner */}
+            <div className="relative overflow-hidden rounded-[14px] bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute inset-0 opacity-60"
+                    style={{
+                        background:
+                            "radial-gradient(650px circle at 90% 10%, rgba(0,120,212,0.34), transparent 55%)",
+                    }}
+                />
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
-                            Payroll Month
-                        </label>
-                        <input
-                            type="month"
-                            value={payrollMonth}
-                            onChange={(e) => setPayrollMonth(e.target.value)}
-                            className="mt-0.5 rounded-md border border-gray-200 bg-gray-50/50 px-3 py-1.5 text-sm font-semibold text-gray-900 outline-none transition-all focus:border-[#06b6d4] focus:bg-white focus:ring-2 focus:ring-[#06b6d4]/20 hover:border-gray-300 cursor-pointer"
-                        />
+                        <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            HRMS
+                        </span>
+                        <h1 className="mt-1 text-xl font-light tracking-tight text-white sm:text-2xl">
+                            Payroll
+                        </h1>
+                        <p className="mt-0.5 text-xs text-white/75">
+                            Compute monthly payouts from attendance, leave balances, statutory rules, and advance recovery.
+                        </p>
                     </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                        href={`/admin-dashboard/payroll/history?month=${encodeURIComponent(payrollMonth)}`}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 hover:text-gray-900 transition-all"
-                    >
-                        <History className="h-3.5 w-3.5 text-gray-500" aria-hidden />
-                        Payment history
-                    </Link>
-                    <Link
-                        href="/admin-dashboard/salary"
-                        className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 hover:text-gray-900 transition-all"
-                    >
-                        Salary setup
-                        <ExternalLink className="h-3.5 w-3.5 text-gray-400" aria-hidden />
-                    </Link>
-                    <Link
-                        href="/admin-dashboard/advance-payment"
-                        className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 hover:text-gray-900 transition-all"
-                    >
-                        Advance payment
-                        <ExternalLink className="h-3.5 w-3.5 text-gray-400" aria-hidden />
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                            href={`/admin-dashboard/payroll/history?month=${encodeURIComponent(payrollMonth)}`}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#0078D4] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#106ebe]"
+                        >
+                            <History className="h-3.5 w-3.5" aria-hidden />
+                            Payment history
+                        </Link>
+                        <Link
+                            href="/admin-dashboard/salary"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                        >
+                            Salary setup
+                            <ExternalLink className="h-3.5 w-3.5 text-[#38bdf8]" aria-hidden />
+                        </Link>
+                        <Link
+                            href="/admin-dashboard/advance-payment"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                        >
+                            Advance payment
+                            <ExternalLink className="h-3.5 w-3.5 text-[#38bdf8]" aria-hidden />
+                        </Link>
+                    </div>
                 </div>
             </div>
 
@@ -545,19 +552,20 @@ export default function PayrollPage() {
             ) : null}
 
             {loadError ? (
-                <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                <p className="rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs sm:text-sm font-medium text-amber-800">
                     {loadError}
                 </p>
             ) : null}
 
             {/* KPI cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[
                     {
                         label: "Employees on payroll",
                         value: isLoading ? "—" : String(salaryStats.active),
                         sub: `${salaryStats.total} salary setup(s)`,
-                        tone: "text-[#0a2a5e]",
+                        tone: "text-[#04163b]",
+                        iconWrap: "bg-[#0078D4]/10 text-[#0078D4]",
                         icon: Banknote,
                     },
                     {
@@ -568,55 +576,56 @@ export default function PayrollPage() {
                         sub: isCurrentPayrollMonth(payrollMonth)
                             ? `Month start to today · avg ${formatInr(salaryStats.avg)}`
                             : `Avg ${formatInr(salaryStats.avg)} / employee`,
-                        tone: "text-[#06b6d4]",
+                        tone: "text-[#0078D4]",
+                        iconWrap: "bg-sky-50 text-[#0078D4]",
                         icon: IndianRupee,
                     },
                     {
                         label: "Advance outstanding",
                         value: isLoading ? "—" : formatInr(advanceStats.outstanding),
                         sub: `${advanceStats.recovering} active recovery`,
-                        tone: "text-amber-600",
+                        tone: "text-amber-700",
+                        iconWrap: "bg-amber-50 text-amber-700",
                         icon: Wallet,
                     },
                     {
                         label: "Advance deductions",
                         value: isLoading ? "—" : formatInr(salaryStats.totalAdvanceDeduction),
                         sub: "From recovery start month",
-                        tone: "text-emerald-600",
+                        tone: "text-emerald-700",
+                        iconWrap: "bg-emerald-50 text-emerald-700",
                         icon: Calculator,
                     },
                 ].map((item) => (
                     <div
                         key={item.label}
-                        className="rounded-md border border-gray-100 bg-white p-4 shadow-sm"
+                        className="flex items-start justify-between gap-3 rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-xs sm:p-4"
                     >
-                        <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0 flex-1">
-                                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                                    {item.label}
-                                </p>
-                                <p
-                                    className={`mt-1.5 text-xl font-extrabold tracking-tight tabular-nums truncate ${item.tone}`}
-                                    title={item.value}
-                                >
-                                    {item.value}
-                                </p>
-                                <p className="mt-1 text-xs text-gray-500 truncate">{item.sub}</p>
-                            </div>
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-50 text-[#3d7ab8]">
-                                <item.icon className="h-4.5 w-4.5" aria-hidden />
-                            </span>
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                {item.label}
+                            </p>
+                            <p
+                                className={`mt-1 text-xl sm:text-2xl font-light tracking-tight tabular-nums truncate ${item.tone}`}
+                                title={item.value}
+                            >
+                                {item.value}
+                            </p>
+                            <p className="mt-1 text-[11px] text-[#616161] truncate">{item.sub}</p>
                         </div>
+                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${item.iconWrap}`}>
+                            <item.icon className="h-4.5 w-4.5" aria-hidden />
+                        </span>
                     </div>
                 ))}
             </div>
 
             {/* Payroll table */}
-            <div className="overflow-hidden rounded-md border border-gray-100 bg-white shadow-sm">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-gray-100 px-4 py-4 sm:px-6">
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-xs">
+                <div className="flex flex-col gap-3 border-b border-gray-200/80 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                     <div>
-                        <p className="text-sm font-semibold text-gray-900">Payroll breakdown</p>
-                        <p className="mt-0.5 text-xs text-gray-500">
+                        <p className="text-sm font-semibold text-[#242424]">Payroll breakdown</p>
+                        <p className="mt-0.5 text-xs text-[#616161]">
                             {isLoading
                                 ? "Loading…"
                                 : `Showing ${payrollTableRows.length} employee(s) · ${formatPayrollMonthDisplay(payrollMonth)}${
@@ -626,23 +635,37 @@ export default function PayrollPage() {
                                   }`}
                         </p>
                     </div>
-                    {(canWrite || isAdmin) && selectedRows.length > 0 ? (
-                        <button
-                            type="button"
-                            onClick={() => setShowBulkConfirmModal(true)}
-                            className="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition-all animate-in fade-in duration-150"
-                        >
-                            <Banknote className="h-4 w-4" />
-                            Pay Selected ({selectedRows.length}) · {formatInr(selectedTotalPayable)}
-                        </button>
-                    ) : null}
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="flex items-center gap-2">
+                            <label htmlFor="payroll-month-picker" className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                Month
+                            </label>
+                            <input
+                                id="payroll-month-picker"
+                                type="month"
+                                value={payrollMonth}
+                                onChange={(e) => setPayrollMonth(e.target.value)}
+                                className="h-9 rounded-[10px] border border-gray-300 bg-white px-3 text-xs sm:text-sm font-semibold text-[#242424] outline-none transition-colors focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 cursor-pointer"
+                            />
+                        </div>
+                        {(canWrite || isAdmin) && selectedRows.length > 0 ? (
+                            <button
+                                type="button"
+                                onClick={() => setShowBulkConfirmModal(true)}
+                                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 transition-colors"
+                            >
+                                <Banknote className="h-3.5 w-3.5" />
+                                Pay Selected ({selectedRows.length}) · {formatInr(selectedTotalPayable)}
+                            </button>
+                        ) : null}
+                    </div>
                 </div>
 
                 <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-[#0a2a5e]/8">
+                    <table className="min-w-full divide-y divide-gray-200/80">
+                        <thead className="bg-[#F5F5F7]/80">
                             <tr>
-                                <th className="w-10 px-4 py-3 text-center sm:px-6">
+                                <th className="w-10 px-4 py-2.5 text-center sm:px-5">
                                     <input
                                         type="checkbox"
                                         checked={isAllSelected}
@@ -657,61 +680,61 @@ export default function PayrollPage() {
                                                 ? "No unpaid employees available"
                                                 : "Select all unpaid employees"
                                         }
-                                        className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer disabled:opacity-40"
+                                        className="h-4 w-4 rounded border-gray-300 text-[#0078D4] focus:ring-[#0078D4] cursor-pointer disabled:opacity-40"
                                     />
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Employee
                                 </th>
-                                <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Total present
                                 </th>
-                                <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Total absent
                                 </th>
-                                <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Paid leave
                                 </th>
-                                <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Unpaid leave
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Net salary
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Leave deduction
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Absent deduction
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Advance deduction
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Total payable
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-[#0a2a5e] sm:px-6">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161] sm:px-5">
                                     Actions
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-200/70">
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan={12} className="px-6 py-10 text-center text-sm text-gray-500">
+                                    <td colSpan={12} className="px-6 py-12 text-center text-xs sm:text-sm text-[#616161]">
                                         <span className="inline-flex items-center gap-2">
-                                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                                            <Loader2 className="h-4 w-4 animate-spin text-[#0078D4]" aria-hidden />
                                             Loading payroll data…
                                         </span>
                                     </td>
                                 </tr>
                             ) : payrollTableRows.length === 0 ? (
                                 <tr>
-                                    <td colSpan={12} className="px-6 py-10 text-center text-sm text-gray-500">
+                                    <td colSpan={12} className="px-6 py-10 text-center text-xs sm:text-sm text-[#616161]">
                                         No active salary setups.{" "}
                                         <Link
                                             href="/admin-dashboard/salary"
-                                            className="font-semibold text-[#06b6d4] hover:underline"
+                                            className="font-semibold text-[#0078D4] hover:underline"
                                         >
                                             Setup salary first
                                         </Link>
@@ -719,78 +742,87 @@ export default function PayrollPage() {
                                 </tr>
                             ) : (
                                 <>
-                                    {payrollTableRows.map((row, idx) => (
+                                    {payrollTableRows.map((row) => (
                                         <tr
                                             key={row.employeeId}
-                                            className={`hover:bg-gray-50/80 ${
+                                            className={`transition-colors hover:bg-[#F5F5F7]/70 ${
                                                 selectedEmployeeIds.includes(row.employeeId)
-                                                    ? "bg-emerald-50/30"
-                                                    : idx % 2 === 1
-                                                      ? "bg-gray-50/60"
-                                                      : "bg-white"
+                                                    ? "bg-[#0078D4]/5"
+                                                    : "bg-white"
                                             }`}
                                         >
-                                            <td className="w-10 px-4 py-4 text-center sm:px-6">
+                                            <td className="w-10 px-4 py-3 text-center sm:px-5">
                                                 <input
                                                     type="checkbox"
                                                     checked={selectedEmployeeIds.includes(row.employeeId)}
                                                     onChange={() => handleToggleSelectRow(row.employeeId)}
                                                     disabled={!!row.payment || row.totalPayable <= 0}
                                                     aria-label={`Select ${row.employeeName} for bulk payment`}
-                                                    className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer disabled:opacity-30"
+                                                    className="h-4 w-4 rounded border-gray-300 text-[#0078D4] focus:ring-[#0078D4] cursor-pointer disabled:opacity-30"
                                                 />
                                             </td>
-                                            <td className="px-4 py-4">
-                                                <p className="text-sm font-semibold text-gray-900">
-                                                    {row.employeeName}
-                                                </p>
-                                                <p className="text-xs text-gray-500">{row.employeeId}</p>
-                                                <p className="text-xs text-gray-400">
-                                                    {row.department || "—"}
-                                                </p>
+                                            <td className="px-4 py-3">
+                                                <div className="flex items-start gap-2.5">
+                                                    <EmployeeAvatar
+                                                        name={row.employeeName}
+                                                        employeeId={row.employeeId}
+                                                        photoUrl={employeePhotoMap[row.employeeId]}
+                                                        size="sm"
+                                                        className="mt-0.5"
+                                                    />
+                                                    <div className="min-w-0">
+                                                        <p className="text-xs sm:text-sm font-semibold text-[#242424]">
+                                                            {row.employeeName}
+                                                        </p>
+                                                        <p className="text-xs text-[#616161]">{row.employeeId}</p>
+                                                        <p className="text-xs text-[#616161]">
+                                                            {row.department || "—"}
+                                                        </p>
+                                                    </div>
+                                                </div>
                                                 {row.payment ? (
-                                                    <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                                                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
                                                         <CheckCircle2 className="h-3 w-3" aria-hidden />
                                                         Paid · {row.payment.payslip_number}
                                                     </p>
                                                 ) : null}
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-center text-sm font-medium tabular-nums text-gray-900">
+                                            <td className="whitespace-nowrap px-4 py-3 text-center text-xs sm:text-sm font-medium tabular-nums text-[#242424]">
                                                 {row.totalPresent}
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-center text-sm font-medium tabular-nums text-gray-700">
+                                            <td className="whitespace-nowrap px-4 py-3 text-center text-xs sm:text-sm font-medium tabular-nums text-[#616161]">
                                                 {row.totalAbsent}
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-center text-sm font-medium tabular-nums text-gray-700">
+                                            <td className="whitespace-nowrap px-4 py-3 text-center text-xs sm:text-sm font-medium tabular-nums text-[#616161]">
                                                 {row.paidLeave}
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-center text-sm font-medium tabular-nums text-gray-700">
+                                            <td className="whitespace-nowrap px-4 py-3 text-center text-xs sm:text-sm font-medium tabular-nums text-[#616161]">
                                                 {row.unpaidLeave}
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-medium tabular-nums text-gray-900">
+                                            <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm font-medium tabular-nums text-[#242424]">
                                                 {formatInr(row.netSalary)}
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-medium tabular-nums text-amber-700">
+                                            <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm font-medium tabular-nums text-amber-700">
                                                 {formatInr(row.leaveDeduction)}
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-medium tabular-nums text-red-700">
+                                            <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm font-medium tabular-nums text-rose-700">
                                                 {formatInr(row.absentDeduction)}
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-medium tabular-nums text-blue-700">
+                                            <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm font-medium tabular-nums text-[#0078D4]">
                                                 {formatInr(row.advanceDeduction)}
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-bold tabular-nums text-[#0a2a5e]">
+                                            <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm font-semibold tabular-nums text-[#04163b]">
                                                 {formatInr(row.totalPayable)}
                                             </td>
-                                            <td className="px-4 py-4 text-right sm:px-6">
-                                                <div className="inline-flex gap-1">
+                                            <td className="px-4 py-3 text-right sm:px-5">
+                                                <div className="inline-flex items-center gap-1.5">
                                                     <button
                                                         type="button"
                                                         onClick={() => setViewDetail(row)}
-                                                        className="rounded-md p-2 text-gray-500 hover:bg-gray-100"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#0078D4]/20 bg-[#0078D4]/5 text-[#0078D4] transition-colors hover:bg-[#0078D4] hover:text-white"
                                                         aria-label={`View payroll for ${row.employeeName}`}
                                                     >
-                                                        <Eye className="h-4 w-4" />
+                                                        <Eye className="h-3.5 w-3.5" />
                                                     </button>
                                                     {row.payment ? (
                                                         <button
@@ -799,14 +831,14 @@ export default function PayrollPage() {
                                                                 void handleDownloadPayslip(row.payment!)
                                                             }
                                                             disabled={downloadingPaymentId === row.payment.id}
-                                                            className="rounded-md p-2 text-[#0a2a5e] hover:bg-slate-100 disabled:opacity-60"
+                                                            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200 bg-white text-[#04163b] transition-colors hover:bg-[#F5F5F7] disabled:opacity-60"
                                                             aria-label={`Download payslip for ${row.employeeName}`}
                                                             title="Download payslip"
                                                         >
                                                             {downloadingPaymentId === row.payment.id ? (
-                                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                                             ) : (
-                                                                <Download className="h-4 w-4" />
+                                                                <Download className="h-3.5 w-3.5" />
                                                             )}
                                                         </button>
                                                     ) : (canWrite || isAdmin) ? (
@@ -817,7 +849,7 @@ export default function PayrollPage() {
                                                                 payingEmployeeId === row.employeeId ||
                                                                 row.totalPayable <= 0
                                                             }
-                                                            className="rounded-md p-2 text-emerald-600 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-emerald-200/80 bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                                                             aria-label={`Pay salary for ${row.employeeName}`}
                                                             title={
                                                                 row.totalPayable <= 0
@@ -826,9 +858,9 @@ export default function PayrollPage() {
                                                             }
                                                         >
                                                             {payingEmployeeId === row.employeeId ? (
-                                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                                             ) : (
-                                                                <Banknote className="h-4 w-4" />
+                                                                <Banknote className="h-3.5 w-3.5" />
                                                             )}
                                                         </button>
                                                     ) : null}
@@ -836,39 +868,39 @@ export default function PayrollPage() {
                                             </td>
                                         </tr>
                                     ))}
-                                    <tr className="bg-gray-50 font-semibold">
-                                        <td className="w-10 px-4 py-4 sm:px-6" />
-                                        <td className="px-4 py-4 text-sm text-[#0a2a5e]">
+                                    <tr className="bg-[#F5F5F7]/80 font-semibold">
+                                        <td className="w-10 px-4 py-3 sm:px-5" />
+                                        <td className="px-4 py-3 text-xs sm:text-sm text-[#04163b]">
                                             Total ({payrollTableRows.length})
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-center text-sm tabular-nums text-gray-900">
+                                        <td className="whitespace-nowrap px-4 py-3 text-center text-xs sm:text-sm tabular-nums text-[#242424]">
                                             {tableTotals.totalPresent}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-center text-sm tabular-nums text-gray-900">
+                                        <td className="whitespace-nowrap px-4 py-3 text-center text-xs sm:text-sm tabular-nums text-[#242424]">
                                             {tableTotals.totalAbsent}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-center text-sm tabular-nums text-gray-900">
+                                        <td className="whitespace-nowrap px-4 py-3 text-center text-xs sm:text-sm tabular-nums text-[#242424]">
                                             {tableTotals.paidLeave}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-center text-sm tabular-nums text-gray-900">
+                                        <td className="whitespace-nowrap px-4 py-3 text-center text-xs sm:text-sm tabular-nums text-[#242424]">
                                             {tableTotals.unpaidLeave}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-right text-sm tabular-nums text-gray-900">
+                                        <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm tabular-nums text-[#242424]">
                                             {formatInr(tableTotals.netSalary)}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-right text-sm tabular-nums text-amber-800">
+                                        <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm tabular-nums text-amber-800">
                                             {formatInr(tableTotals.leaveDeduction)}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-right text-sm tabular-nums text-red-800">
+                                        <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm tabular-nums text-rose-800">
                                             {formatInr(tableTotals.absentDeduction)}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-right text-sm tabular-nums text-blue-800">
+                                        <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm tabular-nums text-[#0078D4]">
                                             {formatInr(tableTotals.advanceDeduction)}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-bold tabular-nums text-[#0a2a5e]">
+                                        <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm font-semibold tabular-nums text-[#04163b]">
                                             {formatInr(tableTotals.totalPayable)}
                                         </td>
-                                        <td className="px-4 py-4 sm:px-6" />
+                                        <td className="px-4 py-3 sm:px-5" />
                                     </tr>
                                 </>
                             )}
@@ -880,47 +912,59 @@ export default function PayrollPage() {
             {viewDetail ? (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={() => setViewDetail(null)}
                     />
                     <div
                         role="dialog"
                         aria-modal="true"
-                        className="relative flex max-h-[min(90vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-200 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,660px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-6 py-5">
-                            <div>
-                                <h3 className="text-lg font-bold text-[#001540]">Payroll details</h3>
-                                <p className="mt-0.5 text-sm text-gray-500">
-                                    {formatPayrollMonthDisplay(payrollMonth)}
-                                </p>
+                        <div className="relative shrink-0 overflow-hidden bg-[#04163b] px-5 py-4 text-white sm:px-6">
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-60"
+                                style={{
+                                    background:
+                                        "radial-gradient(500px circle at 90% 10%, rgba(0,120,212,0.34), transparent 55%)",
+                                }}
+                            />
+                            <div className="relative z-10 flex items-center justify-between gap-4">
+                                <div>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                        Payroll Breakdown
+                                    </p>
+                                    <h3 className="text-lg font-light text-white">Payroll details</h3>
+                                    <p className="mt-0.5 text-xs text-white/75">
+                                        {formatPayrollMonthDisplay(payrollMonth)}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setViewDetail(null)}
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+                                    aria-label="Close"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => setViewDetail(null)}
-                                className="rounded-md p-2 text-gray-400 hover:bg-gray-100"
-                                aria-label="Close"
-                            >
-                                <X className="h-5 w-5" />
-                            </button>
                         </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-                            <div className="mb-5 rounded-md border border-[#0a2a5e]/15 bg-[#0a2a5e]/5 p-4">
-                                <p className="text-sm font-semibold text-gray-900">
+                        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+                            <div className="mb-4 rounded-[12px] border border-[#0078D4]/15 bg-[#0078D4]/5 p-3.5">
+                                <p className="text-sm font-semibold text-[#242424]">
                                     {viewDetail.employeeName}
                                 </p>
-                                <p className="text-xs text-gray-500">{viewDetail.employeeId}</p>
-                                <p className="text-xs text-gray-400">
-                                    {viewDetail.department || "—"}
+                                <p className="text-xs text-[#616161]">
+                                    {viewDetail.employeeId} · {viewDetail.department || "—"}
                                 </p>
                                 {viewDetail.payment ? (
-                                    <p className="mt-2 text-xs font-semibold text-emerald-700">
+                                    <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                                        <CheckCircle2 className="h-3 w-3" aria-hidden />
                                         Paid · {viewDetail.payment.payslip_number}
                                     </p>
                                 ) : null}
                             </div>
-                            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
                                 {[
                                     { label: "Total present", value: String(viewDetail.totalPresent) },
                                     { label: "Total absent", value: String(viewDetail.totalAbsent) },
@@ -955,23 +999,23 @@ export default function PayrollPage() {
                                     },
                                 ].map((item) => (
                                     <div key={item.label}>
-                                        <p className="text-xs text-gray-500">{item.label}</p>
-                                        <p className="mt-1 text-sm font-semibold text-gray-900">
+                                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">{item.label}</p>
+                                        <p className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#242424]">
                                             {item.value}
                                         </p>
                                     </div>
                                 ))}
-                                <div className="col-span-2 sm:col-span-3 rounded-md border border-emerald-100 bg-emerald-50/50 p-3">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                                <div className="col-span-2 sm:col-span-3 rounded-[12px] border border-emerald-200/80 bg-emerald-50/70 p-3.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
                                         Total payable salary
                                     </p>
-                                    <p className="mt-1 text-xl font-black tabular-nums text-emerald-900">
+                                    <p className="mt-0.5 text-xl font-light tabular-nums text-emerald-900">
                                         {formatInr(viewDetail.totalPayable)}
                                     </p>
                                 </div>
                             </div>
                         </div>
-                        <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-gray-100 bg-gray-50/80 px-5 py-4">
+                        <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
                             {!viewDetail.payment && viewDetail.totalPayable > 0 ? (
                                 <button
                                     type="button"
@@ -980,7 +1024,7 @@ export default function PayrollPage() {
                                         setViewDetail(null);
                                         setPayConfirmTarget(target);
                                     }}
-                                    className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 transition-colors"
                                 >
                                     <Banknote className="h-4 w-4" />
                                     Pay salary
@@ -991,7 +1035,7 @@ export default function PayrollPage() {
                                     type="button"
                                     onClick={() => void handleDownloadPayslip(viewDetail.payment!)}
                                     disabled={downloadingPaymentId === viewDetail.payment.id}
-                                    className="inline-flex items-center gap-1.5 rounded-md border border-[#0a2a5e]/20 bg-white px-4 py-2 text-sm font-semibold text-[#0a2a5e] hover:bg-slate-50 disabled:opacity-60"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#0078D4]/25 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#0078D4] hover:bg-[#0078D4]/5 disabled:opacity-60 transition-colors"
                                 >
                                     {downloadingPaymentId === viewDetail.payment.id ? (
                                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -1003,22 +1047,22 @@ export default function PayrollPage() {
                             ) : null}
                             <Link
                                 href={`/admin-dashboard/attendance?tab=employee&employeeId=${encodeURIComponent(viewDetail.employeeId)}&month=${payrollMonth}`}
-                                className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#242424] hover:bg-[#F5F5F7] transition-colors"
                             >
-                                <CalendarDays className="h-4 w-4" aria-hidden />
+                                <CalendarDays className="h-3.5 w-3.5" aria-hidden />
                                 Attendance
                             </Link>
                             <Link
                                 href="/admin-dashboard/salary"
-                                className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#242424] hover:bg-[#F5F5F7] transition-colors"
                             >
-                                <Pencil className="h-4 w-4" aria-hidden />
+                                <Pencil className="h-3.5 w-3.5" aria-hidden />
                                 Salary setup
                             </Link>
                             <button
                                 type="button"
                                 onClick={() => setViewDetail(null)}
-                                className="rounded-md bg-[#0a2a5e] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+                                className="rounded-full bg-[#0078D4] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-[#106ebe] transition-colors"
                             >
                                 Close
                             </button>
@@ -1035,82 +1079,93 @@ export default function PayrollPage() {
                     aria-modal="true"
                 >
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs transition-opacity"
                         onClick={() => !payingEmployeeId && setPayConfirmTarget(null)}
                     />
-                    <div className="relative w-full max-w-md rounded-md border border-gray-100 bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-                        <button
-                            type="button"
-                            onClick={() => setPayConfirmTarget(null)}
-                            disabled={!!payingEmployeeId}
-                            className="absolute right-4 top-4 rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
-                        >
-                            <X className="h-5 w-5" />
-                        </button>
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                                <Wallet className="h-6 w-6" />
-                            </div>
-                            <div>
-                                <h3 className="text-lg font-bold text-gray-900">Confirm Salary Payment</h3>
-                                <p className="text-xs font-medium text-gray-500">
-                                    {formatPayrollMonthDisplay(payrollMonth)}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="mt-4 rounded-md border border-emerald-100 bg-emerald-50/50 p-4 space-y-2">
-                            <div className="flex items-center justify-between text-xs">
-                                <span className="text-gray-500">Employee</span>
-                                <span className="font-semibold text-gray-900">
-                                    {payConfirmTarget.employeeName} ({payConfirmTarget.employeeId})
-                                </span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs">
-                                <span className="text-gray-500">Department</span>
-                                <span className="font-semibold text-gray-900">
-                                    {payConfirmTarget.department || "—"}
-                                </span>
-                            </div>
-                            <div className="pt-2 border-t border-emerald-100 flex items-center justify-between">
-                                <span className="text-xs font-semibold text-gray-700">Total Payable Amount</span>
-                                <span className="text-xl font-black text-emerald-700">
-                                    {formatInr(payConfirmTarget.totalPayable)}
-                                </span>
+                    <div className="relative w-full max-w-md overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl">
+                        <div className="relative overflow-hidden bg-[#04163b] px-5 py-4 text-white">
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-60"
+                                style={{
+                                    background:
+                                        "radial-gradient(500px circle at 90% 10%, rgba(16,185,129,0.34), transparent 55%)",
+                                }}
+                            />
+                            <div className="relative z-10 flex items-center justify-between gap-3">
+                                <div>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                                        Payroll Disbursement
+                                    </p>
+                                    <h3 className="text-lg font-light text-white">Confirm Salary Payment</h3>
+                                    <p className="text-xs text-white/75">
+                                        {formatPayrollMonthDisplay(payrollMonth)}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setPayConfirmTarget(null)}
+                                    disabled={!!payingEmployeeId}
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-50 transition-colors"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
                             </div>
                         </div>
 
-                        <p className="mt-3 text-xs text-gray-500 leading-relaxed">
-                            Advance recovery and tax/statutory deductions will be applied automatically and recorded on the payslip.
-                        </p>
+                        <div className="p-5">
+                            <div className="rounded-[12px] border border-emerald-200/80 bg-emerald-50/70 p-4 space-y-2">
+                                <div className="flex items-center justify-between text-xs">
+                                    <span className="text-[#616161]">Employee</span>
+                                    <span className="font-semibold text-[#242424]">
+                                        {payConfirmTarget.employeeName} ({payConfirmTarget.employeeId})
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between text-xs">
+                                    <span className="text-[#616161]">Department</span>
+                                    <span className="font-semibold text-[#242424]">
+                                        {payConfirmTarget.department || "—"}
+                                    </span>
+                                </div>
+                                <div className="pt-2 border-t border-emerald-200/70 flex items-center justify-between">
+                                    <span className="text-xs font-semibold text-[#242424]">Total Payable Amount</span>
+                                    <span className="text-xl font-semibold tabular-nums text-emerald-700">
+                                        {formatInr(payConfirmTarget.totalPayable)}
+                                    </span>
+                                </div>
+                            </div>
 
-                        <div className="mt-6 flex justify-end gap-2.5">
-                            <button
-                                type="button"
-                                onClick={() => setPayConfirmTarget(null)}
-                                disabled={!!payingEmployeeId}
-                                className="rounded-md border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => void executePaySalary(payConfirmTarget)}
-                                disabled={!!payingEmployeeId}
-                                className="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-60 transition-all"
-                            >
-                                {payingEmployeeId === payConfirmTarget.employeeId ? (
-                                    <>
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                        Processing…
-                                    </>
-                                ) : (
-                                    <>
-                                        <CheckCircle2 className="h-4 w-4" />
-                                        Confirm & Pay
-                                    </>
-                                )}
-                            </button>
+                            <p className="mt-3 text-xs text-[#616161] leading-relaxed">
+                                Advance recovery and tax/statutory deductions will be applied automatically and recorded on the payslip.
+                            </p>
+
+                            <div className="mt-5 flex justify-end gap-2.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setPayConfirmTarget(null)}
+                                    disabled={!!payingEmployeeId}
+                                    className="rounded-full border border-gray-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#242424] hover:bg-[#F5F5F7] disabled:opacity-50 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => void executePaySalary(payConfirmTarget)}
+                                    disabled={!!payingEmployeeId}
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60 transition-colors"
+                                >
+                                    {payingEmployeeId === payConfirmTarget.employeeId ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            Processing…
+                                        </>
+                                    ) : (
+                                        <>
+                                            <CheckCircle2 className="h-4 w-4" />
+                                            Confirm & Pay
+                                        </>
+                                    )}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1124,85 +1179,96 @@ export default function PayrollPage() {
                     aria-modal="true"
                 >
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs transition-opacity"
                         onClick={() => !isBulkPaying && setShowBulkConfirmModal(false)}
                     />
-                    <div className="relative w-full max-w-lg rounded-md border border-gray-100 bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-                        <button
-                            type="button"
-                            onClick={() => setShowBulkConfirmModal(false)}
-                            disabled={isBulkPaying}
-                            className="absolute right-4 top-4 rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
-                        >
-                            <X className="h-5 w-5" />
-                        </button>
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                                <Wallet className="h-6 w-6" />
-                            </div>
-                            <div>
-                                <h3 className="text-lg font-bold text-gray-900">Confirm Bulk Salary Payment</h3>
-                                <p className="text-xs font-medium text-gray-500">
-                                    {formatPayrollMonthDisplay(payrollMonth)} · {selectedRows.length} employee(s) selected
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="mt-4 max-h-48 overflow-y-auto rounded-md border border-gray-200 bg-gray-50/50 p-3 space-y-2">
-                            {selectedRows.map((r) => (
-                                <div
-                                    key={r.employeeId}
-                                    className="flex items-center justify-between text-xs py-1 border-b border-gray-200/60 last:border-0"
-                                >
-                                    <div>
-                                        <span className="font-semibold text-gray-900">{r.employeeName}</span>
-                                        <span className="ml-1.5 text-gray-500">({r.employeeId})</span>
-                                    </div>
-                                    <span className="font-bold tabular-nums text-emerald-700">
-                                        {formatInr(r.totalPayable)}
-                                    </span>
+                    <div className="relative w-full max-w-lg overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl">
+                        <div className="relative overflow-hidden bg-[#04163b] px-5 py-4 text-white">
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-60"
+                                style={{
+                                    background:
+                                        "radial-gradient(500px circle at 90% 10%, rgba(16,185,129,0.34), transparent 55%)",
+                                }}
+                            />
+                            <div className="relative z-10 flex items-center justify-between gap-3">
+                                <div>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                                        Batch Payroll Run
+                                    </p>
+                                    <h3 className="text-lg font-light text-white">Confirm Bulk Salary Payment</h3>
+                                    <p className="text-xs text-white/75">
+                                        {formatPayrollMonthDisplay(payrollMonth)} · {selectedRows.length} employee(s) selected
+                                    </p>
                                 </div>
-                            ))}
+                                <button
+                                    type="button"
+                                    onClick={() => setShowBulkConfirmModal(false)}
+                                    disabled={isBulkPaying}
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-50 transition-colors"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            </div>
                         </div>
 
-                        <div className="mt-3 flex items-center justify-between rounded-md border border-emerald-100 bg-emerald-50/50 p-3">
-                            <span className="text-xs font-semibold text-gray-700">Total Bulk Payout Amount</span>
-                            <span className="text-xl font-black text-emerald-700">
-                                {formatInr(selectedTotalPayable)}
-                            </span>
-                        </div>
+                        <div className="p-5">
+                            <div className="max-h-48 overflow-y-auto rounded-[12px] border border-gray-200/80 bg-[#F5F5F7] p-3 space-y-2">
+                                {selectedRows.map((r) => (
+                                    <div
+                                        key={r.employeeId}
+                                        className="flex items-center justify-between text-xs py-1 border-b border-gray-200/70 last:border-0"
+                                    >
+                                        <div>
+                                            <span className="font-semibold text-[#242424]">{r.employeeName}</span>
+                                            <span className="ml-1.5 text-[#616161]">({r.employeeId})</span>
+                                        </div>
+                                        <span className="font-semibold tabular-nums text-emerald-700">
+                                            {formatInr(r.totalPayable)}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
 
-                        <p className="mt-3 text-xs text-gray-500 leading-relaxed">
-                            Advance recovery and statutory tax deductions will be recorded automatically for each selected employee.
-                        </p>
+                            <div className="mt-3 flex items-center justify-between rounded-[12px] border border-emerald-200/80 bg-emerald-50/70 p-3.5">
+                                <span className="text-xs font-semibold text-[#242424]">Total Bulk Payout Amount</span>
+                                <span className="text-xl font-semibold tabular-nums text-emerald-700">
+                                    {formatInr(selectedTotalPayable)}
+                                </span>
+                            </div>
 
-                        <div className="mt-6 flex justify-end gap-2.5">
-                            <button
-                                type="button"
-                                onClick={() => setShowBulkConfirmModal(false)}
-                                disabled={isBulkPaying}
-                                className="rounded-md border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => void executeBulkPay()}
-                                disabled={isBulkPaying}
-                                className="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-60 transition-all"
-                            >
-                                {isBulkPaying ? (
-                                    <>
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                        Processing ({bulkProgress?.current ?? 0}/{bulkProgress?.total ?? 0})…
-                                    </>
-                                ) : (
-                                    <>
-                                        <CheckCircle2 className="h-4 w-4" />
-                                        Confirm & Pay ({selectedRows.length})
-                                    </>
-                                )}
-                            </button>
+                            <p className="mt-3 text-xs text-[#616161] leading-relaxed">
+                                Advance recovery and statutory tax deductions will be recorded automatically for each selected employee.
+                            </p>
+
+                            <div className="mt-5 flex justify-end gap-2.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowBulkConfirmModal(false)}
+                                    disabled={isBulkPaying}
+                                    className="rounded-full border border-gray-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#242424] hover:bg-[#F5F5F7] disabled:opacity-50 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => void executeBulkPay()}
+                                    disabled={isBulkPaying}
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60 transition-colors"
+                                >
+                                    {isBulkPaying ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            Processing ({bulkProgress?.current ?? 0}/{bulkProgress?.total ?? 0})…
+                                        </>
+                                    ) : (
+                                        <>
+                                            <CheckCircle2 className="h-4 w-4" />
+                                            Confirm & Pay ({selectedRows.length})
+                                        </>
+                                    )}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

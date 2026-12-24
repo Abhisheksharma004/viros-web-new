@@ -153,169 +153,160 @@ export default function Hero() {
     }
   };
 
-  if (!mounted) return <div className="min-h-screen bg-[#06124f]" />;
+  if (!mounted) return <div className="min-h-[520px] sm:min-h-[600px] lg:min-h-[640px] xl:min-h-[700px] bg-[#04163b]" />;
 
   if (slides.length === 0 && !isLoading) return null;
 
+  const dockItems = [
+    { label: "Maximise protection", href: "#security-slides" },
+    { label: "End-to-end AIDC", href: "#ai-carousel" },
+    { label: "Power & performance", href: "#performance-accordion" },
+    { label: "AIDC Hardware", href: "#featured-products" },
+    { label: "Customer stories", href: "#testimonial-spotlight" },
+  ];
+
   return (
     <section
-      className="relative min-h-screen overflow-hidden bg-gradient-to-br from-gray-50 to-white"
+      id="surface-business-home-hero-stage"
+      className="relative bg-[#04163b] text-white overflow-hidden min-h-[520px] sm:min-h-[600px] lg:min-h-[min(calc(100svh-64px),700px)] xl:min-h-[700px] flex flex-col justify-between"
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
     >
-      {/* Background Slider - Mobile Optimized with Video Support */}
-      <div className="absolute inset-0">
-        {slides.map((slide, index) => (
-          <div
-            key={slide.id}
-            className={`absolute inset-0 transition-all duration-1000 ease-in-out ${index === currentSlide
-              ? 'opacity-100 scale-100'
-              : 'opacity-0 scale-105'
-              }`}
-          >
-            {/* Background Media (Image or Video) with Mobile-Optimized Overlay */}
-            <div className="relative h-full w-full">
+      {/* Full-Bleed Edge-to-Edge Background Media */}
+      <div className="absolute inset-0 z-0">
+        {slides.map((slide, index) => {
+          const isActive = index === currentSlide;
+          return (
+            <div
+              key={slide.id}
+              className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}`}
+            >
               {slide.media_type === 'video' && slide.video_url ? (
-                // YouTube Video Background
-                <>
-                  {(() => {
-                    const videoId = getYouTubeVideoId(slide.video_url);
-                    return videoId ? (
-                      <div className={`absolute inset-0 w-full h-full overflow-hidden transition-opacity duration-500 ${isLoading ? 'opacity-0' : 'opacity-100'}`}>
-                        <iframe
-                          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`}
-                          className="absolute pointer-events-none"
-                          allow="autoplay; encrypted-media"
-                          allowFullScreen
-                          style={{
-                            position: 'absolute',
-                            top: '50%',
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            width: '100vw',
-                            height: '56.25vw', // 16:9 aspect ratio
-                            minHeight: '100vh',
-                            minWidth: '177.78vh', // 16:9 aspect ratio
-                            pointerEvents: 'none'
-                          }}
-                          onLoad={() => index === 0 && setIsLoading(false)}
-                        />
-                      </div>
-                    ) : (
-                      // Fallback to image if video ID can't be extracted
-                      <Image
-                        src={slide.image}
-                        alt={slide.title}
-                        fill
-                        className={`object-cover object-center transition-opacity duration-500 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
-                        priority={index === 0}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 100vw"
-                        quality={index === 0 ? 90 : 75}
+                (() => {
+                  const videoId = getYouTubeVideoId(slide.video_url);
+                  return videoId ? (
+                    <div className={`absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none transition-opacity duration-500 ${isLoading ? 'opacity-0' : 'opacity-100'}`}>
+                      <iframe
+                        src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&disablekb=1&fs=0&iv_load_policy=3&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`}
+                        className="absolute pointer-events-none"
+                        allow="autoplay; encrypted-media"
+                        tabIndex={-1}
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          left: '50%',
+                          transform: 'translate(-50%, -50%) scale(1.22)',
+                          width: 'max(100vw, 178vh)',
+                          height: 'max(56.25vw, 100vh)',
+                          pointerEvents: 'none',
+                          border: 0,
+                        }}
                         onLoad={() => index === 0 && setIsLoading(false)}
                       />
-                    );
-                  })()}
-                </>
+                    </div>
+                  ) : (
+                    <video
+                      src={slide.video_url}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
+                      onLoadedData={() => index === 0 && setIsLoading(false)}
+                    />
+                  );
+                })()
               ) : (
-                // Image Background
                 <Image
                   src={slide.image}
                   alt={slide.title}
                   fill
                   className={`object-cover object-center transition-opacity duration-500 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
                   priority={index === 0}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 100vw"
+                  sizes="100vw"
                   quality={index === 0 ? 90 : 75}
                   onLoad={() => index === 0 && setIsLoading(false)}
                 />
               )}
-              {/* Loading placeholder */}
-              {isLoading && index === currentSlide && (
-                <div className="absolute inset-0 bg-gradient-to-br from-[#06124f] to-[#06b6d4] animate-pulse" />
+
+              {isLoading && isActive && (
+                <div className="absolute inset-0 bg-[#062052] animate-pulse" />
               )}
-              {/* Enhanced Mobile Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#06124f]/90 via-[#06124f]/75 to-[#06124f]/40 sm:from-[#06124f]/85 sm:via-[#06124f]/70 sm:to-[#06124f]/30" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#06124f]/60 via-transparent to-transparent sm:from-[#06124f]/50" />
+
+              {/* Cinematic Blue Gradient Scrim */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#04163b]/90 via-[#04163b]/60 to-[#04163b]/25" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#04163b]/80 via-transparent to-[#04163b]/30" />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Top Spacer */}
+      <div className="pt-4 sm:pt-8 lg:pt-10" />
+
+      {/* Left-Aligned Light-Weight Editorial Text Stack */}
+      <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-10 lg:py-12 flex-1 flex items-center">
+        {slides.map((slide, index) => (
+          <div
+            key={slide.id}
+            className={`max-w-3xl transition-all duration-700 ${index === currentSlide ? 'opacity-100 translate-y-0 relative' : 'opacity-0 translate-y-4 pointer-events-none absolute'}`}
+          >
+            {slide.subtitle && (
+              <h2 className="text-sm sm:text-xl lg:text-2xl xl:text-[28px] font-light text-white/95 leading-snug mb-2 sm:mb-3">
+                {slide.subtitle}
+              </h2>
+            )}
+
+            <h1 className="text-3xl sm:text-5xl lg:text-[58px] xl:text-[72px] font-light text-white leading-[1.08] lg:leading-[1.03] tracking-tight mb-3.5 sm:mb-5">
+              {slide.title}
+            </h1>
+
+            <p className="text-sm sm:text-lg lg:text-xl xl:text-[24px] font-light text-white/85 leading-relaxed max-w-2xl mb-6 sm:mb-8">
+              {slide.description}
+            </p>
+
+            <div className="flex flex-col xs:flex-row sm:flex-wrap items-stretch xs:items-center gap-3 sm:gap-5">
+              <Link
+                href={slide.cta_link || "/products"}
+                className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-white text-sm font-medium rounded-full transition-all text-center"
+              >
+                {slide.cta}
+              </Link>
+
+              {slide.cta_secondary && (
+                <Link
+                  href={slide.cta_secondary_link || "/contact"}
+                  className="inline-flex items-center justify-center min-h-[44px] gap-1 py-2 text-sm sm:text-base font-normal text-white hover:underline"
+                >
+                  <span>{slide.cta_secondary}</span>
+                  <span aria-hidden="true" className="text-lg leading-none">&rsaquo;</span>
+                </Link>
+              )}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Content - Mobile-First Responsive Design */}
-      <div className="relative z-10 min-h-screen flex items-start sm:items-center justify-center pt-20 sm:pt-0">
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
-          <div className="text-center">
-            {slides.map((slide, index) => (
-              <div
-                key={slide.id}
-                className={`transition-all duration-700 ease-out ${index === currentSlide
-                  ? 'opacity-100 translate-y-0'
-                  : 'opacity-0 translate-y-8 pointer-events-none absolute inset-0'
-                  }`}
-              >
-                {/* Subtitle Badge - Mobile Responsive */}
-                <div className="mb-4 sm:mb-6 md:mb-8 flex justify-center">
-                  <span className="inline-flex items-center px-4 py-2 sm:px-6 sm:py-3 bg-[#06b6d4]/25 backdrop-blur-md text-[#06b6d4] text-xs sm:text-sm font-semibold rounded-full border border-[#06b6d4]/50 shadow-lg">
-                    {slide.subtitle}
-                  </span>
-                </div>
-
-                {/* Main Title - Mobile-First Typography */}
-                <div className="mb-4 sm:mb-6 md:mb-8">
-                  <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold text-white leading-tight tracking-tight hero-mobile-padding hero-mobile-text">
-                    <span className="bg-gradient-to-r from-white via-gray-100 to-white bg-clip-text text-transparent drop-shadow-2xl">
-                      {slide.title}
-                    </span>
-                  </h1>
-                </div>
-
-                {/* Description - Mobile Optimized */}
-                <div className="mb-6 sm:mb-8 md:mb-10">
-                  <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-200 leading-relaxed max-w-4xl mx-auto font-light hero-mobile-padding">
-                    {slide.description}
-                  </p>
-                </div>
-
-                {/* CTA Buttons - Mobile-First Design */}
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center px-4 sm:px-0">
-                  <Link
-                    href={slide.cta_link || "/products"}
-                    className="group relative w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-[#06b6d4] to-[#06124f] text-white font-semibold rounded-lg sm:rounded-xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-[#06b6d4]/30 hover:-translate-y-1 min-w-0 sm:min-w-[160px] touch-manipulation text-center"
-                  >
-                    <span className="relative z-10 text-sm sm:text-base">{slide.cta}</span>
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#06124f] to-[#06b6d4] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </Link>
-
-                  <Link
-                    href={slide.cta_secondary_link || "/contact"}
-                    className="w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 border-2 border-white/50 text-white font-semibold rounded-lg sm:rounded-xl backdrop-blur-sm hover:bg-white/10 hover:border-white/70 transition-all duration-300 min-w-0 sm:min-w-[160px] touch-manipulation text-center"
-                  >
-                    <span className="text-sm sm:text-base">{slide.cta_secondary}</span>
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* Bottom 5-Card Quick-Jump Dock (Swipeable App Rail on Mobile & Tablet, 5-Col Grid on Desktop) */}
+      <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-8 lg:px-14 pb-6 sm:pb-8 lg:pb-10">
+        <div className="flex lg:grid lg:grid-cols-5 gap-2.5 sm:gap-3.5 lg:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory no-scrollbar -mx-4 px-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+          {dockItems.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className="group min-w-[170px] sm:min-w-[200px] lg:min-w-0 min-h-[48px] snap-start bg-white/10 hover:bg-white/20 active:scale-[0.98] backdrop-blur-md rounded-[10px] sm:rounded-[8px] px-4 py-3.5 lg:px-5 lg:py-5 flex items-center justify-between gap-2.5 transition-all border border-white/10 shrink-0 lg:shrink"
+            >
+              <span className="text-xs sm:text-sm xl:text-[15px] font-normal text-white leading-snug whitespace-nowrap lg:whitespace-normal">
+                {item.label}
+              </span>
+              <span className="text-white/70 group-hover:text-white group-hover:translate-y-0.5 transition-all text-xs sm:text-sm shrink-0">
+                &darr;
+              </span>
+            </a>
+          ))}
         </div>
-      </div>
-
-
-
-      {/* Progress Bar - Mobile Optimized */}
-      <div className="absolute bottom-0 left-0 w-full h-1 bg-white/20 z-20">
-        <div
-          className="h-full bg-gradient-to-r from-[#06b6d4] to-[#06124f] transition-all duration-300 ease-linear"
-          style={{
-            width: `${slides.length > 0 ? ((currentSlide + 1) / slides.length) * 100 : 0}%`
-          }}
-        />
-      </div>
-
-      {/* Scroll Indicator - Hidden on Mobile, Visible on Desktop */}
-      <div className="hidden md:flex absolute bottom-6 sm:bottom-8 right-6 sm:right-8 z-20 flex-col items-center text-white/60">
-        <span className="text-xs sm:text-sm font-medium mb-2 rotate-90 origin-center">Scroll</span>
-        <div className="w-px h-8 sm:h-12 bg-gradient-to-b from-white/60 to-transparent" />
       </div>
     </section>
   );

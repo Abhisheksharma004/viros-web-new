@@ -66,6 +66,7 @@ export default function BirthdayWishCard({
     badgeText,
     hint,
     initials,
+    profilePhotoUrl,
     compact = false,
     className = "",
     vortexActive = true,
@@ -131,10 +132,15 @@ export default function BirthdayWishCard({
 
                 <div className="relative shrink-0">
                     <div
-                        className={`relative flex items-center justify-center rounded-full border-[2.5px] border-white/60 bg-white/20 font-black text-white shadow-xl backdrop-blur-sm ring-4 ${theme.ring} ${compact ? "h-11 w-11 text-sm" : "h-14 w-14 text-lg sm:h-16 sm:w-16 sm:text-xl"}`}
+                        className={`relative flex items-center justify-center overflow-hidden rounded-full border-[2.5px] border-white/60 bg-white/20 font-black text-white shadow-xl backdrop-blur-sm ring-4 ${theme.ring} ${compact ? "h-11 w-11 text-sm" : "h-14 w-14 text-lg sm:h-16 sm:w-16 sm:text-xl"}`}
                         aria-hidden
                     >
-                        {initials}
+                        {profilePhotoUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={profilePhotoUrl} alt={title} className="h-full w-full object-cover" />
+                        ) : (
+                            initials
+                        )}
                     </div>
                     <span
                         className={`absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full border-2 border-white/50 bg-white shadow-md ${compact ? "h-6 w-6 text-xs" : "h-7 w-7 text-sm sm:h-8 sm:w-8 sm:text-base"}`}

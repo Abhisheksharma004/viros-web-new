@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, AlertTriangle, Clock, FileText, Loader2, Undo2 } from "lucide-react";
+import { AlertCircle, AlertTriangle, ArrowLeft, Clock, Loader2, Plus, Undo2 } from "lucide-react";
 import {
     type EmployeeLeaveRequestRow,
     type LeaveHistoryFilter,
@@ -44,7 +44,10 @@ export default function EmployeeLeaveHistoryPage() {
     }, []);
 
     useEffect(() => {
-        void fetchLeaveHistory();
+        const timer = window.setTimeout(() => {
+            void fetchLeaveHistory();
+        }, 0);
+        return () => window.clearTimeout(timer);
     }, [fetchLeaveHistory]);
 
     const [withdrawBusyId, setWithdrawBusyId] = useState<number | null>(null);
@@ -103,32 +106,32 @@ export default function EmployeeLeaveHistoryPage() {
     );
 
     return (
-        <div className="mx-auto w-full max-w-6xl space-y-4 pb-8 sm:space-y-6">
+        <div className="w-full space-y-2.5 sm:space-y-3">
             {withdrawConfirmTarget && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-                    <div className="w-full max-w-md overflow-hidden rounded-md bg-white p-6 shadow-xl ring-1 ring-gray-900/10">
-                        <div className="flex items-start gap-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#04163b]/60 p-4 backdrop-blur-xs">
+                    <div className="w-full max-w-md overflow-hidden rounded-[10px] border border-gray-200/80 bg-white p-5 sm:p-6 shadow-2xl">
+                        <div className="flex items-start gap-3.5">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
                                 <AlertTriangle className="h-5 w-5" />
                             </div>
                             <div>
-                                <h3 className="text-base font-bold text-gray-900">
+                                <h3 className="text-base font-semibold text-[#1a1a1a]">
                                     Withdraw Leave Request {withdrawConfirmTarget.request_id}?
                                 </h3>
-                                <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">
+                                <p className="mt-1.5 text-sm text-[#616161] leading-relaxed">
                                     Are you sure you want to withdraw your leave request for{" "}
-                                    <span className="font-semibold text-gray-900">{withdrawConfirmTarget.policy_name}</span>?
+                                    <span className="font-semibold text-[#1a1a1a]">{withdrawConfirmTarget.policy_name}</span>?
                                     This action cannot be undone and your leave days will be restored.
                                 </p>
                             </div>
                         </div>
 
-                        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                             <button
                                 type="button"
                                 onClick={() => setWithdrawConfirmTarget(null)}
                                 disabled={isWithdrawing}
-                                className="inline-flex h-10 touch-manipulation items-center justify-center rounded-md border border-gray-300 bg-white px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50"
+                                className="inline-flex h-10 touch-manipulation items-center justify-center rounded-[6px] border border-gray-200 bg-white px-4 text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] disabled:opacity-50 cursor-pointer"
                             >
                                 Cancel
                             </button>
@@ -136,7 +139,7 @@ export default function EmployeeLeaveHistoryPage() {
                                 type="button"
                                 onClick={() => void handleConfirmWithdraw()}
                                 disabled={isWithdrawing}
-                                className="inline-flex h-10 touch-manipulation items-center justify-center gap-2 rounded-md bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700 active:bg-red-800 disabled:opacity-50"
+                                className="inline-flex h-10 touch-manipulation items-center justify-center gap-2 rounded-[6px] bg-red-600 hover:bg-red-700 px-4 text-sm font-medium text-white disabled:opacity-50 cursor-pointer"
                             >
                                 {isWithdrawing ? (
                                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -150,19 +153,49 @@ export default function EmployeeLeaveHistoryPage() {
                 </div>
             )}
 
-            <Link
-                href="/employee-dashboard/leave"
-                className="inline-flex touch-manipulation items-center gap-2 text-sm font-bold text-[#0a2a5e] hover:text-[#06b6d4]"
-            >
-                <FileText className="h-4 w-4" aria-hidden />
-                Back to leave request
-            </Link>
+            {/* Fluent Dark Navy Hero */}
+            <div className="relative overflow-hidden rounded-[10px] bg-[#04163b] px-3.5 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(0,120,212,0.34),transparent_55%)]"
+                    aria-hidden
+                />
+                <div className="relative z-10 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <span className="inline-flex items-center rounded-full border border-[#38bdf8]/30 bg-[#0078D4]/25 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            Leave Archive
+                        </span>
+                        <h2 className="mt-1.5 text-lg sm:text-xl font-semibold tracking-tight text-white">
+                            Leave History
+                        </h2>
+                        <p className="mt-0.5 text-xs sm:text-sm text-white/75">
+                            Past leave periods, manager decisions, and withdrawn requests
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <Link
+                            href="/employee-dashboard/leave"
+                            className="inline-flex items-center gap-1.5 rounded-[6px] border border-white/20 bg-white/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+                        >
+                            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+                            <span>Balances</span>
+                        </Link>
+                        <Link
+                            href="/employee-dashboard/leave"
+                            className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition"
+                        >
+                            <Plus className="h-4 w-4" aria-hidden />
+                            <span>Apply leave</span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
 
             {loadError ? (
                 <button
                     type="button"
                     onClick={() => void fetchLeaveHistory()}
-                    className="flex w-full items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 hover:bg-amber-100/80"
+                    className="flex w-full items-start gap-2 rounded-[8px] border border-amber-200 bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 hover:bg-amber-100/80 cursor-pointer"
                 >
                     <AlertCircle className="h-5 w-5 shrink-0" />
                     <span>
@@ -175,13 +208,13 @@ export default function EmployeeLeaveHistoryPage() {
             ) : null}
 
             {isLoading ? (
-                <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 py-12 text-sm text-gray-500">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#06b6d4]" />
+                <div className="flex min-h-[260px] flex-col items-center justify-center gap-2.5 rounded-[8px] border border-gray-200/80 bg-white py-12 text-xs font-medium text-[#616161] shadow-xs">
+                    <Loader2 className="h-7 w-7 animate-spin text-[#0078D4]" />
                     <p>Loading leave history…</p>
                 </div>
             ) : (
                 <LeaveRequestsSection
-                    title="Leave history"
+                    title="Past & processed requests"
                     subtitle={`${leaveHistory.length} record${leaveHistory.length === 1 ? "" : "s"}${historyRejectedCount > 0 ? ` · ${historyRejectedCount} rejected` : ""}`}
                     rows={filteredLeaveHistory}
                     emptyMessage={emptyMessage}
@@ -199,8 +232,8 @@ export default function EmployeeLeaveHistoryPage() {
             )}
 
             {!isLoading && leaveHistory.length > 0 ? (
-                <p className="flex items-center gap-2 text-center text-xs text-gray-500 sm:text-left">
-                    <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <p className="flex items-center gap-2 text-xs text-[#616161] px-1">
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-[#0078D4]" aria-hidden />
                     Includes past leave, manager rejections, and requests you withdrew.
                 </p>
             ) : null}

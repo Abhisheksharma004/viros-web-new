@@ -12,9 +12,11 @@ import {
     HeartPulse,
     GraduationCap,
     X,
-    ChevronDown,
     Building2,
-    Laptop
+    Laptop,
+    Users,
+    ChevronLeft,
+    ChevronRight,
 } from "lucide-react";
 import { JobOpening } from "@/data/careersData";
 
@@ -22,81 +24,91 @@ const PERKS = [
     {
         icon: TrendingUp,
         title: "Career Growth",
-        description: "Clear progression paths, merit appraisals, and mentorship to grow into leadership roles."
+        description: "Clear progression paths, merit appraisals, and mentorship to grow into leadership roles.",
     },
     {
         icon: Sparkles,
         title: "Modern Tech Stack",
-        description: "Work on advanced AIDC devices, Machine Vision, AI defect detection, and modern cloud systems."
+        description: "Work on advanced AIDC devices, Machine Vision, AI defect detection, and modern cloud systems.",
     },
     {
         icon: HeartPulse,
         title: "Health & Wellbeing",
-        description: "Medical insurance coverage for you and your family along with comprehensive health support."
+        description: "Medical insurance coverage for you and your family along with comprehensive health support.",
     },
     {
         icon: GraduationCap,
         title: "Sponsored Certifications",
-        description: "Company-sponsored technical training and OEM certifications (Zebra, Honeywell, etc.)."
+        description: "Company-sponsored technical training and OEM certifications across Zebra, Honeywell, Cisco, and Dell.",
     },
     {
         icon: Laptop,
         title: "Quality Work Equipment",
-        description: "High-performance laptops, dual-monitor workstations, and testing hardware equipment."
-    }
+        description: "High-performance laptops, dual-monitor workstations, and dedicated testing hardware labs.",
+    },
 ];
 
 const EVENT_GALLERY = [
-    { src: "/event/4.jpeg" },
-    { src: "/event/4.jpg" },
-    { src: "/event/1.jpeg" },
-    { src: "/event/3.jpeg" },
-    { src: "/event/6.jpeg" },
-    { src: "/event/7.jpeg" },
-    { src: "/event/8.jpeg" },
-    { src: "/event/5.jpeg" }
+    { src: "/event/4.jpeg", caption: "VIROS Leadership & Team Gathering" },
+    { src: "/event/4.jpg", caption: "Annual Celebration & Rewards" },
+    { src: "/event/1.jpeg", caption: "Team VIROS Engineering & Sales" },
+    { src: "/event/3.jpeg", caption: "Team Collaboration Session" },
+    { src: "/event/6.jpeg", caption: "Company Event Highlight" },
+    { src: "/event/7.jpeg", caption: "Workshop & Training Moments" },
+    { src: "/event/8.jpeg", caption: "Team Milestones" },
+    { src: "/event/5.jpeg", caption: "Celebrations at VIROS" },
 ];
 
 const HIRING_STEPS = [
-    { step: "1", title: "Apply Online", description: "Submit your profile or resume for open positions." },
-    { step: "2", title: "Initial Screen", description: "A quick introductory call to discuss background and fit." },
-    { step: "3", title: "Technical Round", description: "Hands-on discussion on domain skills and problem solving." },
-    { step: "4", title: "Culture & Team", description: "Meet leadership and align with team culture." },
-    { step: "5", title: "Offer & Welcome", description: "Receive your offer letter and join the team!" }
+    { step: "01", title: "Apply Online", description: "Submit your profile or resume for open positions." },
+    { step: "02", title: "Initial Screen", description: "A quick introductory call to discuss background and fit." },
+    { step: "03", title: "Technical Round", description: "Hands-on discussion on domain skills and problem solving." },
+    { step: "04", title: "Culture & Team", description: "Meet leadership and align with team culture." },
+    { step: "05", title: "Offer & Welcome", description: "Receive your offer letter and join the VIROS team." },
 ];
 
 const FAQS = [
     {
         q: "What is the work culture like at Viros Entrepreneurs?",
-        a: "We foster a collaborative, transparent, and problem-solving environment where team members have the autonomy to make meaningful impacts."
+        a: "We foster a collaborative, transparent, and problem-solving environment where team members have the autonomy to make meaningful impacts across enterprise IT and AIDC deployments.",
     },
     {
         q: "Where is the office located?",
-        a: "Our corporate headquarters and solution testing lab are located in Badarpur, Delhi NCR."
+        a: "Our corporate headquarters and solution testing lab are located in Badarpur, Delhi NCR.",
     },
     {
         q: "Does Viros hire freshers and interns?",
-        a: "Yes, we actively recruit fresh graduates and interns for engineering, sales, and software roles with high PPO conversion opportunities."
+        a: "Yes, we actively recruit fresh graduates and interns for engineering, field support, sales, and software roles with strong full-time conversion opportunities.",
     },
     {
         q: "How soon can I expect a response after applying?",
-        a: "Our talent acquisition team typically reviews applications and contacts shortlisted candidates within 2 to 3 business days."
-    }
+        a: "Our talent acquisition team typically reviews applications and contacts shortlisted candidates within 2 to 3 business days.",
+    },
+];
+
+const HERO_STATS = [
+    { value: "500+", label: "Enterprise Clients" },
+    { value: "1000+", label: "Deployments" },
+    { value: "100%", label: "YoY Innovation" },
+    { value: "4.9 / 5", label: "Team Satisfaction" },
 ];
 
 export default function CareersPage() {
+    const [isVisible, setIsVisible] = useState(false);
     const [jobs, setJobs] = useState<JobOpening[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [selectedDepartment, setSelectedDepartment] = useState("All");
     const [searchQuery, setSearchQuery] = useState("");
-    const [selectedGalleryImage, setSelectedGalleryImage] = useState<{ src: string } | null>(null);
-    const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+    const [galleryIdx, setGalleryIdx] = useState<number | null>(null);
+    const [openFaqIndices, setOpenFaqIndices] = useState<number[]>([0]);
 
     useEffect(() => {
+        setIsVisible(true);
+
         const fetchLiveJobs = async () => {
             setIsLoading(true);
             try {
-                const res = await fetch('/api/careers/jobs?active=true');
+                const res = await fetch("/api/careers/jobs?active=true");
                 if (res.ok) {
                     const data = await res.json();
                     if (data.success && Array.isArray(data.jobs)) {
@@ -115,111 +127,172 @@ export default function CareersPage() {
         fetchLiveJobs();
     }, []);
 
+    useEffect(() => {
+        if (galleryIdx === null) return;
+        const handleKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                setGalleryIdx(null);
+            } else if (e.key === "ArrowRight") {
+                setGalleryIdx((prev) => (prev === null ? null : (prev + 1) % EVENT_GALLERY.length));
+            } else if (e.key === "ArrowLeft") {
+                setGalleryIdx((prev) =>
+                    prev === null ? null : (prev - 1 + EVENT_GALLERY.length) % EVENT_GALLERY.length
+                );
+            }
+        };
+        window.addEventListener("keydown", handleKey);
+        return () => window.removeEventListener("keydown", handleKey);
+    }, [galleryIdx]);
+
     const departments = useMemo(() => {
-        const set = new Set(jobs.map((j) => j.department));
+        const set = new Set(jobs.map((j) => j.department).filter(Boolean));
         return ["All", ...Array.from(set)];
     }, [jobs]);
 
     const filteredJobs = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
         return jobs.filter((job) => {
             const matchesDept = selectedDepartment === "All" || job.department === selectedDepartment;
-            const matchesSearch = searchQuery === "" ||
-                job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                job.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                job.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
-
+            const tags = Array.isArray(job.tags) ? job.tags : [];
+            const matchesSearch =
+                !q ||
+                job.title.toLowerCase().includes(q) ||
+                (job.summary || "").toLowerCase().includes(q) ||
+                tags.some((t) => t.toLowerCase().includes(q));
             return matchesDept && matchesSearch;
         });
     }, [jobs, selectedDepartment, searchQuery]);
 
+    const toggleFaq = (idx: number) => {
+        setOpenFaqIndices((prev) =>
+            prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+        );
+    };
+
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900">
-            {/* HERO SECTION */}
-            <section className="relative overflow-hidden bg-linear-to-b from-[#06124f] via-[#081a63] to-[#06124f] text-white pt-24 pb-12 sm:pt-28 sm:pb-14 lg:pt-30 lg:pb-16">
-                {/* Background glow & mesh */}
-                <div className="absolute inset-0 bg-[radial-gradient(#06b6d4_1px,transparent_1px)] [background-size:24px_24px] opacity-15" />
-                <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#06b6d4]/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-[#06b6d4]/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="min-h-screen bg-white text-black antialiased overflow-x-clip">
+            {/* Deep Blue Surface Hero Split */}
+            <section className="relative bg-[#04163b] text-white py-12 sm:py-16 lg:py-24 overflow-hidden">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgba(0,120,212,0.28),transparent_60%)] pointer-events-none" />
+                <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14">
+                    <div
+                        className={`grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12 transition-all duration-700 ${
+                            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                        }`}
+                    >
+                        {/* Left Editorial Copy */}
+                        <div className="lg:col-span-6">
+                            <span className="inline-block text-xs font-medium uppercase tracking-widest text-[#38bdf8] mb-3">
+                                Careers at VIROS
+                            </span>
 
-                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                    {/* Pill badge */}
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-[#06b6d4]/40 text-cyan-300 text-xs sm:text-sm font-semibold mb-4 shadow-inner animate-pulse">
-                        <Sparkles className="w-4 h-4 text-[#06b6d4]" />
-                        <span>We Are Hiring • Join Our Growing Team</span>
-                    </div>
+                            <h1 className="text-3xl sm:text-5xl lg:text-[54px] xl:text-[62px] font-light text-white leading-[1.06] tracking-tight mb-4 sm:mb-5">
+                                Shape the future of enterprise automation &amp; AIDC
+                            </h1>
 
-                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-tight sm:leading-tight">
-                        Shape the Future of <br className="hidden sm:inline" />
-                        <span className="bg-linear-to-r from-cyan-400 via-cyan-200 to-white bg-clip-text text-transparent">
-                            Smart Industrial Automation & AIDC
-                        </span>
-                    </h1>
+                            <p className="text-sm sm:text-lg lg:text-xl font-light text-white/80 leading-relaxed max-w-2xl mb-7 sm:mb-8">
+                                At VIROS Entrepreneurs, ambitious engineers, infrastructure specialists, and account leaders build mission-critical barcode, RFID, server, and software solutions across India.
+                            </p>
 
-                    <p className="mt-4 text-sm sm:text-base lg:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-                        At <strong className="text-white font-semibold">VIROS Entrepreneurs</strong>, we empower ambitious engineers, technologists, and leaders to build high-impact enterprise hardware, barcode intelligence, and software solutions.
-                    </p>
-
-                    <div className="mt-6 flex items-center justify-center">
-                        <a
-                            href="#open-positions"
-                            className="px-7 py-3 rounded-xl text-xs sm:text-sm font-semibold text-[#06124f] bg-[#06b6d4] hover:bg-cyan-300 transition-all duration-200 shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.02] active:scale-95 flex items-center gap-2"
-                        >
-                            <Briefcase className="w-4 h-4" />
-                            Explore Open Roles
-                        </a>
-                    </div>
-
-                    {/* Quick Stats Grid */}
-                    <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5 max-w-4xl mx-auto pt-6 border-t border-white/10">
-                        <div className="bg-white/5 backdrop-blur-xs border border-white/10 rounded-xl p-3.5 sm:p-4">
-                            <div className="text-xl sm:text-2xl font-extrabold text-cyan-400">500+</div>
-                            <div className="text-xs text-slate-300 mt-0.5 font-medium">Enterprise Clients</div>
+                            <div className="flex flex-col xs:flex-row sm:flex-wrap items-stretch xs:items-center gap-3 sm:gap-5">
+                                <a
+                                    href="#open-positions"
+                                    className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-white text-sm font-medium rounded-full transition-all text-center"
+                                >
+                                    Explore Open Roles
+                                </a>
+                                <Link
+                                    href="/careers/apply"
+                                    className="inline-flex items-center justify-center min-h-[44px] gap-1 py-2 text-sm sm:text-base font-normal text-white hover:underline"
+                                >
+                                    <span>Drop Your Resume</span>
+                                    <span aria-hidden="true" className="text-lg leading-none">&rsaquo;</span>
+                                </Link>
+                            </div>
                         </div>
-                        <div className="bg-white/5 backdrop-blur-xs border border-white/10 rounded-xl p-3.5 sm:p-4">
-                            <div className="text-xl sm:text-2xl font-extrabold text-cyan-400">1000+</div>
-                            <div className="text-xs text-slate-300 mt-0.5 font-medium">Deployments</div>
-                        </div>
-                        <div className="bg-white/5 backdrop-blur-xs border border-white/10 rounded-xl p-3.5 sm:p-4">
-                            <div className="text-xl sm:text-2xl font-extrabold text-cyan-400">100%</div>
-                            <div className="text-xs text-slate-300 mt-0.5 font-medium">YoY Innovation</div>
-                        </div>
-                        <div className="bg-white/5 backdrop-blur-xs border border-white/10 rounded-xl p-3.5 sm:p-4">
-                            <div className="text-xl sm:text-2xl font-extrabold text-cyan-400">4.9 ★</div>
-                            <div className="text-xs text-slate-300 mt-0.5 font-medium">Team Satisfaction</div>
+
+                        {/* Right Frosted Team Showcase Image */}
+                        <div className="lg:col-span-6">
+                            <div className="rounded-[18px] sm:rounded-[22px] bg-white/[0.05] backdrop-blur-md border border-white/15 p-2.5 sm:p-3.5 shadow-2xl">
+                                <div className="relative aspect-[16/10] w-full rounded-[12px] sm:rounded-[16px] overflow-hidden bg-[#041b44]">
+                                    <Image
+                                        src="/event/1.jpeg"
+                                        alt="VIROS Entrepreneurs Team"
+                                        fill
+                                        priority
+                                        unoptimized
+                                        sizes="(max-width: 1023px) 100vw, 50vw"
+                                        className="object-cover object-top"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#04163b]/60 via-transparent to-transparent pointer-events-none" />
+                                    <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#04163b]/85 backdrop-blur-md border border-white/15 text-white text-xs font-medium">
+                                        <Users className="w-4 h-4 text-[#38bdf8]" />
+                                        <span>Growing Together in Delhi NCR &amp; Pan-India</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* WHY JOIN US / BENEFITS */}
-            <section className="py-16 bg-white border-b border-slate-200">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center max-w-2xl mx-auto mb-12">
-                        <h2 className="text-2xl sm:text-3xl font-bold text-[#06124f]">
-                            Why You'll Love Working Here
+            {/* Warm Cream Stats Strip */}
+            <section className="py-10 sm:py-16 bg-[#F9F7F1] border-b border-gray-200/80">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+                        {HERO_STATS.map((stat) => (
+                            <div
+                                key={stat.label}
+                                className="bg-white rounded-[16px] sm:rounded-[20px] p-4 sm:p-7 border border-gray-200/70 flex flex-col justify-between"
+                            >
+                                <div className="text-2xl sm:text-4xl lg:text-5xl font-light text-[#0078D4] mb-1.5 sm:mb-2">
+                                    {stat.value}
+                                </div>
+                                <div className="text-xs sm:text-sm font-medium text-[#262626]">
+                                    {stat.label}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* Why Join Us / Benefits (Zero-Orphan Grid) */}
+            <section className="py-12 sm:py-20 lg:py-24 bg-white">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14">
+                    <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14 space-y-2.5">
+                        <span className="text-xs font-medium uppercase tracking-widest text-[#0078D4] block">
+                            Benefits &amp; Culture
+                        </span>
+                        <h2 className="text-2xl sm:text-4xl lg:text-5xl font-light text-black tracking-tight">
+                            Why you&apos;ll love working here
                         </h2>
-                        <p className="mt-2 text-sm sm:text-base text-slate-600">
-                            We provide the environment, tools, and support you need to do your best work.
+                        <p className="text-sm sm:text-lg font-light text-[#424242]">
+                            We provide the environment, modern hardware, and OEM training you need to do your best work.
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-6 gap-4 sm:gap-6">
                         {PERKS.map((perk, idx) => {
                             const Icon = perk.icon;
+                            const smSpan = idx === 4 ? "sm:col-span-6" : "sm:col-span-3";
+                            const lgSpan = idx < 3 ? "lg:col-span-2" : "lg:col-span-3";
                             return (
                                 <div
-                                    key={idx}
-                                    className="p-6 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-[#06b6d4]/50 transition-colors"
+                                    key={perk.title}
+                                    className={`bg-[#F5F5F7] rounded-[16px] sm:rounded-[20px] p-5 sm:p-7 border border-gray-200/60 hover:border-[#0078D4]/30 transition-colors flex flex-col justify-between ${smSpan} ${lgSpan}`}
                                 >
-                                    <div className="w-10 h-10 rounded-lg bg-[#06124f] text-[#06b6d4] flex items-center justify-center mb-4">
-                                        <Icon className="w-5 h-5" />
+                                    <div>
+                                        <div className="w-11 h-11 rounded-[12px] bg-[#0078D4]/10 text-[#0078D4] flex items-center justify-center mb-4">
+                                            <Icon className="w-5 h-5" />
+                                        </div>
+                                        <h3 className="text-lg sm:text-xl font-medium text-black mb-2">
+                                            {perk.title}
+                                        </h3>
+                                        <p className="text-xs sm:text-sm font-light text-[#424242] leading-relaxed">
+                                            {perk.description}
+                                        </p>
                                     </div>
-                                    <h3 className="text-base font-bold text-[#06124f] mb-1.5">
-                                        {perk.title}
-                                    </h3>
-                                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                        {perk.description}
-                                    </p>
                                 </div>
                             );
                         })}
@@ -227,33 +300,38 @@ export default function CareersPage() {
                 </div>
             </section>
 
-            {/* OPEN POSITIONS / JOB LIST */}
-            <section id="open-positions" className="py-16 bg-slate-50 border-b border-slate-200">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-                        <div>
-                            <h2 className="text-2xl sm:text-3xl font-bold text-[#06124f]">
+            {/* Open Positions / Job Listings */}
+            <section id="open-positions" className="py-12 sm:py-20 lg:py-24 bg-[#F9F7F1] border-y border-gray-200/80">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 space-y-7 sm:space-y-9">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+                        <div className="space-y-1.5">
+                            <span className="text-xs font-medium uppercase tracking-widest text-[#0078D4] block">
+                                Current Opportunities
+                            </span>
+                            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-light text-black tracking-tight">
                                 Open Positions
                             </h2>
-                            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                            <p className="text-xs sm:text-sm text-[#424242]">
                                 {filteredJobs.length} {filteredJobs.length === 1 ? "role" : "roles"} available
                             </p>
                         </div>
 
-                        {/* Search Input */}
-                        <div className="relative w-full md:w-72">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        {/* Search Pill */}
+                        <div className="relative w-full md:w-80">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#616161]" />
                             <input
                                 type="text"
-                                placeholder="Search roles..."
+                                placeholder="Search roles, skills..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-[#06b6d4] focus:border-[#06b6d4]"
+                                className="w-full pl-10 pr-9 py-2.5 bg-white border border-gray-200 rounded-full text-sm focus:outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 transition-all"
                             />
                             {searchQuery && (
                                 <button
+                                    type="button"
                                     onClick={() => setSearchQuery("")}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                    aria-label="Clear role search"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#616161] hover:text-black cursor-pointer"
                                 >
                                     <X className="w-4 h-4" />
                                 </button>
@@ -261,61 +339,79 @@ export default function CareersPage() {
                         </div>
                     </div>
 
-                    {/* Department Filter Tabs */}
-                    <div className="flex flex-wrap gap-2 mb-6">
-                        {departments.map((dept) => (
-                            <button
-                                key={dept}
-                                onClick={() => setSelectedDepartment(dept)}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${selectedDepartment === dept
-                                        ? "bg-[#06124f] text-white"
-                                        : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+                    {/* Department Filter Pills */}
+                    {departments.length > 1 && (
+                        <div className="inline-flex max-w-full overflow-x-auto no-scrollbar items-center gap-1 p-1 bg-white border border-gray-200/80 rounded-full">
+                            {departments.map((dept) => (
+                                <button
+                                    key={dept}
+                                    type="button"
+                                    onClick={() => setSelectedDepartment(dept)}
+                                    className={`px-4 py-1.5 min-h-[34px] rounded-full text-xs sm:text-sm font-normal whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                                        selectedDepartment === dept
+                                            ? "bg-[#0078D4] text-white font-medium"
+                                            : "text-[#424242] hover:text-black hover:bg-[#F5F5F7]"
                                     }`}
-                            >
-                                {dept}
-                            </button>
-                        ))}
-                    </div>
+                                >
+                                    {dept}
+                                </button>
+                            ))}
+                        </div>
+                    )}
 
-                    {/* Job Cards */}
-                    {filteredJobs.length > 0 ? (
+                    {/* Job Cards List */}
+                    {isLoading ? (
+                        <div className="space-y-4">
+                            {[1, 2, 3].map((i) => (
+                                <div key={i} className="bg-white rounded-[18px] p-6 animate-pulse space-y-3 border border-gray-200/70">
+                                    <div className="h-4 bg-gray-200 rounded w-32" />
+                                    <div className="h-6 bg-gray-200 rounded w-1/2" />
+                                    <div className="h-4 bg-gray-100 rounded w-2/3" />
+                                </div>
+                            ))}
+                        </div>
+                    ) : filteredJobs.length > 0 ? (
                         <div className="space-y-4">
                             {filteredJobs.map((job) => (
                                 <div
                                     key={job.id}
-                                    className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 hover:border-[#06b6d4]/60 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                    className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-5 sm:p-7 hover:border-[#0078D4]/45 hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-5"
                                 >
-                                    <div className="max-w-2xl">
-                                        <div className="flex flex-wrap items-center gap-2 mb-2">
-                                            <span className="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#06b6d4]/10 text-[#06124f]">
+                                    <div className="max-w-2xl space-y-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-[#0078D4]/10 text-[#0078D4]">
                                                 {job.department}
                                             </span>
-                                            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600">
+                                            <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] text-[#424242]">
                                                 {job.type}
                                             </span>
                                         </div>
-                                        <h3 className="text-lg font-bold text-[#06124f] mb-1">
+                                        <h3 className="text-lg sm:text-xl font-medium text-black">
                                             {job.title}
                                         </h3>
-                                        <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 mb-3">
+                                        <p className="text-xs sm:text-sm font-light text-[#424242] line-clamp-2 leading-relaxed">
                                             {job.summary}
                                         </p>
-                                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                                            <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-slate-400" /> {job.location}</span>
-                                            <span className="flex items-center gap-1"><Briefcase className="w-3.5 h-3.5 text-slate-400" /> {job.experience}</span>
+                                        <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#616161]">
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <MapPin className="w-3.5 h-3.5 text-[#0078D4]" /> {job.location}
+                                            </span>
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <Briefcase className="w-3.5 h-3.5 text-[#0078D4]" /> {job.experience}
+                                            </span>
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                                    <div className="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-gray-100">
                                         <Link
                                             href={`/careers/${job.id}`}
-                                            className="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
+                                            className="inline-flex items-center justify-center min-h-[42px] px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-[#1a1a1a] bg-[#F5F5F7] hover:bg-gray-200 transition-colors"
                                         >
                                             View Details
                                         </Link>
                                         <Link
                                             href={`/careers/${job.id}/apply`}
-                                            className="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#06124f] hover:bg-[#06b6d4] transition-colors"
+                                            className="inline-flex items-center justify-center min-h-[42px] px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] transition-all"
                                         >
                                             Apply Now
                                         </Link>
@@ -324,18 +420,20 @@ export default function CareersPage() {
                             ))}
                         </div>
                     ) : (
-                        <div className="text-center py-12 bg-white rounded-xl border border-slate-200 p-6">
-                            <Building2 className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                            <h3 className="text-base font-bold text-[#06124f]">
-                                {isLoading ? "Loading openings..." : "No open positions found"}
-                            </h3>
-                            <p className="text-xs text-slate-500 mt-1">
-                                {isLoading ? "Fetching latest job opportunities..." : "There are currently no active job postings matching your criteria."}
+                        <div className="text-center py-12 bg-white rounded-[20px] border border-gray-200/80 p-6 space-y-2.5">
+                            <Building2 className="w-10 h-10 text-[#0078D4]/40 mx-auto" />
+                            <h3 className="text-lg font-medium text-black">No open positions found</h3>
+                            <p className="text-xs sm:text-sm text-[#616161] max-w-md mx-auto">
+                                There are currently no active postings matching your filter criteria. You can drop your resume in our general talent pool below.
                             </p>
-                            {!isLoading && (searchQuery || selectedDepartment !== "All") && (
+                            {(searchQuery || selectedDepartment !== "All") && (
                                 <button
-                                    onClick={() => { setSelectedDepartment("All"); setSearchQuery(""); }}
-                                    className="mt-3 px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-[#06124f] hover:bg-slate-200 cursor-pointer"
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedDepartment("All");
+                                        setSearchQuery("");
+                                    }}
+                                    className="mt-2 px-5 py-2 rounded-full bg-[#F5F5F7] hover:bg-gray-200 text-xs font-medium text-black cursor-pointer transition-colors"
                                 >
                                     Reset Filters
                                 </button>
@@ -343,19 +441,20 @@ export default function CareersPage() {
                         </div>
                     )}
 
-                    {/* GENERAL APPLICATION BOX */}
-                    <div className="mt-8 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div>
-                            <h3 className="text-base sm:text-lg font-bold text-[#06124f]">
-                                Don't see a matching position?
+                    {/* General Talent Pool Deep-Blue Banner */}
+                    <div className="bg-[#04163b] text-white rounded-[16px] sm:rounded-[20px] p-6 sm:p-9 lg:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden">
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.28),transparent_55%)] pointer-events-none" />
+                        <div className="relative z-10 max-w-2xl">
+                            <h3 className="text-lg sm:text-2xl font-light text-white">
+                                Don&apos;t see a matching position?
                             </h3>
-                            <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                                Send us your resume for future opportunities. We'll reach out when a suitable role opens.
+                            <p className="text-xs sm:text-sm font-light text-white/75 mt-1.5 leading-relaxed">
+                                Send us your resume for future opportunities across engineering, hardware support, sales, and software. We&apos;ll reach out when a suitable role opens.
                             </p>
                         </div>
                         <Link
                             href="/careers/apply"
-                            className="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#06124f] hover:bg-[#06b6d4] transition-colors shrink-0"
+                            className="relative z-10 inline-flex items-center justify-center min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] transition-all shrink-0"
                         >
                             Drop Your Resume
                         </Link>
@@ -363,98 +462,137 @@ export default function CareersPage() {
                 </div>
             </section>
 
-            {/* HIRING PROCESS */}
-            <section className="py-16 bg-white border-b border-slate-200">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center max-w-2xl mx-auto mb-12">
-                        <h2 className="text-2xl sm:text-3xl font-bold text-[#06124f]">
+            {/* Our Hiring Process (Zero-Orphan Grid) */}
+            <section className="py-12 sm:py-20 lg:py-24 bg-white">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14">
+                    <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14 space-y-2.5">
+                        <span className="text-xs font-medium uppercase tracking-widest text-[#0078D4] block">
+                            How We Hire
+                        </span>
+                        <h2 className="text-2xl sm:text-4xl lg:text-5xl font-light text-black tracking-tight">
                             Our Hiring Process
                         </h2>
-                        <p className="mt-2 text-sm text-slate-600">
-                            A straightforward and transparent 5-step journey.
+                        <p className="text-sm sm:text-lg font-light text-[#424242]">
+                            A straightforward and transparent 5-step journey from application to onboarding.
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
-                        {HIRING_STEPS.map((step, idx) => (
-                            <div key={idx} className="p-5 rounded-xl bg-slate-50 border border-slate-200">
-                                <span className="text-xl font-extrabold text-[#06b6d4] block mb-2">
-                                    0{step.step}
-                                </span>
-                                <h4 className="text-sm font-bold text-[#06124f] mb-1">
-                                    {step.title}
-                                </h4>
-                                <p className="text-xs text-slate-600">
-                                    {step.description}
-                                </p>
-                            </div>
-                        ))}
+                    <div className="grid grid-cols-1 sm:grid-cols-6 xl:grid-cols-5 gap-4 sm:gap-5">
+                        {HIRING_STEPS.map((item, idx) => {
+                            const smSpan = idx === 4 ? "sm:col-span-6" : "sm:col-span-3";
+                            const lgSpan = idx < 3 ? "lg:col-span-2" : "lg:col-span-3";
+                            return (
+                                <div
+                                    key={item.step}
+                                    className={`p-5 sm:p-6 rounded-[16px] sm:rounded-[20px] bg-[#F5F5F7] border border-gray-200/60 flex flex-col justify-between ${smSpan} ${lgSpan} xl:col-span-1`}
+                                >
+                                    <div>
+                                        <span className="text-2xl sm:text-3xl font-light text-[#0078D4] block mb-2.5">
+                                            {item.step}
+                                        </span>
+                                        <h3 className="text-base sm:text-lg font-medium text-black mb-1.5">
+                                            {item.title}
+                                        </h3>
+                                        <p className="text-xs sm:text-sm font-light text-[#424242] leading-relaxed">
+                                            {item.description}
+                                        </p>
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
 
-            {/* TEAM & EVENT PHOTOS */}
-            <section className="py-16 bg-slate-50 border-b border-slate-200">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center max-w-2xl mx-auto mb-10">
-                        <h2 className="text-2xl sm:text-3xl font-bold text-[#06124f]">
-                            Life at Viros
+            {/* Life at VIROS Photo Gallery */}
+            <section className="py-12 sm:py-20 lg:py-24 bg-[#F9F7F1] border-y border-gray-200/80">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14">
+                    <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14 space-y-2.5">
+                        <span className="text-xs font-medium uppercase tracking-widest text-[#0078D4] block">
+                            Workplace &amp; Events
+                        </span>
+                        <h2 className="text-2xl sm:text-4xl lg:text-5xl font-light text-black tracking-tight">
+                            Life at VIROS
                         </h2>
-                        <p className="mt-2 text-sm text-slate-600">
-                            Moments from our team summits, workshops, and celebrations.
+                        <p className="text-sm sm:text-lg font-light text-[#424242]">
+                            Moments from our team summits, technical workshops, and annual celebrations.
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
                         {EVENT_GALLERY.map((item, idx) => (
-                            <div
+                            <button
                                 key={idx}
-                                onClick={() => setSelectedGalleryImage(item)}
-                                className="relative h-44 sm:h-52 rounded-xl overflow-hidden cursor-pointer border border-slate-200 hover:opacity-95 transition-opacity bg-slate-200"
+                                type="button"
+                                onClick={() => setGalleryIdx(idx)}
+                                className="group relative aspect-[4/3] w-full rounded-[14px] sm:rounded-[18px] overflow-hidden cursor-pointer border border-gray-200/80 bg-[#041b44] text-left focus:outline-none"
                             >
                                 <Image
                                     src={item.src}
-                                    alt="Viros Event"
+                                    alt={item.caption}
                                     fill
                                     unoptimized
-                                    className="object-cover hover:scale-105 transition-transform duration-300"
-                                    sizes="(max-width: 768px) 50vw, 25vw"
+                                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                                    sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
                                 />
-                            </div>
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#04163b]/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
+                                    <span className="text-xs text-white font-medium line-clamp-1">
+                                        {item.caption}
+                                    </span>
+                                </div>
+                            </button>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* FAQS */}
-            <section className="py-16 bg-white">
-                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center max-w-2xl mx-auto mb-10">
-                        <h2 className="text-2xl sm:text-3xl font-bold text-[#06124f]">
-                            Frequently Asked Questions
+            {/* Surface Style FAQs */}
+            <section className="py-12 sm:py-20 lg:py-24 bg-white">
+                <div className="max-w-4xl mx-auto px-4 sm:px-8 lg:px-10">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-5 sm:pb-8 border-b border-gray-200">
+                        <h2 className="text-2xl sm:text-[32px] font-light text-black">
+                            Frequently asked questions
                         </h2>
+                        <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-[#0078D4]">
+                            <button
+                                type="button"
+                                onClick={() => setOpenFaqIndices(FAQS.map((_, i) => i))}
+                                className="min-h-[40px] inline-flex items-center hover:underline cursor-pointer"
+                            >
+                                Expand all +
+                            </button>
+                            <span className="text-gray-300">|</span>
+                            <button
+                                type="button"
+                                onClick={() => setOpenFaqIndices([])}
+                                className="min-h-[40px] inline-flex items-center hover:underline cursor-pointer"
+                            >
+                                Collapse all &mdash;
+                            </button>
+                        </div>
                     </div>
 
-                    <div className="space-y-3">
+                    <div className="divide-y divide-gray-200 border-b border-gray-200">
                         {FAQS.map((faq, idx) => {
-                            const isOpen = openFaqIndex === idx;
+                            const isOpen = openFaqIndices.includes(idx);
                             return (
-                                <div
-                                    key={idx}
-                                    className="border border-slate-200 rounded-xl overflow-hidden"
-                                >
+                                <div key={idx} className="py-4 sm:py-5">
                                     <button
                                         type="button"
-                                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                                        className="w-full px-5 py-4 text-left font-bold text-[#06124f] flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors text-sm sm:text-base cursor-pointer"
+                                        onClick={() => toggleFaq(idx)}
+                                        className="w-full min-h-[44px] flex items-center justify-between gap-4 sm:gap-6 text-left cursor-pointer group"
                                     >
-                                        <span>{faq.q}</span>
-                                        <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                                        <span className="text-base sm:text-xl font-normal text-black group-hover:text-[#0078D4] transition-colors leading-snug">
+                                            {faq.q}
+                                        </span>
+                                        <span className="text-2xl font-light text-[#424242] shrink-0">
+                                            {isOpen ? "\u2212" : "+"}
+                                        </span>
                                     </button>
                                     {isOpen && (
-                                        <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
+                                        <p className="mt-2.5 sm:mt-3 text-sm sm:text-base font-light text-[#424242] leading-relaxed pr-2 sm:pr-8">
                                             {faq.a}
-                                        </div>
+                                        </p>
                                     )}
                                 </div>
                             );
@@ -463,31 +601,81 @@ export default function CareersPage() {
                 </div>
             </section>
 
-            {/* LIGHTBOX MODAL */}
-            {selectedGalleryImage && (
+            {/* Light-Mode Surface Gallery Modal */}
+            {galleryIdx !== null && EVENT_GALLERY[galleryIdx] && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
-                    onClick={() => setSelectedGalleryImage(null)}
+                    className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04163b]/65 backdrop-blur-xs p-0 sm:p-4"
+                    onClick={() => setGalleryIdx(null)}
                 >
                     <div
-                        className="relative max-w-4xl w-full bg-slate-950 rounded-2xl overflow-hidden"
+                        role="dialog"
+                        aria-modal="true"
+                        className="bg-white rounded-t-2xl sm:rounded-[20px] shadow-2xl border border-gray-200 max-w-4xl w-full max-h-[92dvh] flex flex-col overflow-hidden animate-slideUp"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <button
-                            onClick={() => setSelectedGalleryImage(null)}
-                            className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80"
-                        >
-                            <X className="w-4 h-4" />
-                        </button>
-                        <div className="relative w-full h-[360px] sm:h-[480px] md:h-[540px]">
-                            <Image
-                                src={selectedGalleryImage.src}
-                                alt="Viros Event"
-                                fill
-                                unoptimized
-                                className="object-contain"
-                                priority
-                            />
+                        <div className="h-[3px] w-full bg-[#0078D4] shrink-0" />
+                        <div className="px-4 sm:px-6 py-3.5 bg-[#F5F5F7] border-b border-gray-200 flex items-center justify-between gap-3 shrink-0">
+                            <span className="text-sm font-medium text-black truncate">
+                                {EVENT_GALLERY[galleryIdx].caption}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setGalleryIdx(null)}
+                                aria-label="Close photo"
+                                className="p-1.5 min-w-[36px] min-h-[36px] rounded-full text-[#616161] hover:text-black hover:bg-gray-200/70 flex items-center justify-center cursor-pointer"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <div className="p-4 sm:p-6 bg-white flex-1 overflow-y-auto">
+                            <div className="relative w-full h-[260px] sm:h-[420px] md:h-[500px] rounded-[14px] bg-[#F5F5F7] overflow-hidden">
+                                <Image
+                                    src={EVENT_GALLERY[galleryIdx].src}
+                                    alt={EVENT_GALLERY[galleryIdx].caption}
+                                    fill
+                                    unoptimized
+                                    className="object-contain"
+                                    priority
+                                />
+                            </div>
+                        </div>
+
+                        <div className="px-4 sm:px-6 py-3 bg-[#F5F5F7] border-t border-gray-200 flex items-center justify-between gap-3 shrink-0">
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setGalleryIdx(
+                                            (galleryIdx - 1 + EVENT_GALLERY.length) % EVENT_GALLERY.length
+                                        )
+                                    }
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-full bg-white border border-gray-200 hover:border-[#0078D4] text-xs font-medium text-[#1a1a1a] cursor-pointer"
+                                >
+                                    <ChevronLeft className="w-4 h-4" />
+                                    <span>Prev</span>
+                                </button>
+                                <span className="text-xs text-[#616161]">
+                                    {galleryIdx + 1} / {EVENT_GALLERY.length}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setGalleryIdx((galleryIdx + 1) % EVENT_GALLERY.length)
+                                    }
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-full bg-white border border-gray-200 hover:border-[#0078D4] text-xs font-medium text-[#1a1a1a] cursor-pointer"
+                                >
+                                    <span>Next</span>
+                                    <ChevronRight className="w-4 h-4" />
+                                </button>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setGalleryIdx(null)}
+                                className="px-5 py-1.5 min-h-[36px] rounded-full bg-[#0078D4] hover:bg-[#106ebe] text-white text-xs font-medium cursor-pointer"
+                            >
+                                Close
+                            </button>
                         </div>
                     </div>
                 </div>

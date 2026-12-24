@@ -1,9 +1,38 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import {
+    Archive,
+    BadgeCheck,
+    Banknote,
+    BarChart3,
+    Briefcase,
+    CalendarCheck2,
+    CalendarClock,
+    CalendarDays,
+    CheckSquare,
+    ChevronDown,
+    ClipboardList,
+    CreditCard,
+    FileWarning,
+    History,
+    IdCard,
+    IndianRupee,
+    KeyRound,
+    LayoutDashboard,
+    PanelLeftClose,
+    PanelLeftOpen,
+    Receipt,
+    User,
+    Users,
+    Wallet,
+    Wrench,
+    X,
+    XCircle,
+} from "lucide-react";
 import { menuItems as adminMenuItems } from "@/components/admin-dashboard/Sidebar";
 
 /** Longest matching sub-route wins so nested paths highlight one item only. */
@@ -20,215 +49,122 @@ const SHOW_PAYROLL_NAV = false;
 const menuItems = [
     {
         title: "Dashboard",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-            </svg>
-        ),
+        icon: <LayoutDashboard className="w-5 h-5" />,
         href: "/employee-dashboard",
     },
     {
         title: "My Profile",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-        ),
+        icon: <User className="w-5 h-5" />,
         subItems: [
             {
                 title: "Personal Info",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2" />
-                    </svg>
-                ),
+                icon: <IdCard className="w-4 h-4" />,
                 href: "/employee-dashboard/profile",
             },
             {
                 title: "Change Password",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                    </svg>
-                ),
+                icon: <KeyRound className="w-4 h-4" />,
                 href: "/employee-dashboard/change-password",
             },
         ],
     },
     {
         title: "Attendance",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-        ),
+        icon: <CalendarCheck2 className="w-5 h-5" />,
         subItems: [
             {
                 title: "My Attendance",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                ),
+                icon: <CalendarDays className="w-4 h-4" />,
                 href: "/employee-dashboard/attendance",
             },
             {
                 title: "Leave Request",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                ),
+                icon: <CalendarClock className="w-4 h-4" />,
                 href: "/employee-dashboard/leave",
             },
             {
                 title: "Leave History",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                ),
+                icon: <History className="w-4 h-4" />,
                 href: "/employee-dashboard/history",
             },
         ],
     },
     {
         title: "Payroll",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-        ),
+        icon: <Banknote className="w-5 h-5" />,
         subItems: [
             {
                 title: "Salary Slip",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
-                    </svg>
-                ),
+                icon: <Receipt className="w-4 h-4" />,
                 href: "/employee-dashboard/payroll/slip",
             },
             {
                 title: "Payment History",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                    </svg>
-                ),
+                icon: <CreditCard className="w-4 h-4" />,
                 href: "/employee-dashboard/payroll/history",
             },
         ],
     },
     {
         title: "Tasks",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-            </svg>
-        ),
+        icon: <ClipboardList className="w-5 h-5" />,
         subItems: [
             {
                 title: "My Task",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                    </svg>
-                ),
+                icon: <CheckSquare className="w-4 h-4" />,
                 href: "/employee-dashboard/tasks",
             },
             {
                 title: "Task History",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                ),
+                icon: <Archive className="w-4 h-4" />,
                 href: "/employee-dashboard/task-history",
             },
         ],
     },
     {
         title: "Expense",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-        ),
+        icon: <Wallet className="w-5 h-5" />,
         subItems: [
             {
                 title: "Monthly Expenses",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                ),
+                icon: <IndianRupee className="w-4 h-4" />,
                 href: "/employee-dashboard/add-expense",
             },
             {
                 title: "Approved Expense",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                ),
+                icon: <BadgeCheck className="w-4 h-4" />,
                 href: "/employee-dashboard/approved-expense",
             },
             {
                 title: "Monthly History",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                ),
+                icon: <BarChart3 className="w-4 h-4" />,
                 href: "/employee-dashboard/monthly-history",
             },
             {
                 title: "Reject Expense",
-                icon: (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                ),
+                icon: <XCircle className="w-4 h-4" />,
                 href: "/employee-dashboard/reject-expense",
             },
         ],
     },
     {
         title: "My Work",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-        ),
+        icon: <Briefcase className="w-5 h-5" />,
         href: "/employee-dashboard/my-work",
     },
     {
         title: "AMC Work",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-        ),
+        icon: <Wrench className="w-5 h-5" />,
         href: "/employee-dashboard/amc-work",
     },
     {
         title: "Without AMC Work",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-        ),
+        icon: <FileWarning className="w-5 h-5" />,
         href: "/employee-dashboard/without-amc-work",
     },
     {
         title: "Colleague Connect",
-        icon: (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-        ),
+        icon: <Users className="w-5 h-5" />,
         href: "/employee-dashboard/colleague-connect",
     },
 ].filter((item) => SHOW_PAYROLL_NAV || item.title !== "Payroll");
@@ -276,8 +212,12 @@ export default function EmployeeSidebar({
     onClose: () => void;
 }) {
     const pathname = usePathname();
-    const [openSections, setOpenSections] = useState<string[]>([]);
+    const [toggleState, setToggleState] = useState<{ path: string | null; title: string | null } | null>(null);
+    const [collapsed, setCollapsed] = useState(true);
+    const [flyout, setFlyout] = useState<{ title: string; top: number; path: string | null } | null>(null);
     const [grantedModules, setGrantedModules] = useState<Array<{ name: string; href: string; category: string }>>([]);
+    const asideRef = useRef<HTMLElement>(null);
+    const flyoutRef = useRef<HTMLDivElement>(null);
 
     // Dynamic granted admin modules (both expandable categories & single top-level items)
     const dynamicGrantedItems = useMemo(() => {
@@ -345,50 +285,139 @@ export default function EmployeeSidebar({
     }, [grantedModules]);
 
     useEffect(() => {
-        for (const item of menuItems) {
-            if ("subItems" in item && item.subItems && pickActiveSubHref(pathname, item.subItems)) {
-                setOpenSections([item.title]);
-                return;
-            }
-        }
-        for (const cat of dynamicGrantedItems) {
-            if (cat.type === "category" && pickActiveSubHref(pathname, cat.subItems)) {
-                setOpenSections([cat.title]);
-                return;
-            }
-        }
-        setOpenSections([]);
-    }, [pathname, dynamicGrantedItems]);
+        let active = true;
 
-    useEffect(() => {
         async function loadPermissions() {
             try {
                 const resp = await fetch("/api/employee/permissions", { cache: "no-store" });
-                if (resp.ok) {
-                    const data = await resp.json();
-                    if (Array.isArray(data.permissions)) {
-                        const activeMods = data.permissions
-                            .filter((p: { read?: boolean; write?: boolean; admin?: boolean }) => p.read || p.write || p.admin)
-                            .map((p: { module: string; category: string }) => {
-                                const slug = p.module.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-                                return {
-                                    name: p.module,
-                                    category: p.category,
-                                    href: MODULE_ROUTE_MAP[p.module] || (slug ? `/employee-dashboard/granted/${slug}` : "/employee-dashboard/granted"),
-                                };
-                            });
-                        setGrantedModules(activeMods);
-                    }
+                if (!resp.ok || !active) return;
+                const data = await resp.json();
+                if (active && Array.isArray(data.permissions)) {
+                    const activeMods = data.permissions
+                        .filter((p: { read?: boolean; write?: boolean; admin?: boolean }) => p.read || p.write || p.admin)
+                        .map((p: { module: string; category: string }) => {
+                            const slug = p.module.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+                            return {
+                                name: p.module,
+                                category: p.category,
+                                href: MODULE_ROUTE_MAP[p.module] || (slug ? `/employee-dashboard/granted/${slug}` : "/employee-dashboard/granted"),
+                            };
+                        });
+                    setGrantedModules(activeMods);
                 }
             } catch (e) {
                 console.error("Error loading granted permissions for employee sidebar:", e);
             }
         }
         void loadPermissions();
+        return () => {
+            active = false;
+        };
     }, []);
 
-    const toggleSection = (title: string) => {
-        setOpenSections((prev) => (prev.includes(title) ? [] : [title]));
+    const activeParent = useMemo(() => {
+        for (const item of menuItems) {
+            if ("subItems" in item && item.subItems && pickActiveSubHref(pathname, item.subItems)) {
+                return item.title;
+            }
+        }
+        for (const cat of dynamicGrantedItems) {
+            if (cat.type === "category" && pickActiveSubHref(pathname, cat.subItems)) {
+                return cat.title;
+            }
+        }
+        return null;
+    }, [pathname, dynamicGrantedItems]);
+
+    const openSection =
+        toggleState && toggleState.path === pathname ? toggleState.title : activeParent;
+
+    const activeFlyout =
+        collapsed && flyout && flyout.path === pathname ? flyout : null;
+
+    const activeFlyoutItem: {
+        title: string;
+        subItems: Array<{ title: string; icon: React.ReactNode; href: string }>;
+    } | null = (() => {
+        if (!activeFlyout) return null;
+        for (const item of menuItems) {
+            if ("subItems" in item && item.subItems && item.title === activeFlyout.title) {
+                return { title: item.title, subItems: item.subItems };
+            }
+        }
+        for (const cat of dynamicGrantedItems) {
+            if (cat.type === "category" && cat.title === activeFlyout.title) {
+                return { title: cat.title, subItems: cat.subItems };
+            }
+        }
+        return null;
+    })();
+
+    const activeFlyoutSubHref = activeFlyoutItem
+        ? pickActiveSubHref(pathname, activeFlyoutItem.subItems)
+        : null;
+
+    useEffect(() => {
+        if (!activeFlyout) return;
+
+        const handlePointerDown = (event: MouseEvent) => {
+            const target = event.target as Node;
+            if (
+                asideRef.current?.contains(target) ||
+                flyoutRef.current?.contains(target)
+            ) {
+                return;
+            }
+            setFlyout(null);
+        };
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setFlyout(null);
+            }
+        };
+
+        document.addEventListener("mousedown", handlePointerDown);
+        window.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("mousedown", handlePointerDown);
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [activeFlyout]);
+
+    const toggleSection = (
+        title: string,
+        subItemCount: number,
+        event: React.MouseEvent<HTMLButtonElement>,
+    ) => {
+        const isDesktop = typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
+        if (collapsed && isDesktop) {
+            if (activeFlyout?.title === title) {
+                setFlyout(null);
+                return;
+            }
+            const rect = event.currentTarget.getBoundingClientRect();
+            const estimatedHeight = Math.min(subItemCount * 36 + 52, 420);
+            const clampedTop = Math.max(
+                12,
+                Math.min(rect.top, window.innerHeight - estimatedHeight - 12),
+            );
+            setFlyout({
+                title,
+                top: clampedTop,
+                path: pathname,
+            });
+            return;
+        }
+        setToggleState({
+            path: pathname,
+            title: openSection === title ? null : title,
+        });
+    };
+
+    const handleToggleCollapse = () => {
+        setFlyout(null);
+        setCollapsed((prev) => !prev);
     };
 
     const isActive = (href: string) => {
@@ -399,118 +428,161 @@ export default function EmployeeSidebar({
         return pathname === href || pathname.startsWith(`${href}/`);
     };
 
-    const isSectionActive = (subItems: { href: string }[]) => pickActiveSubHref(pathname, subItems) !== null;
-
     return (
         <>
             {/* Mobile Overlay */}
             {isOpen && (
-                <div className="fixed inset-0 z-50 lg:hidden flex">
-                    <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} />
-                </div>
+                <div
+                    className="fixed inset-0 bg-[#04163b]/60 backdrop-blur-xs z-40 lg:hidden"
+                    onClick={onClose}
+                />
             )}
 
             <aside
+                ref={asideRef}
                 className={`
-                    fixed top-0 left-0 z-50 h-screen w-64 bg-[#06124f] text-white
-                    transform transition-transform duration-300 ease-in-out
+                    fixed top-0 left-0 z-50 h-screen w-60 bg-[#04163b] text-white border-r border-white/10
+                    flex flex-col transform transition-[width,transform] duration-200 ease-in-out
                     lg:translate-x-0 lg:static lg:z-auto
+                    ${collapsed ? "lg:w-[68px]" : "lg:w-60"}
                     ${isOpen ? "translate-x-0" : "-translate-x-full"}
                 `}
             >
-                <div className="flex items-center justify-between p-6 border-b border-white/10">
-                    <Link href="/employee-dashboard" className="flex items-center space-x-3">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(0,120,212,0.24),transparent_55%)]" />
+
+                {/* Brand Header — crisp white bar aligned with top header (56px) */}
+                <div
+                    className={`relative z-10 h-14 shrink-0 flex items-center bg-white border-b border-gray-200/80 ${
+                        collapsed ? "justify-between px-4 lg:justify-center lg:px-2" : "justify-between px-4"
+                    }`}
+                >
+                    <Link
+                        href="/employee-dashboard"
+                        onClick={onClose}
+                        className="flex items-center min-w-0"
+                    >
                         <Image
-                            src="/logo.png"
+                            src="/newlogo.png"
                             alt="VIROS Logo"
-                            width={40}
-                            height={40}
-                            className="object-contain bg-white p-1 rounded-md"
+                            width={180}
+                            height={52}
+                            className={`h-8 w-auto object-contain ${collapsed ? "lg:hidden" : ""}`}
+                            priority
                         />
-                        <span className="font-bold text-lg">VIROS365</span>
+                        {collapsed && (
+                            <Image
+                                src="/logo.png"
+                                alt="VIROS Logo"
+                                width={36}
+                                height={36}
+                                className="hidden lg:block h-8 w-8 object-contain"
+                                priority
+                            />
+                        )}
                     </Link>
-                    <button onClick={onClose} className="lg:hidden text-white/60 hover:text-white">
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close navigation menu"
+                        className="lg:hidden p-1 rounded-[6px] text-[#262626] hover:text-black hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                    >
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <nav className="admin-sidebar-scroll h-[calc(100vh-80px)] space-y-1 overflow-y-auto p-4 pr-2">
+                <nav
+                    onScroll={() => {
+                        if (flyout) setFlyout(null);
+                    }}
+                    className="relative z-10 flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto overflow-x-hidden admin-sidebar-scroll"
+                >
                     {menuItems.map((item) => {
-                        if (!item.subItems) {
+                        const activeSubHref = "subItems" in item && item.subItems
+                            ? pickActiveSubHref(pathname, item.subItems)
+                            : null;
+                        const isItemActive = item.href ? isActive(item.href) : activeSubHref !== null;
+
+                        if (!("subItems" in item) || !item.subItems) {
                             return (
                                 <Link
                                     key={item.title}
-                                    href={item.href}
-                                    onClick={onClose}
-                                    className={`
-                                        flex items-center space-x-3 px-4 py-3 rounded-md
-                                        transition-all duration-200
-                                        ${isActive(item.href)
-                                            ? "bg-[#06b6d4] text-white shadow-lg"
-                                            : "text-white/70 hover:bg-white/10 hover:text-white"}
-                                    `}
+                                    href={item.href!}
+                                    onClick={() => {
+                                        setFlyout(null);
+                                        onClose();
+                                    }}
+                                    title={collapsed ? item.title : undefined}
+                                    aria-label={item.title}
+                                    className={`flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-[13px] transition-all duration-200 ${
+                                        collapsed ? "lg:justify-center lg:px-0" : ""
+                                    } ${
+                                        isItemActive
+                                            ? "bg-[#0078D4] text-white shadow-sm"
+                                            : "text-white/75 hover:bg-white/10 hover:text-white"
+                                    }`}
                                 >
-                                    {item.icon}
-                                    <span className="font-medium">{item.title}</span>
+                                    <span className="shrink-0">{item.icon}</span>
+                                    <span className={`font-medium truncate ${collapsed ? "lg:hidden" : ""}`}>
+                                        {item.title}
+                                    </span>
                                 </Link>
                             );
                         }
 
-                        const sectionOpen = openSections.includes(item.title);
-                        const sectionActive = isSectionActive(item.subItems);
+                        const sectionOpen = openSection === item.title;
 
                         return (
                             <div key={item.title}>
                                 <button
-                                    onClick={() => toggleSection(item.title)}
-                                    className={`
-                                        w-full flex items-center justify-between px-4 py-3 rounded-md
-                                        transition-all duration-200
-                                        ${sectionActive
-                                            ? "bg-[#06b6d4] text-white shadow-lg"
-                                            : "text-white/70 hover:bg-white/10 hover:text-white"}
-                                    `}
+                                    type="button"
+                                    onClick={(e) => toggleSection(item.title, item.subItems.length, e)}
+                                    title={collapsed ? item.title : undefined}
+                                    aria-label={item.title}
+                                    aria-expanded={collapsed ? activeFlyout?.title === item.title : sectionOpen}
+                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-[6px] text-[13px] transition-all duration-200 cursor-pointer ${
+                                        collapsed ? "lg:justify-center lg:px-0" : ""
+                                    } ${
+                                        isItemActive || activeFlyout?.title === item.title
+                                            ? "bg-[#0078D4] text-white shadow-sm"
+                                            : "text-white/75 hover:bg-white/10 hover:text-white"
+                                    }`}
                                 >
-                                    <div className="flex items-center space-x-3">
-                                        {item.icon}
-                                        <span className="font-medium">{item.title}</span>
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                        <span className="shrink-0">{item.icon}</span>
+                                        <span className={`font-medium truncate ${collapsed ? "lg:hidden" : ""}`}>
+                                            {item.title}
+                                        </span>
                                     </div>
-                                    <svg
-                                        className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-in-out motion-reduce:transition-none ${sectionOpen ? "rotate-180" : ""}`}
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                    </svg>
+                                    <ChevronDown
+                                        className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
+                                            sectionOpen ? "rotate-180" : ""
+                                        } ${collapsed ? "lg:hidden" : ""}`}
+                                    />
                                 </button>
 
                                 <div
-                                    className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${sectionOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                                        }`}
+                                    className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${
+                                        sectionOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                                    } ${collapsed ? "lg:hidden" : ""}`}
                                 >
                                     <div className="min-h-0 overflow-hidden">
-                                        <div className="ml-4 mt-1 space-y-1 pb-0.5">
+                                        <div className="ml-3 pl-2.5 border-l border-white/15 mt-0.5 space-y-0.5 pb-0.5">
                                             {item.subItems.map((sub) => {
-                                                const activeHref = pickActiveSubHref(pathname, item.subItems);
-                                                const subIsActive = activeHref === sub.href;
+                                                const subActive = activeSubHref === sub.href;
                                                 return (
                                                     <Link
-                                                        key={sub.title}
+                                                        key={sub.href}
                                                         href={sub.href}
                                                         onClick={onClose}
-                                                        className={`
-                                                    flex items-center space-x-3 px-4 py-2 rounded-md
-                                                    transition-colors duration-200
-                                                    ${subIsActive
-                                                                ? "bg-[#06b6d4] text-white shadow-lg"
-                                                                : "text-[#ffffff]/60 hover:bg-white/10 hover:text-white"}
-                                                `}
+                                                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-[5px] text-[12.5px] transition-colors duration-150 ${
+                                                            subActive
+                                                                ? "bg-[#0078D4] text-white font-medium shadow-xs"
+                                                                : "text-white/65 hover:bg-white/10 hover:text-white"
+                                                        }`}
                                                     >
                                                         {sub.icon}
-                                                        <span className="text-sm">{sub.title}</span>
+                                                        <span>{sub.title}</span>
                                                     </Link>
                                                 );
                                             })}
@@ -522,80 +594,101 @@ export default function EmployeeSidebar({
                     })}
 
                     {/* DYNAMIC GRANTED ADMIN MODULES */}
+                    {dynamicGrantedItems.length > 0 && (
+                        <>
+                            <div className={`pt-2.5 pb-1 px-2.5 ${collapsed ? "lg:hidden" : ""}`}>
+                                <p className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8]/80">
+                                    Granted Access
+                                </p>
+                            </div>
+                            <div className={`hidden ${collapsed ? "lg:block" : ""} my-2 border-t border-white/10`} />
+                        </>
+                    )}
+
                     {dynamicGrantedItems.map((item) => {
                         if (item.type === "single") {
+                            const itemActive = isActive(item.href);
                             return (
                                 <Link
                                     key={item.title}
                                     href={item.href}
-                                    onClick={onClose}
-                                    className={`
-                                        flex items-center space-x-3 px-4 py-3 rounded-md
-                                        transition-all duration-200
-                                        ${isActive(item.href)
-                                            ? "bg-[#06b6d4] text-white shadow-lg"
-                                            : "text-white/70 hover:bg-white/10 hover:text-white"}
-                                    `}
+                                    onClick={() => {
+                                        setFlyout(null);
+                                        onClose();
+                                    }}
+                                    title={collapsed ? item.title : undefined}
+                                    aria-label={item.title}
+                                    className={`flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-[13px] transition-all duration-200 ${
+                                        collapsed ? "lg:justify-center lg:px-0" : ""
+                                    } ${
+                                        itemActive
+                                            ? "bg-[#0078D4] text-white shadow-sm"
+                                            : "text-white/75 hover:bg-white/10 hover:text-white"
+                                    }`}
                                 >
-                                    {item.icon}
-                                    <span className="font-medium">{item.title}</span>
+                                    <span className="shrink-0">{item.icon}</span>
+                                    <span className={`font-medium truncate ${collapsed ? "lg:hidden" : ""}`}>
+                                        {item.title}
+                                    </span>
                                 </Link>
                             );
                         }
 
-                        const sectionOpen = openSections.includes(item.title);
-                        const sectionActive = isSectionActive(item.subItems);
+                        const activeSubHref = pickActiveSubHref(pathname, item.subItems);
+                        const sectionOpen = openSection === item.title;
+                        const sectionActive = activeSubHref !== null;
 
                         return (
                             <div key={item.title}>
                                 <button
-                                    onClick={() => toggleSection(item.title)}
-                                    className={`
-                                        w-full flex items-center justify-between px-4 py-3 rounded-md
-                                        transition-all duration-200
-                                        ${sectionActive
-                                            ? "bg-[#06b6d4] text-white shadow-lg"
-                                            : "text-white/70 hover:bg-white/10 hover:text-white"}
-                                    `}
+                                    type="button"
+                                    onClick={(e) => toggleSection(item.title, item.subItems.length, e)}
+                                    title={collapsed ? item.title : undefined}
+                                    aria-label={item.title}
+                                    aria-expanded={collapsed ? activeFlyout?.title === item.title : sectionOpen}
+                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-[6px] text-[13px] transition-all duration-200 cursor-pointer ${
+                                        collapsed ? "lg:justify-center lg:px-0" : ""
+                                    } ${
+                                        sectionActive || activeFlyout?.title === item.title
+                                            ? "bg-[#0078D4] text-white shadow-sm"
+                                            : "text-white/75 hover:bg-white/10 hover:text-white"
+                                    }`}
                                 >
-                                    <div className="flex items-center space-x-3">
-                                        {item.icon}
-                                        <span className="font-medium">{item.title}</span>
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                        <span className="shrink-0">{item.icon}</span>
+                                        <span className={`font-medium truncate ${collapsed ? "lg:hidden" : ""}`}>
+                                            {item.title}
+                                        </span>
                                     </div>
-                                    <svg
-                                        className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-in-out motion-reduce:transition-none ${sectionOpen ? "rotate-180" : ""}`}
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                    </svg>
+                                    <ChevronDown
+                                        className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
+                                            sectionOpen ? "rotate-180" : ""
+                                        } ${collapsed ? "lg:hidden" : ""}`}
+                                    />
                                 </button>
 
                                 <div
-                                    className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${sectionOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                                        }`}
+                                    className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${
+                                        sectionOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                                    } ${collapsed ? "lg:hidden" : ""}`}
                                 >
                                     <div className="min-h-0 overflow-hidden">
-                                        <div className="ml-4 mt-1 space-y-1 pb-0.5">
+                                        <div className="ml-3 pl-2.5 border-l border-white/15 mt-0.5 space-y-0.5 pb-0.5">
                                             {item.subItems.map((sub) => {
-                                                const activeHref = pickActiveSubHref(pathname, item.subItems);
-                                                const subIsActive = activeHref === sub.href;
+                                                const subActive = activeSubHref === sub.href;
                                                 return (
                                                     <Link
                                                         key={sub.title}
                                                         href={sub.href}
                                                         onClick={onClose}
-                                                        className={`
-                                                            flex items-center space-x-3 px-4 py-2 rounded-md
-                                                            transition-colors duration-200
-                                                            ${subIsActive
-                                                                ? "bg-[#06b6d4] text-white shadow-lg"
-                                                                : "text-white/60 hover:bg-white/10 hover:text-white"}
-                                                        `}
+                                                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-[5px] text-[12.5px] transition-colors duration-150 ${
+                                                            subActive
+                                                                ? "bg-[#0078D4] text-white font-medium shadow-xs"
+                                                                : "text-white/65 hover:bg-white/10 hover:text-white"
+                                                        }`}
                                                     >
                                                         {sub.icon}
-                                                        <span className="text-sm">{sub.title}</span>
+                                                        <span>{sub.title}</span>
                                                     </Link>
                                                 );
                                             })}
@@ -606,7 +699,67 @@ export default function EmployeeSidebar({
                         );
                     })}
                 </nav>
+
+                {/* Bottom Collapse Toggle (desktop lg+) */}
+                <div className="hidden lg:block relative z-10 p-2.5 border-t border-white/10 bg-[#04163b]/90">
+                    <button
+                        type="button"
+                        onClick={handleToggleCollapse}
+                        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        className={`flex w-full items-center px-3 py-1.5 rounded-[6px] text-xs font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer ${
+                            collapsed ? "justify-center px-0" : "justify-between"
+                        }`}
+                    >
+                        <span className="flex items-center gap-2">
+                            {collapsed ? (
+                                <PanelLeftOpen className="w-4 h-4 text-[#38bdf8] shrink-0" />
+                            ) : (
+                                <PanelLeftClose className="w-4 h-4 text-[#38bdf8] shrink-0" />
+                            )}
+                            <span className={collapsed ? "hidden" : ""}>Collapse Sidebar</span>
+                        </span>
+                    </button>
+                </div>
             </aside>
+
+            {/* Collapsed Icon-Rail Floating Sub-Menu Popover (desktop lg+) */}
+            {activeFlyout && activeFlyoutItem?.subItems && (
+                <div
+                    ref={flyoutRef}
+                    style={{ top: activeFlyout.top }}
+                    className="hidden lg:block fixed left-[74px] z-[60] w-56 max-h-[calc(100vh-24px)] overflow-y-auto rounded-[8px] bg-[#04163b] text-white border border-white/15 shadow-2xl"
+                >
+                    <div className="px-3.5 py-2.5 border-b border-white/10 bg-white/[0.04] flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            {activeFlyoutItem.title}
+                        </span>
+                    </div>
+                    <div className="p-1.5 space-y-0.5">
+                        {activeFlyoutItem.subItems.map((sub) => {
+                            const subActive = activeFlyoutSubHref === sub.href;
+                            return (
+                                <Link
+                                    key={sub.href}
+                                    href={sub.href}
+                                    onClick={() => {
+                                        setFlyout(null);
+                                        onClose();
+                                    }}
+                                    className={`flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-[13px] transition-colors ${
+                                        subActive
+                                            ? "bg-[#0078D4] text-white font-medium shadow-xs"
+                                            : "text-white/80 hover:bg-white/10 hover:text-white"
+                                    }`}
+                                >
+                                    <span className="shrink-0">{sub.icon}</span>
+                                    <span className="truncate">{sub.title}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
         </>
     );
 }

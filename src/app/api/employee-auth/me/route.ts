@@ -50,18 +50,22 @@ export async function GET() {
     }
 
     let name = (decoded.name ?? "").trim();
+    let profilePhotoUrl = "";
+
+    const [rows] = await pool.query<RowDataPacket[]>(
+        `SELECT e.full_name, e.profile_photo_url
+         FROM admin_employee_access ea
+         LEFT JOIN admin_employees e ON e.employee_id = ea.employee_id
+         WHERE ea.employee_id = ?
+         LIMIT 1`,
+        [decoded.employeeId],
+    );
 
     if (!name) {
-        const [rows] = await pool.query<RowDataPacket[]>(
-            `SELECT e.full_name
-             FROM admin_employee_access ea
-             LEFT JOIN admin_employees e ON e.employee_id = ea.employee_id
-             WHERE ea.employee_id = ?
-             LIMIT 1`,
-            [decoded.employeeId],
-        );
         name = typeof rows[0]?.full_name === "string" ? rows[0].full_name.trim() : "";
     }
+    profilePhotoUrl =
+        typeof rows[0]?.profile_photo_url === "string" ? rows[0].profile_photo_url.trim() : "";
 
     return NextResponse.json({
         role: "employee",
@@ -69,5 +73,6 @@ export async function GET() {
         employeeId: decoded.employeeId,
         email: decoded.email ?? "",
         name,
+        profilePhotoUrl,
     });
 }

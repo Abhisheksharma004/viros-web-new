@@ -91,7 +91,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
+        <div className="min-h-screen bg-[#F9F7F1] text-black pb-16 antialiased overflow-x-clip">
             {toast && (
                 <Toast
                     message={toast.message}
@@ -100,48 +100,49 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                 />
             )}
 
-            {/* FULL WIDTH TOP BAR */}
-            <div className="bg-white border-b border-slate-200 py-6">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            {/* Deep Blue Surface Header Bar */}
+            <div className="bg-[#04163b] text-white py-8 sm:py-12 relative overflow-hidden">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(0,120,212,0.28),transparent_55%)] pointer-events-none" />
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 relative z-10">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                         <div>
                             <Link
                                 href="/careers"
-                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-[#06124f] transition-colors mb-2"
+                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-normal text-white/75 hover:text-white transition-colors mb-3"
                             >
                                 <ArrowLeft className="w-4 h-4" /> Back to Careers
                             </Link>
-                            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#06124f]">
+                            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-light text-white tracking-tight">
                                 {job.title}
                             </h1>
-                            <div className="flex flex-wrap items-center gap-2 mt-2">
-                                <span className="px-3 py-0.5 rounded-full text-xs font-bold bg-[#06b6d4]/10 text-[#06124f] border border-[#06b6d4]/20">
+                            <div className="flex flex-wrap items-center gap-2 mt-3">
+                                <span className="px-3 py-1 rounded-full text-xs font-medium bg-[#0078D4]/25 text-[#38bdf8] border border-[#0078D4]/40">
                                     {job.department}
                                 </span>
-                                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                                <span className="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white/90">
                                     {job.type}
                                 </span>
-                                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
-                                    📍 {job.location}
+                                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white/90">
+                                    <MapPin className="w-3.5 h-3.5 text-[#38bdf8]" /> {job.location}
                                 </span>
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-3 shrink-0">
+                        <div className="grid grid-cols-2 sm:flex items-center gap-3 shrink-0">
                             <button
                                 type="button"
                                 onClick={handleShare}
-                                className="px-4 py-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer"
+                                className="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer"
                             >
-                                <Share2 className="w-4 h-4 text-slate-500" />
+                                <Share2 className="w-4 h-4 text-[#38bdf8]" />
                                 {copied ? "Link Copied!" : "Share"}
                             </button>
                             <Link
                                 href={`/careers/${job.id}/apply`}
-                                className="px-6 py-2.5 rounded-lg bg-[#06124f] hover:bg-[#06b6d4] text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shadow-xs hover:scale-[1.01] active:scale-95"
+                                className="min-h-[44px] px-5 sm:px-6 py-2.5 rounded-full bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-white text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2"
                             >
                                 <Send className="w-4 h-4" />
-                                Apply for this Position
+                                Apply Now
                             </Link>
                         </div>
                     </div>
@@ -149,13 +150,13 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
             </div>
 
             {/* FULL PAGE TWO-COLUMN LAYOUT */}
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <main className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-8 sm:py-12">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
                     {/* LEFT COLUMN: ROLE SPECIFICATIONS & QUICK APPLY (4 COLS) */}
                     <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
                         {/* Highlights Card */}
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-                            <h2 className="text-base font-bold text-[#06124f] mb-4 pb-3 border-b border-slate-100">
+                        <div className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-6">
+                            <h2 className="text-base font-medium text-black mb-4 pb-3 border-b border-gray-100">
                                 Job Snapshot
                             </h2>
 
@@ -192,10 +193,10 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                                 </div>
                             </div>
 
-                            <div className="mt-6 pt-4 border-t border-slate-100">
+                            <div className="mt-6 pt-4 border-t border-gray-100">
                                 <Link
                                     href={`/careers/${job.id}/apply`}
-                                    className="w-full py-3 rounded-lg text-sm font-bold text-white bg-[#06124f] hover:bg-[#06b6d4] transition-all flex items-center justify-center gap-2 shadow-xs"
+                                    className="w-full min-h-[44px] py-2.5 rounded-full text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                                 >
                                     <Send className="w-4 h-4" />
                                     Apply for this Position
@@ -204,9 +205,9 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                         </div>
 
                         {/* Quick Viros Perks Snapshot */}
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-3">
-                            <h3 className="text-sm font-bold text-[#06124f] flex items-center gap-1.5">
-                                <Sparkles className="w-4 h-4 text-[#06b6d4]" /> Why Work at Viros?
+                        <div className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-6 space-y-3">
+                            <h3 className="text-sm font-medium text-black flex items-center gap-1.5">
+                                <Sparkles className="w-4 h-4 text-[#0078D4]" /> Why Work at Viros?
                             </h3>
                             <ul className="space-y-2.5 text-xs text-slate-600">
                                 <li className="flex items-start gap-2">
@@ -228,19 +229,19 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                     {/* RIGHT COLUMN: DETAILED ROLE SPECIFICATIONS (8 COLS) */}
                     <div className="lg:col-span-8 space-y-6">
                         {/* 1. Overview */}
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-                            <h2 className="text-sm font-bold text-[#06124f] uppercase tracking-wider mb-3">
+                        <div className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-6 sm:p-8">
+                            <h2 className="text-xs font-semibold text-[#0078D4] uppercase tracking-widest mb-3">
                                 1. Role Overview
                             </h2>
-                            <p className="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            <p className="text-[#262626] text-sm sm:text-base font-light leading-relaxed">
                                 {job.summary}
                             </p>
 
                             {/* Tags */}
                             {job.tags.length > 0 && (
-                                <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-slate-100">
+                                <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-100">
                                     {job.tags.map((tag, idx) => (
-                                        <span key={idx} className="px-2.5 py-1 rounded text-xs bg-slate-100 text-slate-700 font-medium">
+                                        <span key={idx} className="px-3 py-1 rounded-full text-xs bg-[#F5F5F7] text-[#424242] font-medium">
                                             #{tag}
                                         </span>
                                     ))}
@@ -249,14 +250,14 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                         </div>
 
                         {/* 2. Responsibilities */}
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-                            <h2 className="text-sm font-bold text-[#06124f] uppercase tracking-wider mb-4">
+                        <div className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-6 sm:p-8">
+                            <h2 className="text-xs font-semibold text-[#0078D4] uppercase tracking-widest mb-4">
                                 2. Key Responsibilities
                             </h2>
                             <ul className="space-y-3">
                                 {job.responsibilities.map((item, idx) => (
-                                    <li key={idx} className="flex items-start gap-3 text-sm sm:text-base text-slate-700">
-                                        <Check className="w-5 h-5 text-[#06b6d4] shrink-0 mt-0.5" />
+                                    <li key={idx} className="flex items-start gap-3 text-sm sm:text-base font-light text-[#262626]">
+                                        <Check className="w-5 h-5 text-[#0078D4] shrink-0 mt-0.5" />
                                         <span>{item}</span>
                                     </li>
                                 ))}
@@ -264,14 +265,14 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                         </div>
 
                         {/* 3. Requirements */}
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-                            <h2 className="text-sm font-bold text-[#06124f] uppercase tracking-wider mb-4">
-                                3. Candidate Requirements & Qualifications
+                        <div className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-6 sm:p-8">
+                            <h2 className="text-xs font-semibold text-[#0078D4] uppercase tracking-widest mb-4">
+                                3. Candidate Requirements &amp; Qualifications
                             </h2>
                             <ul className="space-y-3">
                                 {job.requirements.map((item, idx) => (
-                                    <li key={idx} className="flex items-start gap-3 text-sm sm:text-base text-slate-700">
-                                        <Check className="w-5 h-5 text-[#06b6d4] shrink-0 mt-0.5" />
+                                    <li key={idx} className="flex items-start gap-3 text-sm sm:text-base font-light text-[#262626]">
+                                        <Check className="w-5 h-5 text-[#0078D4] shrink-0 mt-0.5" />
                                         <span>{item}</span>
                                     </li>
                                 ))}
@@ -280,14 +281,14 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
 
                         {/* 4. Nice to have */}
                         {job.niceToHave.length > 0 && (
-                            <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-                                <h2 className="text-sm font-bold text-[#06124f] uppercase tracking-wider mb-4">
+                            <div className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-6 sm:p-8">
+                                <h2 className="text-xs font-semibold text-[#0078D4] uppercase tracking-widest mb-4">
                                     4. Preferred / Nice to Have
                                 </h2>
                                 <ul className="space-y-3">
                                     {job.niceToHave.map((item, idx) => (
-                                        <li key={idx} className="flex items-start gap-3 text-sm sm:text-base text-slate-700">
-                                            <Sparkles className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                                        <li key={idx} className="flex items-start gap-3 text-sm sm:text-base font-light text-[#262626]">
+                                            <Sparkles className="w-5 h-5 text-[#0078D4] shrink-0 mt-0.5" />
                                             <span>{item}</span>
                                         </li>
                                     ))}
@@ -296,47 +297,48 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                         )}
 
                         {/* 5. What We Offer */}
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-                            <h2 className="text-sm font-bold text-[#06124f] uppercase tracking-wider mb-4">
+                        <div className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-6 sm:p-8">
+                            <h2 className="text-xs font-semibold text-[#0078D4] uppercase tracking-widest mb-4">
                                 5. What We Offer
                             </h2>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
-                                    <TrendingUp className="w-5 h-5 text-[#06b6d4] mb-2" />
-                                    <h4 className="font-bold text-xs text-[#06124f]">Career Growth</h4>
-                                    <p className="text-xs text-slate-600 mt-1">Clear appraisal tracks and continuous advancement.</p>
+                                <div className="p-4 rounded-[14px] bg-[#F5F5F7] border border-gray-200/60">
+                                    <TrendingUp className="w-5 h-5 text-[#0078D4] mb-2" />
+                                    <h4 className="font-medium text-sm text-black">Career Growth</h4>
+                                    <p className="text-xs font-light text-[#424242] mt-1">Clear appraisal tracks and continuous advancement.</p>
                                 </div>
-                                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
-                                    <HeartPulse className="w-5 h-5 text-[#06b6d4] mb-2" />
-                                    <h4 className="font-bold text-xs text-[#06124f]">Health & Wellness</h4>
-                                    <p className="text-xs text-slate-600 mt-1">Medical coverage for employees and family members.</p>
+                                <div className="p-4 rounded-[14px] bg-[#F5F5F7] border border-gray-200/60">
+                                    <HeartPulse className="w-5 h-5 text-[#0078D4] mb-2" />
+                                    <h4 className="font-medium text-sm text-black">Health &amp; Wellness</h4>
+                                    <p className="text-xs font-light text-[#424242] mt-1">Medical coverage for employees and family members.</p>
                                 </div>
-                                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
-                                    <GraduationCap className="w-5 h-5 text-[#06b6d4] mb-2" />
-                                    <h4 className="font-bold text-xs text-[#06124f]">OEM Certifications</h4>
-                                    <p className="text-xs text-slate-600 mt-1">Zebra, Honeywell & barcode engineering training.</p>
+                                <div className="p-4 rounded-[14px] bg-[#F5F5F7] border border-gray-200/60">
+                                    <GraduationCap className="w-5 h-5 text-[#0078D4] mb-2" />
+                                    <h4 className="font-medium text-sm text-black">OEM Certifications</h4>
+                                    <p className="text-xs font-light text-[#424242] mt-1">Zebra, Honeywell &amp; barcode engineering training.</p>
                                 </div>
-                                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
-                                    <Laptop className="w-5 h-5 text-[#06b6d4] mb-2" />
-                                    <h4 className="font-bold text-xs text-[#06124f]">Workstation & Lab Equipment</h4>
-                                    <p className="text-xs text-slate-600 mt-1">High-performance laptops, scanners, and testing labs.</p>
+                                <div className="p-4 rounded-[14px] bg-[#F5F5F7] border border-gray-200/60">
+                                    <Laptop className="w-5 h-5 text-[#0078D4] mb-2" />
+                                    <h4 className="font-medium text-sm text-black">Workstation &amp; Lab Equipment</h4>
+                                    <p className="text-xs font-light text-[#424242] mt-1">High-performance laptops, scanners, and testing labs.</p>
                                 </div>
                             </div>
                         </div>
 
                         {/* Bottom Full Banner Apply */}
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
-                                <h3 className="text-base font-bold text-[#06124f]">
+                        <div className="bg-[#04163b] text-white rounded-[16px] sm:rounded-[20px] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
+                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.28),transparent_55%)] pointer-events-none" />
+                            <div className="relative z-10">
+                                <h3 className="text-lg sm:text-xl font-light text-white">
                                     Ready to apply for this role?
                                 </h3>
-                                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                                <p className="text-xs sm:text-sm font-light text-white/75 mt-1">
                                     Submit your resume and contact details to get in touch with our HR team.
                                 </p>
                             </div>
                             <Link
                                 href={`/careers/${job.id}/apply`}
-                                className="px-6 py-3 rounded-lg text-sm font-semibold text-white bg-[#06124f] hover:bg-[#06b6d4] transition-colors shrink-0 flex items-center justify-center gap-2"
+                                className="relative z-10 min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-full text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] transition-all shrink-0 flex items-center justify-center gap-2"
                             >
                                 <Send className="w-4 h-4" />
                                 Apply for this Position

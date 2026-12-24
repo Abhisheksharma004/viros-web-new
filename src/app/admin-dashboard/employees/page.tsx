@@ -1,7 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Check, Eye, Loader2, Pencil, Trash2, X } from "lucide-react";
+import {
+    AlertTriangle,
+    CalendarClock,
+    Check,
+    Eye,
+    Loader2,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+    UserCheck,
+    UserPlus,
+    Users,
+    X,
+} from "lucide-react";
 import Toast from "@/components/Toast";
 import { useModulePermission } from "@/context/ModulePermissionContext";
 
@@ -27,6 +41,7 @@ type EmployeeApiListRow = {
     department: string | null;
     official_email: string | null;
     employee_status: string;
+    profile_photo_url?: string | null;
     created_at: string;
 };
 
@@ -38,6 +53,7 @@ type EmployeeRow = {
     department: string;
     email: string;
     status: string;
+    profilePhotoUrl: string;
     createdAt: string;
 };
 
@@ -50,6 +66,7 @@ function mapEmployeeApiRow(row: EmployeeApiListRow): EmployeeRow {
         department: row.department ?? "",
         email: row.official_email ?? "",
         status: row.employee_status,
+        profilePhotoUrl: typeof row.profile_photo_url === "string" ? row.profile_photo_url.trim() : "",
         createdAt: row.created_at,
     };
 }
@@ -134,7 +151,6 @@ type FormField = {
 type FormSection = {
     title: string;
     subtitle: string;
-    icon: string;
     fields: FormField[];
 };
 
@@ -142,7 +158,6 @@ const formSections: FormSection[] = [
     {
         title: "Employee Basic Details",
         subtitle: "Employee personal and identity overview.",
-        icon: "👤",
         fields: [
             { name: "employeeId", label: "Employee ID", type: "text", required: true },
             { name: "fullName", label: "Full Name", type: "text", required: true },
@@ -158,7 +173,6 @@ const formSections: FormSection[] = [
     {
         title: "Contact Details",
         subtitle: "Personal and official contact numbers, email and address.",
-        icon: "☎️",
         fields: [
             { name: "personalMobileNumber", label: "Personal Mobile Number", type: "tel", required: true },
             { name: "officialMobileNumber", label: "Official Mobile Number", type: "tel", required: true },
@@ -171,7 +185,6 @@ const formSections: FormSection[] = [
     {
         title: "Parent / Family Details",
         subtitle: "Family contact and guardian information.",
-        icon: "👪",
         fields: [
             { name: "parentName", label: "Parent Name", type: "text" },
             { name: "parentMobileNumber", label: "Parent Mobile Number", type: "tel" },
@@ -182,7 +195,6 @@ const formSections: FormSection[] = [
     {
         title: "Higher Education Details",
         subtitle: "Highest post-secondary qualification, institution and results.",
-        icon: "🎓",
         fields: [
             {
                 name: "higherEducationQualification",
@@ -209,7 +221,6 @@ const formSections: FormSection[] = [
     {
         title: "Job / Company Details",
         subtitle: "Department, role and employment details.",
-        icon: "🏢",
         fields: [
             { name: "department", label: "Department", type: "department", required: true },
             { name: "role", label: "Designation/Role", type: "role", required: true },
@@ -226,7 +237,6 @@ const formSections: FormSection[] = [
     {
         title: "Previous Employment Details",
         subtitle: "Previous company and reference details.",
-        icon: "💼",
         fields: [
             { name: "previousCompanyName", label: "Previous Company Name", type: "text" },
             { name: "previousDesignation", label: "Previous Designation", type: "text" },
@@ -242,7 +252,6 @@ const formSections: FormSection[] = [
     {
         title: "Identity & Government Details",
         subtitle: "Government IDs and employee statutory numbers.",
-        icon: "🪪",
         fields: [
             { name: "aadhaarNumber", label: "Aadhaar Number", type: "text" },
             { name: "panNumber", label: "PAN Number", type: "text" },
@@ -257,7 +266,6 @@ const formSections: FormSection[] = [
     {
         title: "Bank Details",
         subtitle: "Salary payment bank account information.",
-        icon: "🏦",
         fields: [
             { name: "bankName", label: "Bank Name", type: "text" },
             { name: "bankBranchName", label: "Branch Name", type: "text" },
@@ -269,29 +277,32 @@ const formSections: FormSection[] = [
     },
 ];
 
-function EmployeeStatusViewBadge({ status }: { status: string }) {
+function EmployeeStatusBadge({ status }: { status: string }) {
     const trimmed = status.trim();
     const isActive = trimmed === "Active";
     const isOnLeave = trimmed === "On Leave";
     const isResigned = trimmed === "Resigned";
     const isInactive = trimmed === "Inactive";
     const tone = isActive
-        ? "bg-green-50 text-green-800 ring-1 ring-green-600/15"
+        ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
         : isOnLeave
-            ? "bg-amber-50 text-amber-800 ring-1 ring-amber-600/15"
+            ? "bg-amber-50 text-amber-700 border-amber-200/70"
             : isResigned
-                ? "bg-rose-50 text-rose-700 ring-1 ring-rose-600/20"
+                ? "bg-rose-50 text-rose-700 border-rose-200/70"
                 : isInactive
-                    ? "bg-gray-100 text-gray-700 ring-1 ring-gray-200"
-                    : "bg-blue-50 text-blue-800 ring-1 ring-blue-600/15";
+                    ? "bg-gray-100 text-[#616161] border-gray-200"
+                    : "bg-sky-50 text-sky-700 border-sky-200/70";
 
     return (
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
-            {isActive ? <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
+        <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${tone}`}>
+            {isActive ? <Check className="h-3 w-3 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
             {trimmed || "—"}
         </span>
     );
 }
+
+const INPUT_CLASS =
+    "w-full px-3.5 py-2 rounded-[10px] border border-gray-300 bg-white text-sm text-[#1a1a1a] placeholder:text-gray-400 outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 disabled:cursor-not-allowed disabled:bg-[#F5F5F7] transition-all";
 
 export default function AdminEmployeesPage() {
     const { write: canWrite, delete: canDelete, admin: isAdmin } = useModulePermission();
@@ -300,6 +311,8 @@ export default function AdminEmployeesPage() {
     const [isViewOnly, setIsViewOnly] = useState(false);
     const [actionBusy, setActionBusy] = useState<RowActionBusy>(null);
     const [employeesData, setEmployeesData] = useState<EmployeeRow[]>([]);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [statusFilter, setStatusFilter] = useState("All");
     const [formValues, setFormValues] = useState(initialFormState);
     const [departments, setDepartments] = useState<DepartmentApiRow[]>([]);
     const [roles, setRoles] = useState<RoleApiRow[]>([]);
@@ -315,6 +328,21 @@ export default function AdminEmployeesPage() {
         [roles, formValues.department],
     );
 
+    const filteredEmployees = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return employeesData.filter((emp) => {
+            if (statusFilter !== "All" && emp.status !== statusFilter) return false;
+            if (!q) return true;
+            return (
+                emp.name.toLowerCase().includes(q) ||
+                emp.employeeId.toLowerCase().includes(q) ||
+                emp.role.toLowerCase().includes(q) ||
+                emp.department.toLowerCase().includes(q) ||
+                emp.email.toLowerCase().includes(q)
+            );
+        });
+    }, [employeesData, searchQuery, statusFilter]);
+
     const employeeStats = useMemo(() => {
         const total = employeesData.length;
         const active = employeesData.filter((e) => e.status === "Active").length;
@@ -327,10 +355,10 @@ export default function AdminEmployeesPage() {
             return !Number.isNaN(d.getTime()) && d >= startOfMonth;
         }).length;
         return [
-            { label: "Total Employees", value: String(total), tone: "text-[#0a2a5e]" },
-            { label: "Active", value: String(active), tone: "text-green-600" },
-            { label: "On Leave", value: String(onLeave), tone: "text-amber-600" },
-            { label: "New This Month", value: String(newThisMonth), tone: "text-[#06b6d4]" },
+            { label: "Total Employees", value: String(total), icon: Users, iconTone: "bg-[#0078D4]/10 text-[#0078D4]" },
+            { label: "Active", value: String(active), icon: UserCheck, iconTone: "bg-emerald-50 text-emerald-600" },
+            { label: "On Leave", value: String(onLeave), icon: CalendarClock, iconTone: "bg-amber-50 text-amber-600" },
+            { label: "New This Month", value: String(newThisMonth), icon: UserPlus, iconTone: "bg-[#0078D4]/10 text-[#0078D4]" },
         ];
     }, [employeesData]);
 
@@ -339,8 +367,6 @@ export default function AdminEmployeesPage() {
 
         const loadMeta = async () => {
             try {
-                setIsMetaLoading(true);
-
                 const [departmentsResp, rolesResp] = await Promise.all([
                     fetch("/api/admin/departments"),
                     fetch("/api/admin/roles"),
@@ -362,7 +388,7 @@ export default function AdminEmployeesPage() {
             }
         };
 
-        loadMeta();
+        void loadMeta();
 
         return () => {
             active = false;
@@ -374,8 +400,6 @@ export default function AdminEmployeesPage() {
 
         const loadEmployees = async () => {
             try {
-                setEmployeesLoadError("");
-                setIsEmployeesLoading(true);
                 const response = await fetch("/api/admin/employees", { cache: "no-store" });
                 if (!response.ok) {
                     throw new Error("Failed to fetch employees");
@@ -384,6 +408,7 @@ export default function AdminEmployeesPage() {
                 if (!active) return;
                 const mapped = Array.isArray(rows) ? rows.map(mapEmployeeApiRow) : [];
                 setEmployeesData(mapped);
+                setEmployeesLoadError("");
             } catch (error) {
                 console.error("Failed to load employees", error);
                 if (active) {
@@ -397,7 +422,7 @@ export default function AdminEmployeesPage() {
             }
         };
 
-        loadEmployees();
+        void loadEmployees();
 
         return () => {
             active = false;
@@ -553,10 +578,6 @@ export default function AdminEmployeesPage() {
         resetForm();
     };
 
-    const inputClassName =
-        "w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] disabled:cursor-not-allowed disabled:bg-gray-50 placeholder:text-gray-400";
-    const selectClassName = `${inputClassName} bg-white`;
-
     const renderField = (field: FormField) => {
         const value = formValues[field.name];
         const isSideBySideAddress =
@@ -565,11 +586,8 @@ export default function AdminEmployeesPage() {
         const textareaColSpan = field.type === "textarea" && !isSideBySideAddress ? "sm:col-span-2" : "";
 
         return (
-            <div
-                key={field.name}
-                className={textareaColSpan}
-            >
-                <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+            <div key={field.name} className={textareaColSpan}>
+                <label className="mb-1 block text-xs font-semibold text-[#262626]">
                     {field.label}
                     {field.required && <span className="ml-1 text-red-500">*</span>}
                 </label>
@@ -580,16 +598,16 @@ export default function AdminEmployeesPage() {
                         placeholder={field.label}
                         value={value}
                         onChange={handleInputChange}
-                        rows={4}
+                        rows={3}
                         required={field.required}
-                        className={`${inputClassName} resize-none`}
+                        className={`${INPUT_CLASS} resize-none`}
                     />
                 ) : field.type === "select" ? (
                     <select
                         name={field.name}
                         value={value}
                         onChange={handleInputChange}
-                        className={selectClassName}
+                        className={INPUT_CLASS}
                     >
                         <option value="">{field.label}</option>
                         {field.options?.map((option) => (
@@ -605,7 +623,7 @@ export default function AdminEmployeesPage() {
                         onChange={handleInputChange}
                         disabled={isMetaLoading}
                         required={field.required}
-                        className={selectClassName}
+                        className={INPUT_CLASS}
                     >
                         <option value="">{isMetaLoading ? "Loading..." : field.label}</option>
                         {departments.map((department) => (
@@ -621,7 +639,7 @@ export default function AdminEmployeesPage() {
                         onChange={handleInputChange}
                         disabled={isMetaLoading || !formValues.department}
                         required={field.required}
-                        className={selectClassName}
+                        className={INPUT_CLASS}
                     >
                         <option value="">
                             {!formValues.department
@@ -645,73 +663,142 @@ export default function AdminEmployeesPage() {
                         onChange={handleInputChange}
                         required={field.required}
                         disabled={field.name === "employeeId" && editingRecordId !== null}
-                        className={inputClassName}
+                        className={INPUT_CLASS}
                     />
                 )}
 
-                {field.hint && <p className="mt-1.5 text-xs text-gray-500">{field.hint}</p>}
+                {field.hint && <p className="mt-1 text-[11px] text-[#616161]">{field.hint}</p>}
             </div>
         );
     };
 
     return (
-        <div className="space-y-8">
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-                {employeesLoadError ? (
-                    <p className="text-xs text-amber-600">{employeesLoadError}</p>
-                ) : (
-                    <span className="hidden md:block" aria-hidden />
-                )}
-
-                {(canWrite || isAdmin) && (
-                    <button
-                        type="button"
-                        onClick={openAddModal}
-                        disabled={isEmployeesLoading}
-                        className="inline-flex items-center justify-center rounded-md bg-[#0a2a5e] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        Add Employee
-                    </button>
-                )}
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                {employeeStats.map((stat) => (
-                    <div key={stat.label} className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                        <p className="text-sm text-gray-500">{stat.label}</p>
-                        <p className={`mt-3 text-3xl font-semibold ${stat.tone}`}>{stat.value}</p>
+        <div className="space-y-3.5 sm:space-y-4">
+            {/* Compact Hero Header Banner */}
+            <section className="relative overflow-hidden rounded-[14px] bg-[#04163b] text-white px-4 py-3.5 sm:px-5 sm:py-4 shadow-sm">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0078D4]/25 border border-[#0078D4]/40 text-[#38bdf8] text-[10px] font-medium mb-1.5">
+                            HRMS
+                        </span>
+                        <h2 className="text-lg sm:text-xl font-light text-white tracking-tight">
+                            All Employees
+                        </h2>
+                        <p className="text-xs text-white/75 mt-0.5">
+                            Manage employee profiles, department assignments, statutory details, and onboarding records.
+                        </p>
                     </div>
-                ))}
+
+                    {(canWrite || isAdmin) && (
+                        <button
+                            type="button"
+                            onClick={openAddModal}
+                            disabled={isEmployeesLoading}
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] text-xs sm:text-sm font-medium text-white shadow-xs transition-all disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer shrink-0"
+                        >
+                            <Plus className="w-4 h-4" aria-hidden />
+                            <span>Add Employee</span>
+                        </button>
+                    )}
+                </div>
+            </section>
+
+            {employeesLoadError ? (
+                <div className="rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+                    {employeesLoadError}
+                </div>
+            ) : null}
+
+            {/* KPI Summary Cards */}
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {employeeStats.map((stat) => {
+                    const Icon = stat.icon;
+                    return (
+                        <div
+                            key={stat.label}
+                            className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 sm:p-4 shadow-xs flex items-start justify-between gap-3"
+                        >
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    {stat.label}
+                                </p>
+                                <p className="mt-1 text-2xl sm:text-[26px] font-light tracking-tight text-[#1a1a1a]">
+                                    {isEmployeesLoading ? (
+                                        <span className="inline-block w-8 h-7 bg-[#F5F5F7] animate-pulse rounded-[6px]" />
+                                    ) : (
+                                        stat.value
+                                    )}
+                                </p>
+                            </div>
+                            <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${stat.iconTone}`}>
+                                <Icon className="w-4 h-4" aria-hidden />
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
-            <div className="overflow-hidden rounded-md border border-gray-100 bg-white shadow-sm">
-                <div className="border-b border-gray-100 p-6">
-                    <p className="text-sm font-semibold text-gray-900">Employee Directory</p>
-                    <p className="mt-1 text-sm text-gray-500">
-                        {isEmployeesLoading ? "Loading…" : `Showing ${employeesData.length} employee(s).`}
-                    </p>
+            {/* Employee Directory Table */}
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-xs">
+                <div className="border-b border-gray-100 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                        <h3 className="text-base font-normal text-[#1a1a1a] tracking-tight">Employee Directory</h3>
+                        <p className="text-[11px] text-[#616161]">
+                            {isEmployeesLoading
+                                ? "Loading…"
+                                : `Showing ${filteredEmployees.length} of ${employeesData.length} employee(s)`}
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className="relative flex-1 sm:flex-initial min-w-[210px]">
+                            <Search className="w-3.5 h-3.5 text-[#616161] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search name, ID, role, dept..."
+                                className="w-full pl-8 pr-3 py-1.5 rounded-full border border-gray-200 bg-[#F5F5F7]/70 text-xs text-[#1a1a1a] placeholder:text-[#616161] outline-none focus:bg-white focus:border-[#0078D4] transition-all"
+                            />
+                        </div>
+
+                        <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                            aria-label="Filter by status"
+                            className="px-3 py-1.5 rounded-full border border-gray-200 bg-[#F5F5F7]/70 text-xs font-medium text-[#262626] outline-none focus:bg-white focus:border-[#0078D4] transition-all cursor-pointer"
+                        >
+                            <option value="All">All Statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="On Leave">On Leave</option>
+                            <option value="Probation">Probation</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="Resigned">Resigned</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div className="overflow-x-auto p-6">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
+                <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-gray-100">
+                        <thead className="bg-[#F5F5F7]/80 border-b border-gray-200/70">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Employee
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Role
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Department
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Email
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Status
                                 </th>
-                                <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Actions
                                 </th>
                             </tr>
@@ -720,54 +807,69 @@ export default function AdminEmployeesPage() {
                         <tbody className="divide-y divide-gray-100">
                             {isEmployeesLoading && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={6}>
-                                        Loading employees…
+                                    <td className="px-4 py-8 text-sm text-[#616161]" colSpan={6}>
+                                        <span className="inline-flex items-center gap-2">
+                                            <Loader2 className="h-4 w-4 animate-spin text-[#0078D4]" />
+                                            Loading employees…
+                                        </span>
                                     </td>
                                 </tr>
                             )}
                             {!isEmployeesLoading && employeesData.length === 0 && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={6}>
+                                    <td className="px-4 py-8 text-sm text-[#616161] text-center" colSpan={6}>
                                         No employees yet. Add one with the button above.
                                     </td>
                                 </tr>
                             )}
+                            {!isEmployeesLoading && employeesData.length > 0 && filteredEmployees.length === 0 && (
+                                <tr>
+                                    <td className="px-4 py-8 text-sm text-[#616161] text-center" colSpan={6}>
+                                        No employees match your current search or filter.
+                                    </td>
+                                </tr>
+                            )}
                             {!isEmployeesLoading &&
-                                employeesData.map((employee) => (
-                                    <tr key={employee.recordId} className="transition-colors hover:bg-gray-50">
-                                        <td className="px-6 py-4">
-                                            <div>
-                                                <p className="text-sm font-semibold text-gray-900">{employee.name}</p>
-                                                <p className="text-xs text-gray-400">{employee.employeeId}</p>
+                                filteredEmployees.map((employee) => (
+                                    <tr key={employee.recordId} className="transition-colors hover:bg-[#F5F5F7]/60">
+                                        <td className="px-4 py-2.5">
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#04163b] text-xs font-semibold text-white">
+                                                    {employee.profilePhotoUrl ? (
+                                                        // eslint-disable-next-line @next/next/no-img-element
+                                                        <img
+                                                            src={employee.profilePhotoUrl}
+                                                            alt={employee.name}
+                                                            className="h-full w-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        (employee.name || employee.employeeId || "E")
+                                                            .split(/\s+/)
+                                                            .filter(Boolean)
+                                                            .slice(0, 2)
+                                                            .map((p) => p[0]?.toUpperCase() ?? "")
+                                                            .join("") || "E"
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-semibold text-[#1a1a1a]">{employee.name}</p>
+                                                    <p className="text-[11px] font-mono text-[#616161]">{employee.employeeId}</p>
+                                                </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-700">{employee.role}</td>
-                                        <td className="px-6 py-4 text-sm text-gray-700">{employee.department}</td>
-                                        <td className="px-6 py-4 text-sm text-gray-700">{employee.email}</td>
-                                        <td className="px-6 py-4">
-                                            <span
-                                                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${employee.status === "Active"
-                                                    ? "bg-green-50 text-green-700"
-                                                    : employee.status === "On Leave"
-                                                        ? "bg-amber-50 text-amber-700"
-                                                        : employee.status === "Resigned"
-                                                            ? "bg-rose-50 text-rose-700"
-                                                            : employee.status === "Inactive"
-                                                                ? "bg-gray-100 text-gray-700"
-                                                                : "bg-blue-50 text-blue-700"
-                                                    }`}
-                                            >
-                                                {employee.status}
-                                            </span>
+                                        <td className="px-4 py-2.5 text-sm text-[#262626]">{employee.role || <span className="text-gray-400">—</span>}</td>
+                                        <td className="px-4 py-2.5 text-sm text-[#262626]">{employee.department || <span className="text-gray-400">—</span>}</td>
+                                        <td className="px-4 py-2.5 text-sm text-[#262626]">{employee.email || <span className="text-gray-400">—</span>}</td>
+                                        <td className="px-4 py-2.5">
+                                            <EmployeeStatusBadge status={employee.status} />
                                         </td>
-                                        <td className="px-6 py-4 text-right">
+                                        <td className="px-4 py-2.5 text-right">
                                             <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-                                                {/* View button — always visible if user has read access */}
                                                 <button
                                                     type="button"
                                                     onClick={() => openViewEmployee(employee)}
                                                     disabled={actionBusy !== null || isSubmitting}
-                                                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200/80 bg-white text-[#616161] transition hover:border-[#0078D4]/45 hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                     title="View employee"
                                                     aria-label="View employee"
                                                 >
@@ -779,13 +881,12 @@ export default function AdminEmployeesPage() {
                                                     )}
                                                 </button>
 
-                                                {/* Edit button — only if write or admin */}
                                                 {(canWrite || isAdmin) && (
                                                     <button
                                                         type="button"
                                                         onClick={() => openEditEmployee(employee)}
                                                         disabled={actionBusy !== null || isSubmitting}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-[#0a2a5e] shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200/80 bg-white text-[#262626] transition hover:border-[#0078D4]/45 hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                         title="Edit employee"
                                                         aria-label="Edit employee"
                                                     >
@@ -798,13 +899,12 @@ export default function AdminEmployeesPage() {
                                                     </button>
                                                 )}
 
-                                                {/* Delete button — only if delete or admin */}
                                                 {(canDelete || isAdmin) && (
                                                     <button
                                                         type="button"
                                                         onClick={() => setDeleteConfirmTarget(employee)}
                                                         disabled={actionBusy !== null || isSubmitting}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-700 shadow-sm transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-red-200 bg-red-50/80 text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                         title="Delete employee"
                                                         aria-label="Delete employee"
                                                     >
@@ -825,10 +925,11 @@ export default function AdminEmployeesPage() {
                 </div>
             </div>
 
+            {/* View Employee Modal */}
             {isAddModalOpen && isViewOnly && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={closeModal}
                     />
@@ -836,35 +937,63 @@ export default function AdminEmployeesPage() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="employee-view-title"
-                        className="relative flex max-h-[min(90vh,800px)] w-full max-w-3xl flex-col overflow-hidden rounded-md border border-gray-200 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,800px)] w-full max-w-3xl flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-6 py-5">
-                            <h3
-                                id="employee-view-title"
-                                className="text-lg font-bold tracking-tight text-[#001540]"
-                            >
-                                Employee details
-                            </h3>
+                        <div className="relative overflow-hidden bg-[#04163b] text-white flex shrink-0 items-center justify-between gap-4 px-5 py-4">
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.32),transparent_60%)]" />
+                            <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/25 bg-[#0078D4] text-sm font-bold text-white shadow-sm">
+                                    {(() => {
+                                        const photoUrl = employeesData.find(
+                                            (e) => e.employeeId === formValues.employeeId,
+                                        )?.profilePhotoUrl;
+                                        return photoUrl ? (
+                                            // eslint-disable-next-line @next/next/no-img-element
+                                            <img
+                                                src={photoUrl}
+                                                alt={String(formValues.fullName || formValues.employeeId || "Employee")}
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            (String(formValues.fullName || formValues.employeeId || "E"))
+                                                .split(/\s+/)
+                                                .filter(Boolean)
+                                                .slice(0, 2)
+                                                .map((p) => p[0]?.toUpperCase() ?? "")
+                                                .join("") || "E"
+                                        );
+                                    })()}
+                                </div>
+                                <div className="min-w-0">
+                                    <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8] block">
+                                        Employee Profile
+                                    </span>
+                                    <h3 id="employee-view-title" className="text-lg font-light tracking-tight text-white truncate">
+                                        {String(formValues.fullName || "").trim() || "Employee Details"}
+                                    </h3>
+                                </div>
+                            </div>
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="shrink-0 rounded-md p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                                className="relative z-10 shrink-0 rounded-[8px] p-1.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
                                 aria-label="Close"
                             >
                                 <X className="h-5 w-5" strokeWidth={2} />
                             </button>
                         </div>
 
-                        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+                        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
                             {formSections.map((section, index) => (
                                 <div
                                     key={section.title}
-                                    className={index > 0 ? "mt-8 border-t border-gray-200 pt-8" : ""}
+                                    className={index > 0 ? "mt-6 border-t border-gray-200/80 pt-5" : ""}
                                 >
-                                    <h4 className="text-base font-bold text-[#001540]">
-                                        {section.title}
-                                    </h4>
-                                    <div className="mt-4 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
+                                    <span className="text-[10px] font-semibold uppercase tracking-widest text-[#0078D4] block">
+                                        Section {index + 1}
+                                    </span>
+                                    <h4 className="text-sm font-semibold text-[#1a1a1a]">{section.title}</h4>
+                                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                         {section.fields.map((field) => {
                                             const raw = formValues[field.name];
                                             const display = typeof raw === "string" ? raw.trim() : "";
@@ -872,16 +1001,19 @@ export default function AdminEmployeesPage() {
                                             return (
                                                 <div
                                                     key={field.name}
-                                                    className={isWide ? "sm:col-span-2" : ""}
+                                                    className={`rounded-[10px] bg-[#F5F5F7]/70 border border-gray-200/70 p-3 ${isWide ? "sm:col-span-2" : ""}`}
                                                 >
-                                                    <p className="text-xs font-medium text-gray-500">{field.label}</p>
+                                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                        {field.label}
+                                                    </p>
                                                     <div className="mt-1">
                                                         {field.name === "employeeStatus" ? (
-                                                            <EmployeeStatusViewBadge status={display} />
+                                                            <EmployeeStatusBadge status={display} />
                                                         ) : (
                                                             <p
-                                                                className={`text-sm font-semibold text-gray-900 ${isWide ? "whitespace-pre-wrap break-words" : "break-words"
-                                                                    }`}
+                                                                className={`text-sm font-medium text-[#1a1a1a] ${
+                                                                    isWide ? "whitespace-pre-wrap break-words" : "break-words"
+                                                                }`}
                                                             >
                                                                 {display || "—"}
                                                             </p>
@@ -895,11 +1027,11 @@ export default function AdminEmployeesPage() {
                             ))}
                         </div>
 
-                        <div className="flex shrink-0 justify-end border-t border-gray-100 bg-white px-6 py-4">
+                        <div className="flex shrink-0 justify-end border-t border-gray-100 bg-white px-5 py-3.5">
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="rounded-md bg-[#001540] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                                className="rounded-full bg-[#0078D4] hover:bg-[#106ebe] px-5 py-2 text-xs sm:text-sm font-medium text-white shadow-xs transition-colors cursor-pointer"
                             >
                                 Close
                             </button>
@@ -908,10 +1040,11 @@ export default function AdminEmployeesPage() {
                 </div>
             )}
 
+            {/* Add / Edit Employee Modal */}
             {isAddModalOpen && !isViewOnly && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={() => {
                             if (!isSubmitting) closeModal();
@@ -921,14 +1054,18 @@ export default function AdminEmployeesPage() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="add-employee-title"
-                        className="relative flex max-h-[min(94vh,920px)] w-full max-w-5xl flex-col overflow-hidden rounded-md border border-gray-100 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(94vh,900px)] w-full max-w-5xl flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-[#06124f] to-[#0a2a5e] px-6 py-4">
-                            <div className="min-w-0">
-                                <h3 id="add-employee-title" className="text-lg font-bold text-white">
-                                    {editingRecordId !== null ? "Edit employee" : "Add Employee"}
+                        <div className="relative overflow-hidden flex shrink-0 items-start justify-between gap-4 border-b border-white/10 bg-[#04163b] text-white px-5 py-4">
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(0,120,212,0.34),transparent_60%)]" />
+                            <div className="relative z-10 min-w-0">
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8] block">
+                                    HRMS Registration
+                                </span>
+                                <h3 id="add-employee-title" className="text-lg font-light text-white tracking-tight">
+                                    {editingRecordId !== null ? "Edit Employee" : "Add Employee"}
                                 </h3>
-                                <p className="mt-0.5 text-xs text-cyan-100/90">
+                                <p className="mt-0.5 text-xs text-white/70">
                                     {editingRecordId !== null
                                         ? "Update profile details and save changes."
                                         : "Register a complete employee profile with HRMS details."}
@@ -940,28 +1077,27 @@ export default function AdminEmployeesPage() {
                                     if (!isSubmitting) closeModal();
                                 }}
                                 disabled={isSubmitting}
-                                className="shrink-0 rounded-md p-1.5 text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                className="relative z-10 shrink-0 rounded-[8px] p-1.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                 aria-label="Close"
                             >
-                                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+                                <X className="h-5 w-5" />
                             </button>
                         </div>
 
                         <form onSubmit={handleSaveEmployee} className="flex min-h-0 flex-1 flex-col">
-                            <div className="flex-1 overflow-y-auto p-6">
-                                <div className="flex flex-col gap-8">
+                            <div className="flex-1 overflow-y-auto p-5">
+                                <div className="flex flex-col gap-6">
                                     {formSections.map((section, index) => (
                                         <section
                                             key={section.title}
-                                            className={
-                                                index > 0 ? "border-t border-gray-100 pt-8" : ""
-                                            }
+                                            className={index > 0 ? "border-t border-gray-100 pt-5" : ""}
                                         >
-                                            <h4 className="text-sm font-bold text-gray-900">{section.title}</h4>
-                                            <p className="mt-0.5 text-xs text-gray-500">{section.subtitle}</p>
-                                            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#0078D4] block">
+                                                Section {index + 1}
+                                            </span>
+                                            <h4 className="text-sm font-semibold text-[#1a1a1a]">{section.title}</h4>
+                                            <p className="mt-0.5 text-xs text-[#616161]">{section.subtitle}</p>
+                                            <div className="mt-3 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                                 {section.fields.map((field) => renderField(field))}
                                             </div>
                                         </section>
@@ -969,25 +1105,30 @@ export default function AdminEmployeesPage() {
                                 </div>
                             </div>
 
-                            <div className="flex shrink-0 items-center justify-end gap-3 border-t border-gray-100 px-6 py-4">
+                            <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-gray-100 px-5 py-3.5">
                                 <button
                                     type="button"
                                     onClick={closeModal}
                                     disabled={isSubmitting}
-                                    className="rounded-md border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="rounded-full border border-gray-200 px-4 py-2 text-xs sm:text-sm font-medium text-[#262626] transition-colors hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="rounded-md bg-gradient-to-r from-[#06124f] to-[#0a2a5e] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="inline-flex items-center gap-2 rounded-full bg-[#0078D4] hover:bg-[#106ebe] px-5 py-2 text-xs sm:text-sm font-medium text-white shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                                 >
-                                    {isSubmitting
-                                        ? "Saving…"
-                                        : editingRecordId !== null
-                                            ? "Update employee"
-                                            : "Save employee"}
+                                    {isSubmitting ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            <span>Saving…</span>
+                                        </>
+                                    ) : editingRecordId !== null ? (
+                                        "Update employee"
+                                    ) : (
+                                        "Save employee"
+                                    )}
                                 </button>
                             </div>
                         </form>
@@ -997,29 +1138,33 @@ export default function AdminEmployeesPage() {
 
             {/* Delete Confirmation Modal */}
             {deleteConfirmTarget && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-                    <div className="w-full max-w-md bg-white rounded-md p-6 shadow-2xl space-y-4 border border-gray-100 animate-in fade-in zoom-in-95 duration-150">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#04163b]/60 backdrop-blur-xs">
+                    <div className="w-full max-w-md bg-white rounded-[16px] p-5 shadow-2xl space-y-4 border border-gray-200/80">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-red-100 text-red-600">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-red-50 border border-red-200 text-red-600">
                                 <AlertTriangle className="h-5 w-5" />
                             </div>
                             <div>
-                                <h3 className="text-lg font-bold text-gray-900">Delete Employee?</h3>
-                                <p className="text-xs text-gray-500">ID: {deleteConfirmTarget.employeeId}</p>
+                                <h3 className="text-base font-semibold text-[#1a1a1a]">Delete Employee?</h3>
+                                <p className="text-xs font-mono text-[#616161]">ID: {deleteConfirmTarget.employeeId}</p>
                             </div>
                         </div>
 
-                        <p className="text-sm text-gray-600 leading-relaxed">
-                            Are you sure you want to delete <span className="font-semibold text-gray-900">{deleteConfirmTarget.name || deleteConfirmTarget.employeeId}</span>?
-                            They will be moved to the <span className="font-semibold text-gray-900">Archived Employee</span> section and hidden from active lists.
+                        <p className="text-sm text-[#262626] leading-relaxed">
+                            Are you sure you want to delete{" "}
+                            <span className="font-semibold text-[#1a1a1a]">
+                                {deleteConfirmTarget.name || deleteConfirmTarget.employeeId}
+                            </span>
+                            ? They will be moved to the{" "}
+                            <span className="font-semibold text-[#1a1a1a]">Archived Employee</span> section and hidden from active lists.
                         </p>
 
-                        <div className="flex justify-end gap-3 pt-2">
+                        <div className="flex justify-end gap-2.5 pt-1">
                             <button
                                 type="button"
                                 onClick={() => setDeleteConfirmTarget(null)}
                                 disabled={actionBusy !== null}
-                                className="rounded-md border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition disabled:opacity-50"
+                                className="rounded-full border border-gray-200 px-4 py-2 text-xs sm:text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] transition disabled:opacity-50 cursor-pointer"
                             >
                                 Cancel
                             </button>
@@ -1027,7 +1172,7 @@ export default function AdminEmployeesPage() {
                                 type="button"
                                 onClick={() => void confirmDeleteEmployee(deleteConfirmTarget)}
                                 disabled={actionBusy !== null}
-                                className="inline-flex items-center gap-2 rounded-md bg-red-600 px-5 py-2 text-sm font-semibold text-white shadow-md hover:bg-red-700 transition disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-xs hover:bg-red-700 transition disabled:opacity-50 cursor-pointer"
                             >
                                 {actionBusy?.kind === "delete" ? (
                                     <Loader2 className="h-4 w-4 animate-spin" />

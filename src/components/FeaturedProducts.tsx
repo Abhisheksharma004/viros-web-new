@@ -191,83 +191,77 @@ export default function FeaturedProducts() {
     }, [products, activeCategory]);
 
     return (
-        <section id="featured-products" className="py-10 md:py-16 bg-[#f1f3f6] font-sans antialiased text-gray-800 relative">
-            <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 space-y-4">
-                {/* Flipkart Style Section Header */}
-                <div className="bg-white rounded-md shadow-xs border border-gray-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h2 className="text-xl md:text-2xl font-bold text-gray-900 tracking-tight">
-                                Deals of the Day • Featured Products
-                            </h2>
-                            <span className="bg-[#2874f0]/10 text-[#2874f0] text-xs font-bold px-2 py-0.5 rounded italic">
-                                Viros Assured
-                            </span>
-                        </div>
-                        <p className="text-xs text-gray-500 mt-0.5">
-                            Top-rated industrial barcode printers, scanners, mobile computers & consumables
-                        </p>
-                    </div>
+        <section id="featured-products" className="py-12 sm:py-20 lg:py-28 bg-white antialiased text-black relative">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-10 lg:px-14 space-y-8 sm:space-y-12">
+                {/* Surface 2x2 Tiles Centered Header & Segmented Pill Tabs */}
+                <div className="text-center space-y-3 sm:space-y-4">
+                    <h2 className="text-2xl sm:text-4xl lg:text-5xl font-light text-black tracking-tight">
+                        Meet the future of AIDC
+                    </h2>
+                    <p className="text-sm sm:text-xl font-light text-[#262626] max-w-2xl mx-auto">
+                        Industrial barcode printers, scanners, mobile computers &amp; consumables built for business.
+                    </p>
 
-                    {/* Category Tabs & View All */}
-                    <div className="flex flex-wrap items-center gap-2">
-                        {categories.map((cat) => (
+                    {/* Segmented Pill Container (Horizontally Swipeable App Filter Rail on Mobile) */}
+                    <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-2 pt-2">
+                        <div className="inline-flex max-w-full overflow-x-auto no-scrollbar items-center gap-1 p-1 bg-[#F5F5F7] rounded-full">
+                            {categories.map((cat) => (
+                                <button
+                                    key={cat}
+                                    onClick={() => setActiveCategory(cat)}
+                                    className={`px-3.5 sm:px-4 py-1.5 min-h-[34px] rounded-full text-xs sm:text-sm font-normal whitespace-nowrap shrink-0 transition-all cursor-pointer ${activeCategory === cat
+                                        ? "bg-white text-black font-medium shadow-xs"
+                                        : "text-[#424242] hover:text-black"
+                                        }`}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+                        <div className="flex items-center gap-2">
                             <button
-                                key={cat}
-                                onClick={() => setActiveCategory(cat)}
-                                className={`px-3 py-1.5 rounded-sm text-xs font-medium transition-all cursor-pointer ${activeCategory === cat
-                                    ? "bg-[#2874f0] text-white font-bold shadow-xs"
-                                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                                    }`}
+                                onClick={() => setProducts((prev) => shuffleArray(prev))}
+                                title="Refresh Products"
+                                aria-label="Refresh Products"
+                                className="p-2.5 min-w-[38px] min-h-[38px] bg-[#F5F5F7] hover:bg-gray-200 active:scale-95 text-black rounded-full transition-all flex items-center justify-center cursor-pointer"
                             >
-                                {cat}
+                                <RefreshCw className="w-3.5 h-3.5" />
                             </button>
-                        ))}
-                        <button
-                            onClick={() => setProducts((prev) => shuffleArray(prev))}
-                            title="Shuffle / Next Deals"
-                            className="p-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-sm border border-gray-300 transition-colors flex items-center justify-center cursor-pointer"
-                        >
-                            <RefreshCw className="w-4 h-4" />
-                        </button>
-                        <Link
-                            href="/products"
-                            className="px-3.5 py-1.5 bg-[#2874f0] hover:bg-[#1a5bc7] text-white text-xs font-bold uppercase rounded-sm shadow-xs transition-colors flex items-center gap-1"
-                        >
-                            View All <ChevronRightIcon className="w-3.5 h-3.5" />
-                        </Link>
+                            <Link
+                                href="/products"
+                                className="px-4 py-1.5 min-h-[38px] text-[#0078D4] hover:underline text-sm font-normal flex items-center gap-0.5 whitespace-nowrap"
+                            >
+                                Explore all <ChevronRightIcon className="w-4 h-4" />
+                            </Link>
+                        </div>
                     </div>
                 </div>
 
-                {/* Flipkart 4-Column Grid */}
+                {/* Surface 2x2 Flat #F5F5F7 Product Tiles Grid */}
                 {loading ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                        {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                            <div key={i} className="bg-white rounded-md p-4 border border-gray-200 animate-pulse space-y-3">
-                                <div className="aspect-square bg-gray-100 rounded-sm"></div>
-                                <div className="space-y-2">
-                                    <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                                    <div className="h-3 bg-gray-100 rounded w-1/2"></div>
-                                    <div className="h-5 bg-gray-100 rounded w-1/3"></div>
-                                </div>
-                                <div className="h-8 bg-gray-200 rounded-sm mt-3"></div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                        {[1, 2, 3, 4].map((i) => (
+                            <div key={i} className="bg-[#F5F5F7] rounded-[16px] sm:rounded-[20px] p-6 sm:p-10 animate-pulse space-y-5 h-[360px] sm:h-[440px]">
+                                <div className="h-7 bg-gray-200 rounded w-1/2 mx-auto" />
+                                <div className="h-4 bg-gray-200 rounded w-2/3 mx-auto" />
+                                <div className="h-44 sm:h-56 bg-white/60 rounded-xl mt-6" />
                             </div>
                         ))}
                     </div>
                 ) : displayProducts.length === 0 ? (
-                    <div className="bg-white rounded-md p-14 text-center border border-gray-200 shadow-xs">
-                        <Package className="w-14 h-14 text-gray-300 mx-auto mb-2" />
-                        <h3 className="text-base font-bold text-gray-800">No featured products in this category</h3>
-                        <p className="text-xs text-gray-500 mt-1">Please explore our complete catalog.</p>
+                    <div className="bg-[#F5F5F7] rounded-[16px] sm:rounded-[20px] p-10 sm:p-16 text-center">
+                        <Package className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                        <h3 className="text-xl font-light text-black">No featured products in this category</h3>
+                        <p className="text-sm text-[#616161] mt-1">Please explore our complete catalog.</p>
                         <Link
                             href="/products"
-                            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-[#2874f0] text-white text-xs font-bold uppercase rounded-sm"
+                            className="mt-5 inline-flex items-center gap-1.5 px-6 py-2.5 bg-[#0078D4] hover:bg-[#106ebe] text-white text-sm font-medium rounded-full"
                         >
                             View Full Store
                         </Link>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 lg:gap-6">
                         {displayProducts.map((product) => {
                             const productImages = product.images && product.images.length > 0
                                 ? product.images
@@ -280,137 +274,116 @@ export default function FeaturedProducts() {
                             return (
                                 <div
                                     key={product.id}
-                                    className="bg-white rounded-md border border-gray-200 p-3.5 hover:shadow-lg transition-all duration-200 flex flex-col justify-between group relative"
+                                    className="bg-[#F5F5F7] rounded-[16px] sm:rounded-[20px] p-5 sm:p-7 lg:p-10 flex flex-col justify-between text-center group overflow-hidden"
                                 >
-                                    <div>
-                                        {/* Product Image */}
-                                        <div
+                                    {/* Centered Top Copy (Surface Tile Pattern) */}
+                                    <div className="max-w-md mx-auto space-y-2 sm:space-y-2.5">
+                                        <span className="block text-[11px] sm:text-xs font-medium uppercase tracking-widest text-[#0078D4]">
+                                            {product.category}
+                                        </span>
+                                        <h3
                                             onClick={() => {
                                                 setQuickViewProduct(product);
                                                 setQuickViewActiveImgIdx(0);
                                             }}
-                                            className="relative aspect-square w-full bg-white flex items-center justify-center p-2 border-b border-gray-100 overflow-hidden cursor-pointer"
+                                            className="text-xl sm:text-2xl lg:text-[30px] font-light text-black leading-tight hover:text-[#0078D4] cursor-pointer transition-colors"
                                         >
-                                            {isImgValid ? (
-                                                <img
-                                                    src={displayImg}
-                                                    alt={product.name}
-                                                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                                                />
-                                            ) : (
-                                                <Package className="w-16 h-16 text-gray-300" />
-                                            )}
+                                            {product.name}
+                                        </h3>
 
-                                            {/* Badges */}
-                                            <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
-                                                <span className="px-1.5 py-0.5 bg-gray-100 text-gray-700 text-[10px] font-bold rounded uppercase">
-                                                    {product.category}
-                                                </span>
-                                                {product.is_featured && (
-                                                    <span className="bg-[#2874f0] text-white text-[9px] font-black italic px-1.5 py-0.5 rounded shadow-xs">
-                                                        Assured
-                                                    </span>
-                                                )}
-                                            </div>
+                                        <p className="text-xs sm:text-base lg:text-lg font-light text-[#424242] line-clamp-2">
+                                            {product.tagline || product.description || "High performance enterprise hardware"}
+                                        </p>
+
+                                        {/* Price & Stock */}
+                                        <div className="pt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-sm">
+                                            <span className="font-medium text-black">
+                                                {formatPriceDisplay(product.price_display)}
+                                            </span>
+                                            {extractPriceNumber(product.price_display) > 0 && (
+                                                <span className="text-xs text-[#616161]">(Incl. GST)</span>
+                                            )}
+                                            <span className="text-xs text-[#107c10] font-medium">
+                                                &bull; {product.stock_status}
+                                            </span>
                                         </div>
 
-                                        {/* Dots for multi-images */}
-                                        {productImages.length > 1 && (
-                                            <div className="flex items-center justify-center gap-1.5 mt-2">
-                                                {productImages.map((_, idx) => (
-                                                    <button
-                                                        key={idx}
-                                                        onMouseEnter={() => setCardActiveImg((prev) => ({ ...prev, [product.id]: idx }))}
-                                                        className={`w-2 h-2 rounded-full transition-all cursor-pointer ${activeIndex === idx ? "bg-[#2874f0] scale-125" : "bg-gray-300"}`}
-                                                    />
-                                                ))}
-                                            </div>
-                                        )}
+                                        {/* Minimal Surface Text Links */}
+                                        <div className="pt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-5 text-xs sm:text-[15px]">
+                                            {extractPriceNumber(product.price_display) > 0 ? (
+                                                <button
+                                                    onClick={() => handleOpenBuyNow(product)}
+                                                    className="text-[#0078D4] hover:underline font-normal inline-flex items-center gap-0.5 cursor-pointer"
+                                                >
+                                                    <span>Buy now</span>
+                                                    <span aria-hidden="true">&rsaquo;</span>
+                                                </button>
+                                            ) : null}
 
-                                        {/* Product Details */}
-                                        <div className="mt-2.5 space-y-1">
-                                            <h3
+                                            <button
+                                                onClick={() => handleInquiry(product)}
+                                                className="text-[#0078D4] hover:underline font-normal inline-flex items-center gap-0.5 cursor-pointer"
+                                            >
+                                                <span>Request quote</span>
+                                                <span aria-hidden="true">&rsaquo;</span>
+                                            </button>
+
+                                            <button
                                                 onClick={() => {
                                                     setQuickViewProduct(product);
                                                     setQuickViewActiveImgIdx(0);
                                                 }}
-                                                className="font-bold text-gray-900 text-sm line-clamp-1 hover:text-[#2874f0] cursor-pointer transition-colors"
+                                                className="text-[#262626] hover:text-[#0078D4] hover:underline font-normal inline-flex items-center gap-0.5 cursor-pointer"
                                             >
-                                                {product.name}
-                                            </h3>
-
-                                            <p className="text-[11px] text-gray-500 line-clamp-1">
-                                                {product.tagline || product.description || "High performance hardware"}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    {/* Pricing & Action Buttons */}
-                                    <div className="mt-3 pt-2.5 border-t border-gray-100 space-y-2">
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-baseline gap-1">
-                                                <span className={`font-black ${extractPriceNumber(product.price_display) > 0 ? "text-base text-gray-900" : "text-sm text-[#2874f0]"}`}>
-                                                    {formatPriceDisplay(product.price_display)}
-                                                </span>
-                                                {extractPriceNumber(product.price_display) > 0 && (
-                                                    <span className="text-[10px] text-gray-500 font-medium whitespace-nowrap">
-                                                        (Incl. GST)
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <span className="text-[10px] text-[#388e3c] font-bold">
-                                                {product.stock_status}
-                                            </span>
-                                        </div>
-
-                                        {/* Buy Now & Quote Action Buttons */}
-                                        {extractPriceNumber(product.price_display) > 0 ? (
-                                            <div className="grid grid-cols-2 gap-1.5">
-                                                <button
-                                                    onClick={() => handleOpenBuyNow(product)}
-                                                    className="py-1.5 bg-[#fb641b] hover:bg-[#e85b17] text-white font-bold text-xs uppercase tracking-wider rounded-sm shadow-xs transition-colors flex items-center justify-center gap-1 cursor-pointer"
-                                                >
-                                                    <Zap className="w-3.5 h-3.5 fill-white" /> Buy Now
-                                                </button>
-                                                <button
-                                                    onClick={() => handleInquiry(product)}
-                                                    className="py-1.5 bg-[#2874f0] hover:bg-[#1a5bc7] text-white font-bold text-xs uppercase tracking-wider rounded-sm shadow-xs transition-colors flex items-center justify-center gap-1 cursor-pointer"
-                                                >
-                                                    <MessageSquareQuote className="w-3.5 h-3.5" /> Quote
-                                                </button>
-                                            </div>
-                                        ) : (
-                                            <button
-                                                onClick={() => handleInquiry(product)}
-                                                className="w-full py-1.5 bg-[#2874f0] hover:bg-[#1a5bc7] text-white font-bold text-xs uppercase tracking-wider rounded-sm shadow-xs transition-colors flex items-center justify-center gap-1 cursor-pointer"
-                                            >
-                                                <MessageSquareQuote className="w-3.5 h-3.5" /> Get Quote / Inquiry
+                                                <span>Quick view</span>
+                                                <span aria-hidden="true">&rsaquo;</span>
                                             </button>
-                                        )}
 
-                                        <div className="flex items-center gap-1.5 pt-0.5">
                                             {product.pdf_url && (
                                                 <a
                                                     href={product.pdf_url}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     download
-                                                    className="flex-1 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold rounded border border-gray-300 flex items-center justify-center gap-1 transition-colors"
+                                                    className="text-[#616161] hover:text-[#0078D4] hover:underline font-normal inline-flex items-center gap-1"
                                                 >
-                                                    <FileText className="w-3 h-3 text-[#2874f0]" /> PDF
+                                                    <FileText className="w-3.5 h-3.5" /> Datasheet
                                                 </a>
                                             )}
-                                            <button
-                                                onClick={() => {
-                                                    setQuickViewProduct(product);
-                                                    setQuickViewActiveImgIdx(0);
-                                                }}
-                                                className="flex-1 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold rounded border border-gray-300 flex items-center justify-center gap-1 transition-colors cursor-pointer"
-                                            >
-                                                <Eye className="w-3 h-3" /> Quick View
-                                            </button>
                                         </div>
                                     </div>
+
+                                    {/* Large Studio Product Image Anchored at Bottom */}
+                                    <div
+                                        onClick={() => {
+                                            setQuickViewProduct(product);
+                                            setQuickViewActiveImgIdx(0);
+                                        }}
+                                        className="relative h-40 sm:h-52 lg:h-64 w-full mt-4 sm:mt-7 flex items-center justify-center cursor-pointer"
+                                    >
+                                        {isImgValid ? (
+                                            <img
+                                                src={displayImg}
+                                                alt={product.name}
+                                                className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500"
+                                            />
+                                        ) : (
+                                            <Package className="w-16 h-16 text-gray-300" />
+                                        )}
+                                    </div>
+
+                                    {/* Dots for multi-images */}
+                                    {productImages.length > 1 && (
+                                        <div className="flex items-center justify-center gap-1.5 mt-4">
+                                            {productImages.map((_, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    onMouseEnter={() => setCardActiveImg((prev) => ({ ...prev, [product.id]: idx }))}
+                                                    className={`w-2 h-2 rounded-full transition-all cursor-pointer ${activeIndex === idx ? "bg-[#0078D4]" : "bg-gray-300"}`}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
                             );
                         })}
@@ -418,17 +391,18 @@ export default function FeaturedProducts() {
                 )}
             </div>
 
-            {/* FLIPKART QUICK VIEW MODAL */}
+            {/* QUICK VIEW MODAL */}
             {quickViewProduct && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-y-auto font-sans">
-                    <div className="bg-white rounded-md shadow-2xl max-w-3xl w-full overflow-hidden border border-gray-200 animate-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col">
-                        <div className="p-3.5 bg-gray-50 border-b border-gray-200 flex items-center justify-between shrink-0">
-                            <span className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
-                                <Eye className="w-4 h-4 text-[#2874f0]" /> Product Specifications & Overview
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center z-50 p-0 sm:p-4 overflow-y-auto">
+                    <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-gray-200 max-h-[92dvh] flex flex-col">
+                        <div className="p-3.5 sm:p-4 bg-[#f2f2f2] border-b border-gray-200 flex items-center justify-between shrink-0">
+                            <span className="text-xs font-semibold text-[#1a1a1a] uppercase tracking-wider flex items-center gap-1.5">
+                                <Eye className="w-4 h-4 text-[#0067B8]" /> Product Specifications &amp; Overview
                             </span>
                             <button
                                 onClick={() => setQuickViewProduct(null)}
-                                className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"
+                                className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center text-[#616161] hover:text-[#1a1a1a] cursor-pointer"
+                                aria-label="Close quick view"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -442,10 +416,10 @@ export default function FeaturedProducts() {
                             const isImgValid = isValidImageUrl(currentActiveImg);
 
                             return (
-                                <div className="p-6 overflow-y-auto space-y-6">
+                                <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-5 sm:space-y-6">
                                     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                                         <div className="md:col-span-5 space-y-3">
-                                            <div className="aspect-square bg-white rounded border border-gray-200 p-4 flex items-center justify-center relative group">
+                                            <div className="aspect-square bg-[#f7f7f7] border border-gray-200 p-4 flex items-center justify-center relative">
                                                 {isImgValid ? (
                                                     <img
                                                         src={currentActiveImg}
@@ -456,7 +430,7 @@ export default function FeaturedProducts() {
                                                     <Package className="w-16 h-16 text-gray-300" />
                                                 )}
                                                 {pImages.length > 1 && (
-                                                    <span className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/60 text-white text-[10px] rounded">
+                                                    <span className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/70 text-white text-[10px]">
                                                         {quickViewActiveImgIdx + 1} / {pImages.length}
                                                     </span>
                                                 )}
@@ -468,7 +442,7 @@ export default function FeaturedProducts() {
                                                         <button
                                                             key={idx}
                                                             onClick={() => setQuickViewActiveImgIdx(idx)}
-                                                            className={`w-12 h-12 rounded border-2 overflow-hidden p-0.5 shrink-0 cursor-pointer ${quickViewActiveImgIdx === idx ? "border-[#2874f0]" : "border-gray-200 opacity-60 hover:opacity-100"}`}
+                                                            className={`w-12 h-12 border-2 overflow-hidden p-0.5 shrink-0 cursor-pointer ${quickViewActiveImgIdx === idx ? "border-[#0067B8]" : "border-gray-200 opacity-60 hover:opacity-100"}`}
                                                         >
                                                             <img src={thumb} alt="" className="w-full h-full object-contain" />
                                                         </button>
@@ -478,45 +452,36 @@ export default function FeaturedProducts() {
                                         </div>
 
                                         <div className="md:col-span-7 space-y-3">
-                                            <span className="text-[11px] font-bold text-gray-400 uppercase">
+                                            <span className="text-[11px] font-semibold text-[#616161] uppercase">
                                                 {quickViewProduct.category}
                                             </span>
-                                            <h2 className="text-lg font-bold text-gray-900 leading-snug">
+                                            <h2 className="text-xl font-semibold text-[#1a1a1a] leading-snug">
                                                 {quickViewProduct.name}
                                             </h2>
-
-                                            {quickViewProduct.is_featured && (
-                                                <div className="flex items-center">
-                                                    <span className="bg-[#2874f0] text-white text-[10px] font-black italic px-2 py-0.5 rounded">
-                                                        Assured
-                                                    </span>
-                                                </div>
-                                            )}
 
                                             {/* Price */}
                                             <div className="pt-1">
                                                 <div className="flex items-baseline gap-1.5">
-                                                    <span className={`font-black ${extractPriceNumber(quickViewProduct.price_display) > 0 ? "text-2xl text-gray-900" : "text-xl text-[#2874f0]"}`}>
+                                                    <span className={`font-semibold ${extractPriceNumber(quickViewProduct.price_display) > 0 ? "text-2xl text-[#1a1a1a]" : "text-lg text-[#0067B8]"}`}>
                                                         {formatPriceDisplay(quickViewProduct.price_display)}
                                                     </span>
                                                     {extractPriceNumber(quickViewProduct.price_display) > 0 && (
-                                                        <span className="text-xs text-gray-500 font-medium">
+                                                        <span className="text-xs text-[#616161]">
                                                             (Incl. GST)
                                                         </span>
                                                     )}
                                                 </div>
-                                                <span className="text-xs font-bold text-[#388e3c] block">
+                                                <span className="text-xs font-semibold text-[#107c10] block mt-0.5">
                                                     {quickViewProduct.stock_status}
                                                 </span>
                                             </div>
 
-                                            <p className="text-xs text-gray-600 leading-relaxed pt-2 border-t">
+                                            <p className="text-xs text-[#616161] leading-relaxed pt-2 border-t border-gray-200">
                                                 {quickViewProduct.description || quickViewProduct.tagline || "No description provided."}
                                             </p>
 
                                             {/* Action CTAs in Modal */}
-                                            <div className="pt-3 border-t flex flex-wrap gap-2">
-                                                {/* Buy Now from Modal - ONLY WHEN PRICE > 0 */}
+                                            <div className="pt-3 border-t border-gray-200 flex flex-wrap gap-2">
                                                 {extractPriceNumber(quickViewProduct.price_display) > 0 && (
                                                     <button
                                                         onClick={() => {
@@ -524,22 +489,21 @@ export default function FeaturedProducts() {
                                                             setQuickViewProduct(null);
                                                             handleOpenBuyNow(p);
                                                         }}
-                                                        className="px-5 py-2.5 bg-[#fb641b] hover:bg-[#e85b17] text-white text-xs font-bold uppercase rounded shadow-xs flex items-center gap-1.5 cursor-pointer"
+                                                        className="px-5 py-2.5 bg-[#0067B8] hover:bg-[#005da6] text-white text-xs font-semibold rounded-[2px] flex items-center gap-1.5 cursor-pointer"
                                                     >
-                                                        <Zap className="w-4 h-4 fill-white" /> Buy Now
+                                                        Buy Now
                                                     </button>
                                                 )}
 
-                                                {/* Get Quote / Inquiry */}
                                                 <button
                                                     onClick={() => {
                                                         const p = quickViewProduct;
                                                         setQuickViewProduct(null);
                                                         handleInquiry(p);
                                                     }}
-                                                    className="px-5 py-2.5 bg-[#2874f0] hover:bg-[#1a5bc7] text-white text-xs font-bold uppercase rounded shadow-xs flex items-center gap-1.5 cursor-pointer"
+                                                    className="px-5 py-2.5 bg-white hover:bg-[#f2f2f2] text-[#0067B8] border border-[#0067B8] text-xs font-semibold rounded-[2px] flex items-center gap-1.5 cursor-pointer"
                                                 >
-                                                    <MessageSquareQuote className="w-4 h-4" /> Get Quote / Inquiry
+                                                    <MessageSquareQuote className="w-4 h-4" /> Request Quote
                                                 </button>
 
                                                 {quickViewProduct.pdf_url && (
@@ -548,9 +512,9 @@ export default function FeaturedProducts() {
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         download
-                                                        className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded shadow-xs flex items-center gap-1.5 transition-colors"
+                                                        className="px-4 py-2.5 bg-[#f2f2f2] hover:bg-gray-200 text-[#1a1a1a] text-xs font-semibold rounded-[2px] flex items-center gap-1.5 transition-colors"
                                                     >
-                                                        <FileText className="w-4 h-4" /> Download Datasheet (PDF)
+                                                        <FileText className="w-4 h-4 text-[#0067B8]" /> Datasheet (PDF)
                                                         <Download className="w-3.5 h-3.5 ml-0.5" />
                                                     </a>
                                                 )}
@@ -560,35 +524,37 @@ export default function FeaturedProducts() {
 
                                     {/* Specifications Sheet Table */}
                                     {quickViewProduct.specs && quickViewProduct.specs.length > 0 && (
-                                        <div className="border border-gray-200 rounded overflow-hidden">
-                                            <div className="bg-gray-100 px-4 py-2 border-b border-gray-200 font-bold text-xs text-gray-800 uppercase">
+                                        <div className="border border-gray-200 rounded-lg overflow-hidden">
+                                            <div className="bg-[#f2f2f2] px-4 py-2 border-b border-gray-200 font-semibold text-xs text-[#1a1a1a] uppercase">
                                                 Technical Specifications
                                             </div>
-                                            <table className="w-full text-xs">
-                                                <tbody className="divide-y divide-gray-200">
-                                                    {quickViewProduct.specs.map((spec, i) => {
-                                                        const isKV = spec.includes(":");
-                                                        const k = isKV ? spec.split(":")[0].trim() : "Feature";
-                                                        const v = isKV ? spec.split(":").slice(1).join(":").trim() : spec;
-                                                        return (
-                                                            <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-gray-50/50"}>
-                                                                <td className="py-2.5 px-4 font-bold text-gray-600 w-1/3 border-r border-gray-200">{k}</td>
-                                                                <td className="py-2.5 px-4 text-gray-800 font-medium">{v}</td>
-                                                            </tr>
-                                                        );
-                                                    })}
-                                                </tbody>
-                                            </table>
+                                            <div className="overflow-x-auto">
+                                                <table className="w-full text-xs">
+                                                    <tbody className="divide-y divide-gray-200">
+                                                        {quickViewProduct.specs.map((spec, i) => {
+                                                            const isKV = spec.includes(":");
+                                                            const k = isKV ? spec.split(":")[0].trim() : "Feature";
+                                                            const v = isKV ? spec.split(":").slice(1).join(":").trim() : spec;
+                                                            return (
+                                                                <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-[#f7f7f7]"}>
+                                                                    <td className="py-2.5 px-3 sm:px-4 font-semibold text-[#616161] w-[38%] sm:w-1/3 border-r border-gray-200 break-words">{k}</td>
+                                                                    <td className="py-2.5 px-3 sm:px-4 text-[#1a1a1a] break-words">{v}</td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                     )}
                                 </div>
                             );
                         })()}
 
-                        <div className="p-3.5 bg-gray-50 border-t border-gray-200 flex items-center justify-end shrink-0">
+                        <div className="p-3.5 bg-[#f2f2f2] border-t border-gray-200 flex items-center justify-end shrink-0">
                             <button
                                 onClick={() => setQuickViewProduct(null)}
-                                className="px-4 py-1.5 bg-gray-200 text-gray-700 text-xs font-bold uppercase rounded hover:bg-gray-300 cursor-pointer"
+                                className="px-4 py-1.5 bg-white border border-gray-300 text-[#1a1a1a] text-xs font-semibold rounded-[2px] hover:bg-gray-100 cursor-pointer"
                             >
                                 Close
                             </button>

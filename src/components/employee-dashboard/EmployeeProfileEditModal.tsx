@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import {
     employeeProfileFormSections,
     initialEmployeeProfileFormState,
@@ -40,10 +40,12 @@ export default function EmployeeProfileEditModal({
     );
 
     useEffect(() => {
-        if (open) {
+        if (!open) return;
+        const timer = window.setTimeout(() => {
             setFormValues({ ...initialValues, employeeId });
             setError("");
-        }
+        }, 0);
+        return () => window.clearTimeout(timer);
     }, [open, initialValues, employeeId]);
 
     useEffect(() => {
@@ -129,7 +131,7 @@ export default function EmployeeProfileEditModal({
     };
 
     const inputClassName =
-        "w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] disabled:cursor-not-allowed disabled:bg-gray-50 placeholder:text-gray-400";
+        "w-full px-3.5 py-2 rounded-[6px] border border-gray-200 text-sm text-[#1a1a1a] outline-none focus:ring-2 focus:ring-[#0078D4]/20 focus:border-[#0078D4] disabled:cursor-not-allowed disabled:bg-[#F5F5F7] placeholder:text-gray-400 transition-colors";
     const selectClassName = `${inputClassName} bg-white`;
 
     const renderField = (field: EmployeeProfileFormField) => {
@@ -225,9 +227,9 @@ export default function EmployeeProfileEditModal({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:px-4 sm:py-6">
             <div
-                className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+                className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                 aria-hidden
                 onClick={() => {
                     if (!isSubmitting) onClose();
@@ -237,15 +239,22 @@ export default function EmployeeProfileEditModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="edit-profile-title"
-                className="relative flex max-h-[min(94vh,920px)] w-full max-w-5xl flex-col overflow-hidden rounded-md border border-gray-100 bg-white shadow-2xl"
+                className="relative flex max-h-[92dvh] sm:max-h-[min(92vh,880px)] w-full max-w-4xl flex-col overflow-hidden rounded-t-[12px] sm:rounded-[10px] border border-gray-200/80 bg-white shadow-2xl"
             >
-                <div className="flex shrink-0 items-start justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-[#06124f] to-[#0a2a5e] px-6 py-4">
-                    <div className="min-w-0">
-                        <h3 id="edit-profile-title" className="text-lg font-bold text-white">
+                <div className="relative flex shrink-0 items-start justify-between gap-4 border-b border-white/10 bg-[#04163b] px-4 py-4 sm:px-6">
+                    <div
+                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(0,120,212,0.34),transparent_55%)]"
+                        aria-hidden
+                    />
+                    <div className="relative z-10 min-w-0">
+                        <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8]">
+                            Profile Settings
+                        </span>
+                        <h3 id="edit-profile-title" className="text-base sm:text-lg font-semibold text-white">
                             Edit employee profile
                         </h3>
-                        <p className="mt-0.5 text-xs text-cyan-100/90">
-                            Update profile details and save changes — same fields as admin employee update.
+                        <p className="mt-0.5 text-xs text-white/75">
+                            Update your profile details and save changes.
                         </p>
                     </div>
                     <button
@@ -254,32 +263,30 @@ export default function EmployeeProfileEditModal({
                             if (!isSubmitting) onClose();
                         }}
                         disabled={isSubmitting}
-                        className="shrink-0 rounded-md p-1.5 text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        className="relative z-10 shrink-0 rounded-[6px] p-1.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                         aria-label="Close"
                     >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        <X className="h-5 w-5" />
                     </button>
                 </div>
 
                 <form onSubmit={(e) => void handleSubmit(e)} className="flex min-h-0 flex-1 flex-col">
-                    <div className="flex-1 overflow-y-auto p-6">
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-6">
                         {error ? (
-                            <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                            <p className="mb-4 rounded-[6px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                                 {error}
                             </p>
                         ) : null}
 
-                        <div className="flex flex-col gap-8">
+                        <div className="flex flex-col gap-6 sm:gap-7">
                             {employeeProfileFormSections.map((section, index) => (
                                 <section
                                     key={section.title}
-                                    className={index > 0 ? "border-t border-gray-100 pt-8" : ""}
+                                    className={index > 0 ? "border-t border-gray-100 pt-6 sm:pt-7" : ""}
                                 >
-                                    <h4 className="text-sm font-bold text-gray-900">{section.title}</h4>
-                                    <p className="mt-0.5 text-xs text-gray-500">{section.subtitle}</p>
-                                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                    <h4 className="text-sm font-semibold text-[#1a1a1a]">{section.title}</h4>
+                                    <p className="mt-0.5 text-xs text-[#616161]">{section.subtitle}</p>
+                                    <div className="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                         {section.fields.map((field) => renderField(field))}
                                     </div>
                                 </section>
@@ -287,19 +294,19 @@ export default function EmployeeProfileEditModal({
                         </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center justify-end gap-3 border-t border-gray-100 px-6 py-4">
+                    <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-gray-100 bg-[#F5F5F7]/60 px-4 py-3.5 sm:px-6">
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={isSubmitting}
-                            className="rounded-md border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="rounded-[6px] border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-[#262626] transition-colors hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#06124f] to-[#0a2a5e] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                         >
                             {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
                             {isSubmitting ? "Saving…" : "Update profile"}

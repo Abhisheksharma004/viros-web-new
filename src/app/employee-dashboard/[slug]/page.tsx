@@ -91,7 +91,7 @@ export default function GrantedModulePage({
     if (!hasAccess) {
         return (
             <div className="mx-auto max-w-2xl py-12 px-4">
-                <div className="rounded-xl border border-rose-100 bg-white p-8 shadow-xl text-center">
+                <div className="rounded-[8px] border border-rose-100 bg-white p-8 shadow-xl text-center">
                     <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-600">
                         <Lock className="h-8 w-8" />
                     </div>
@@ -103,7 +103,7 @@ export default function GrantedModulePage({
                     <div className="inline-flex items-center justify-center">
                         <Link
                             href="/employee-dashboard"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#06124f] text-white text-sm font-semibold hover:bg-[#0a2a5e] transition-colors shadow"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] bg-[#06124f] text-white text-sm font-semibold hover:bg-[#0a2a5e] transition-colors shadow"
                         >
                             <ArrowLeft className="h-4 w-4" />
                             Back to Employee Dashboard
@@ -147,7 +147,7 @@ export default function GrantedModulePage({
                 </Link>
             </div>
 
-            <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div className="rounded-[8px] border border-gray-100 bg-white p-6 shadow-sm">
                 <p className="text-gray-600 text-sm">
                     Viewing <strong className="text-gray-900">{moduleConfig.title}</strong> content within Employee Portal.
                 </p>

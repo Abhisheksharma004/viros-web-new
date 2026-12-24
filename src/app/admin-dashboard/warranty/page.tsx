@@ -1,18 +1,46 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import ExcelJS from 'exceljs';
+import { useCallback, useEffect, useRef, useState } from "react";
+import ExcelJS from "exceljs";
+import {
+    Clock,
+    Download,
+    Eye,
+    FileText,
+    Loader2,
+    Pencil,
+    Plus,
+    RefreshCw,
+    Search,
+    ShieldCheck,
+    Trash2,
+    Upload,
+    X,
+} from "lucide-react";
 import { warrantyExpiryLabel } from "@/lib/warrantyStatus";
 import { useModulePermission } from "@/context/ModulePermissionContext";
 
+interface WarrantyRecord {
+    id: number;
+    serial_number: string;
+    product_name: string;
+    warranty_type: string;
+    purchase_date?: string | null;
+    expiry_date: string;
+    customer_name?: string | null;
+    customer_email?: string | null;
+    customer_phone?: string | null;
+    status: "active" | "expired" | string;
+}
+
 export default function WarrantyManagementPage() {
     const { write: canWrite, delete: canDelete, admin: isAdmin } = useModulePermission();
-    const [warranties, setWarranties] = useState<any[]>([]);
+    const [warranties, setWarranties] = useState<WarrantyRecord[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [editingWarranty, setEditingWarranty] = useState<any>(null);
-    const [viewingWarranty, setViewingWarranty] = useState<any>(null);
+    const [editingWarranty, setEditingWarranty] = useState<WarrantyRecord | null>(null);
+    const [viewingWarranty, setViewingWarranty] = useState<WarrantyRecord | null>(null);
     const [isSaving, setIsSaving] = useState(false);
     const [isImporting, setIsImporting] = useState(false);
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -31,33 +59,37 @@ export default function WarrantyManagementPage() {
         customer_phone: ""
     });
 
-    useEffect(() => {
-        fetchWarranties();
-    }, []);
-
-    const fetchWarranties = async () => {
+    const fetchWarranties = useCallback(async () => {
         try {
             setIsLoading(true);
-            const response = await fetch('/api/warranties');
-            const data = await response.json();
-            setWarranties(data);
+            setError(null);
+            const response = await fetch("/api/warranties", { cache: "no-store" });
+            const data = (await response.json()) as WarrantyRecord[];
+            setWarranties(Array.isArray(data) ? data : []);
         } catch (err) {
-            setError('Failed to fetch warranties');
+            setError("Failed to fetch warranties");
             console.error(err);
         } finally {
             setIsLoading(false);
         }
-    };
+    }, []);
 
-    const handleOpenModal = (warranty: any = null) => {
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            void fetchWarranties();
+        }, 0);
+        return () => clearTimeout(timer);
+    }, [fetchWarranties]);
+
+    const handleOpenModal = (warranty: WarrantyRecord | null = null) => {
         if (warranty) {
             setEditingWarranty(warranty);
             setFormData({
                 serial_number: warranty.serial_number,
                 product_name: warranty.product_name,
                 warranty_type: warranty.warranty_type,
-                purchase_date: warranty.purchase_date ? warranty.purchase_date.split('T')[0] : "",
-                expiry_date: warranty.expiry_date.split('T')[0],
+                purchase_date: warranty.purchase_date ? warranty.purchase_date.split("T")[0] : "",
+                expiry_date: warranty.expiry_date.split("T")[0],
                 customer_name: warranty.customer_name || "",
                 customer_email: warranty.customer_email || "",
                 customer_phone: warranty.customer_phone || ""
@@ -88,82 +120,80 @@ export default function WarrantyManagementPage() {
             setIsSaving(true);
             const url = editingWarranty
                 ? `/api/warranties/${editingWarranty.id}`
-                : '/api/warranties';
+                : "/api/warranties";
 
-            const method = editingWarranty ? 'PUT' : 'POST';
+            const method = editingWarranty ? "PUT" : "POST";
 
             const response = await fetch(url, {
                 method,
-                headers: { 'Content-Type': 'application/json' },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData)
             });
 
             if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.message || 'Failed to save warranty');
+                const errorData = (await response.json().catch(() => ({}))) as { message?: string };
+                throw new Error(errorData.message || "Failed to save warranty");
             }
 
             await fetchWarranties();
             handleCloseModal();
-        } catch (err: any) {
-            alert(err.message || 'Failed to save warranty');
+        } catch (err) {
+            alert(err instanceof Error ? err.message : "Failed to save warranty");
         } finally {
             setIsSaving(false);
         }
     };
 
     const handleDelete = async (id: number) => {
-        if (!confirm('Are you sure you want to delete this warranty?')) return;
+        if (!confirm("Are you sure you want to delete this warranty?")) return;
 
         try {
             const response = await fetch(`/api/warranties/${id}`, {
-                method: 'DELETE'
+                method: "DELETE"
             });
 
-            if (!response.ok) throw new Error('Failed to delete warranty');
+            if (!response.ok) throw new Error("Failed to delete warranty");
 
             await fetchWarranties();
-        } catch (err) {
-            alert('Failed to delete warranty');
+        } catch {
+            alert("Failed to delete warranty");
         }
     };
 
     // Helper function to convert DD-MM-YYYY to YYYY-MM-DD
-    const convertExcelDate = (dateValue: any): string | null => {
+    const convertExcelDate = (dateValue: unknown): string | null => {
         if (!dateValue) return null;
 
         // If it's already a valid date string in YYYY-MM-DD format
-        if (typeof dateValue === 'string' && dateValue.match(/^\d{4}-\d{2}-\d{2}$/)) {
+        if (typeof dateValue === "string" && dateValue.match(/^\d{4}-\d{2}-\d{2}$/)) {
             return dateValue;
         }
 
         // If it's a DD-MM-YYYY format string
-        if (typeof dateValue === 'string' && dateValue.match(/^\d{2}-\d{2}-\d{4}$/)) {
-            const [day, month, year] = dateValue.split('-');
+        if (typeof dateValue === "string" && dateValue.match(/^\d{2}-\d{2}-\d{4}$/)) {
+            const [day, month, year] = dateValue.split("-");
             return `${year}-${month}-${day}`;
         }
 
         // If it's an Excel serial number (number of days since 1900-01-01)
-        if (typeof dateValue === 'number') {
+        if (typeof dateValue === "number") {
             const excelEpoch = new Date(1900, 0, 1);
             const date = new Date(excelEpoch.getTime() + (dateValue - 2) * 24 * 60 * 60 * 1000);
             const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
             return `${year}-${month}-${day}`;
         }
 
         // Try to parse as a date object
-        try {
+        if (dateValue instanceof Date || typeof dateValue === "string" || typeof dateValue === "number") {
             const date = new Date(dateValue);
             if (!isNaN(date.getTime())) {
                 const year = date.getFullYear();
-                const month = String(date.getMonth() + 1).padStart(2, '0');
-                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, "0");
+                const day = String(date.getDate()).padStart(2, "0");
                 return `${year}-${month}-${day}`;
             }
-        } catch (e) {
-            // Ignore parsing errors
         }
 
         return null;
@@ -179,12 +209,12 @@ export default function WarrantyManagementPage() {
             const workbook = new ExcelJS.Workbook();
             await workbook.xlsx.load(data);
             const worksheet = workbook.worksheets[0];
-            const jsonData: any[] = [];
-            
+            const jsonData: Record<string, unknown>[] = [];
+
             // Convert worksheet to JSON
             worksheet.eachRow((row, rowNumber) => {
                 if (rowNumber === 1) return; // Skip header row
-                const rowData: any = {};
+                const rowData: Record<string, unknown> = {};
                 row.eachCell((cell, colNumber) => {
                     const header = worksheet.getRow(1).getCell(colNumber).value;
                     rowData[String(header)] = cell.value;
@@ -195,30 +225,33 @@ export default function WarrantyManagementPage() {
             let successCount = 0;
             let errorCount = 0;
 
-            for (const row of jsonData) {
+            for (const rowData of jsonData) {
                 try {
-                    const rowData = row as any;
                     const warrantyData = {
-                        serial_number: rowData['Serial Number'] || rowData['serial_number'],
-                        product_name: rowData['Product Name'] || rowData['product_name'],
-                        warranty_type: rowData['Warranty Type'] || rowData['warranty_type'],
-                        expiry_date: convertExcelDate(rowData['Expiry Date'] || rowData['expiry_date']),
-                        purchase_date: convertExcelDate(rowData['Purchase Date'] || rowData['purchase_date']),
-                        customer_name: rowData['Customer Name'] || rowData['customer_name'] || null,
-                        customer_email: rowData['Customer Email'] || rowData['customer_email'] || null,
-                        customer_phone: rowData['Customer Phone'] || rowData['customer_phone'] || null
+                        serial_number: rowData["Serial Number"] || rowData["serial_number"],
+                        product_name: rowData["Product Name"] || rowData["product_name"],
+                        warranty_type: rowData["Warranty Type"] || rowData["warranty_type"],
+                        expiry_date: convertExcelDate(rowData["Expiry Date"] || rowData["expiry_date"]),
+                        purchase_date: convertExcelDate(rowData["Purchase Date"] || rowData["purchase_date"]),
+                        customer_name: rowData["Customer Name"] || rowData["customer_name"] || null,
+                        customer_email: rowData["Customer Email"] || rowData["customer_email"] || null,
+                        customer_phone: rowData["Customer Phone"] || rowData["customer_phone"] || null
                     };
 
                     // Validate required fields
-                    if (!warrantyData.serial_number || !warrantyData.product_name ||
-                        !warrantyData.warranty_type || !warrantyData.expiry_date) {
+                    if (
+                        !warrantyData.serial_number ||
+                        !warrantyData.product_name ||
+                        !warrantyData.warranty_type ||
+                        !warrantyData.expiry_date
+                    ) {
                         errorCount++;
                         continue;
                     }
 
-                    const response = await fetch('/api/warranties', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                    const response = await fetch("/api/warranties", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(warrantyData)
                     });
 
@@ -226,12 +259,12 @@ export default function WarrantyManagementPage() {
                         successCount++;
                     } else if (response.status === 409) {
                         // Duplicate serial number - skip this record
-                        console.log(`Skipped duplicate serial number: ${warrantyData.serial_number}`);
+                        console.log(`Skipped duplicate serial number: ${String(warrantyData.serial_number)}`);
                         errorCount++;
                     } else {
                         errorCount++;
                     }
-                } catch (err) {
+                } catch {
                     errorCount++;
                 }
             }
@@ -241,10 +274,10 @@ export default function WarrantyManagementPage() {
 
             // Reset file input
             if (fileInputRef.current) {
-                fileInputRef.current.value = '';
+                fileInputRef.current.value = "";
             }
-        } catch (err) {
-            alert('Failed to import Excel file. Please check the file format.');
+        } catch {
+            alert("Failed to import Excel file. Please check the file format.");
         } finally {
             setIsImporting(false);
         }
@@ -315,213 +348,284 @@ export default function WarrantyManagementPage() {
         return matchesSearch && matchesStatus;
     });
 
-    if (isLoading) {
-        return (
-            <div className="flex items-center justify-center min-h-screen">
-                <div className="text-center">
-                    <div className="w-16 h-16 border-4 border-[#06b6d4] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                    <p className="text-gray-600">Loading warranties...</p>
-                </div>
-            </div>
-        );
-    }
+    const inputClass =
+        "w-full rounded-[10px] border border-gray-300 bg-white px-3.5 py-2 text-sm text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15";
+    const labelClass =
+        "mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#616161]";
 
     return (
-        <div className="p-6 max-w-7xl mx-auto">
-            {/* Header */}
-            <div className="mb-8">
-                <h1 className="text-3xl font-black text-[#06124f] mb-2">Warranty Management</h1>
-                <p className="text-gray-600">Manage product warranties and customer coverage</p>
-            </div>
+        <div className="space-y-3.5 sm:space-y-4">
+            {/* Hero Header */}
+            <section className="relative overflow-hidden rounded-[14px] border border-[#0078D4]/20 bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full blur-2xl"
+                    style={{
+                        background:
+                            "radial-gradient(circle, rgba(0,120,212,0.34) 0%, rgba(0,120,212,0) 72%)",
+                    }}
+                    aria-hidden
+                />
+                <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            <ShieldCheck className="h-3 w-3" aria-hidden />
+                            Warranty
+                        </div>
+                        <h1 className="mt-1.5 text-lg font-light tracking-tight text-white sm:text-xl">
+                            Warranty Management
+                        </h1>
+                        <p className="mt-0.5 text-xs text-slate-300">
+                            Manage product warranties, serial numbers, expiry tracking, and customer coverage.
+                        </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => void fetchWarranties()}
+                            disabled={isLoading}
+                            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-50 sm:text-sm"
+                        >
+                            <RefreshCw className={`h-3.5 w-3.5 text-[#38bdf8] ${isLoading ? "animate-spin" : ""}`} />
+                            Refresh
+                        </button>
+                        {(canWrite || isAdmin) && (
+                            <button
+                                type="button"
+                                onClick={() => setIsImportModalOpen(true)}
+                                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 sm:text-sm"
+                            >
+                                <Upload className="h-3.5 w-3.5 text-[#38bdf8]" />
+                                Import Excel
+                            </button>
+                        )}
+                        {(canWrite || isAdmin) && (
+                            <button
+                                type="button"
+                                onClick={() => handleOpenModal()}
+                                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0078D4] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] sm:text-sm"
+                            >
+                                <Plus className="h-4 w-4" />
+                                Add Warranty
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </section>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                {/* Total Warranties Card */}
-                <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-6 shadow-lg text-white transform hover:scale-105 transition-transform duration-200">
-                    <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                            <p className="text-sm font-medium text-blue-100 mb-1">Total Warranties</p>
-                            <p className="text-4xl font-bold mb-2">{totalWarranties}</p>
-                            <p className="text-xs text-blue-100">All registered warranties</p>
-                        </div>
-                        <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                        </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4">
+                    <div className="flex items-center justify-between">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Total Warranties
+                        </p>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#0078D4]/10 text-[#0078D4]">
+                            <FileText className="h-4 w-4" />
+                        </span>
                     </div>
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-[#242424]">{totalWarranties}</p>
+                    <p className="mt-0.5 text-xs text-[#616161]">All registered warranties</p>
                 </div>
 
-                {/* Active Warranties Card */}
-                <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 shadow-lg text-white transform hover:scale-105 transition-transform duration-200">
-                    <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                            <p className="text-sm font-medium text-green-100 mb-1">Active Warranties</p>
-                            <p className="text-4xl font-bold mb-2">{activeWarranties}</p>
-                            <p className="text-xs text-green-100">Currently valid coverage</p>
-                        </div>
-                        <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                            </svg>
-                        </div>
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4">
+                    <div className="flex items-center justify-between">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Active Warranties
+                        </p>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-emerald-500/10 text-emerald-600">
+                            <ShieldCheck className="h-4 w-4" />
+                        </span>
                     </div>
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-emerald-700">{activeWarranties}</p>
+                    <p className="mt-0.5 text-xs text-[#616161]">Currently valid coverage</p>
                 </div>
 
-                {/* Expired Warranties Card */}
-                <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl p-6 shadow-lg text-white transform hover:scale-105 transition-transform duration-200">
-                    <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                            <p className="text-sm font-medium text-orange-100 mb-1">Expired Warranties</p>
-                            <p className="text-4xl font-bold mb-2">{expiredWarranties}</p>
-                            <p className="text-xs text-orange-100">Coverage ended</p>
-                        </div>
-                        <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4">
+                    <div className="flex items-center justify-between">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Expired Warranties
+                        </p>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-amber-500/10 text-amber-600">
+                            <Clock className="h-4 w-4" />
+                        </span>
                     </div>
-                </div>
-            </div>
-
-            {/* Controls */}
-            <div className="mb-6 flex flex-col sm:flex-row gap-4 items-center justify-between">
-                <div className="flex gap-4 w-full sm:w-auto">
-                    <input
-                        type="text"
-                        placeholder="Search by serial, product, or customer..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="flex-1 sm:w-80 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#06b6d4] focus:border-transparent outline-none text-gray-900 placeholder:text-gray-400"
-                    />
-                    <select
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#06b6d4] focus:border-transparent outline-none text-gray-900"
-                    >
-                        <option value="all">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="expired">Expired</option>
-                    </select>
-                </div>
-                <div className="flex gap-3">
-                    {(canWrite || isAdmin) && (
-                        <button
-                            onClick={() => setIsImportModalOpen(true)}
-                            className="w-full sm:w-auto px-6 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
-                        >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                            </svg>
-                            Import from Excel
-                        </button>
-                    )}
-                    {(canWrite || isAdmin) && (
-                        <button
-                            onClick={() => handleOpenModal()}
-                            className="w-full sm:w-auto px-6 py-2 bg-[#06124f] text-white font-bold rounded-lg hover:bg-[#06b6d4] transition-colors flex items-center justify-center gap-2"
-                        >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                            </svg>
-                            Add New Warranty
-                        </button>
-                    )}
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-amber-700">{expiredWarranties}</p>
+                    <p className="mt-0.5 text-xs text-[#616161]">Coverage ended</p>
                 </div>
             </div>
 
             {/* Error Message */}
             {error && (
-                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600">
+                <div className="rounded-[12px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                     {error}
                 </div>
             )}
 
-            {/* Warranties Table */}
-            <div className="bg-white rounded-lg shadow overflow-hidden">
+            {/* Warranties Table Card */}
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-sm">
+                <div className="flex flex-col gap-3 border-b border-gray-200/80 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                        <h2 className="text-sm font-semibold text-[#242424]">Warranty Records</h2>
+                        <p className="mt-0.5 text-xs text-[#616161]">
+                            {isLoading ? "Loading warranties…" : `Showing ${filteredWarranties.length} warranty record(s).`}
+                        </p>
+                    </div>
+
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <div className="relative w-full sm:w-72">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]" />
+                            <input
+                                type="text"
+                                placeholder="Search serial, product, or customer..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="w-full rounded-[10px] border border-gray-300 bg-white py-2 pl-9 pr-3 text-xs text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 sm:text-sm"
+                            />
+                        </div>
+                        <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                            className="cursor-pointer rounded-[10px] border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-[#242424] outline-none transition focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 sm:text-sm"
+                        >
+                            <option value="all">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div className="overflow-x-auto">
                     <table className="w-full">
-                        <thead className="bg-gray-50 border-b border-gray-200">
+                        <thead className="border-b border-gray-200/80 bg-[#F5F5F7]/80">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Serial Number</th>
-                                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Product</th>
-                                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
-                                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Type</th>
-                                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Expiry Date</th>
-                                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Customer</th>
-                                <th className="px-6 py-3 text-right text-xs font-bold text-gray-700 uppercase tracking-wider">Actions</th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Serial Number
+                                </th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Product
+                                </th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Status
+                                </th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Type
+                                </th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Expiry Date
+                                </th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Customer
+                                </th>
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200">
-                            {filteredWarranties.length === 0 ? (
+                        <tbody className="divide-y divide-gray-100">
+                            {isLoading ? (
                                 <tr>
-                                    <td colSpan={7} className="px-6 py-12 text-center text-gray-500">
+                                    <td colSpan={7} className="px-4 py-12 text-center text-sm text-[#616161]">
+                                        <span className="inline-flex items-center gap-2">
+                                            <Loader2 className="h-5 w-5 animate-spin text-[#0078D4]" />
+                                            Loading warranties...
+                                        </span>
+                                    </td>
+                                </tr>
+                            ) : filteredWarranties.length === 0 ? (
+                                <tr>
+                                    <td colSpan={7} className="px-4 py-12 text-center text-[#616161]">
                                         <div className="flex flex-col items-center">
-                                            <svg className="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                            </svg>
-                                            <p className="text-lg font-semibold mb-2">No warranties found</p>
-                                            <p className="text-sm text-gray-400">Add your first warranty to get started</p>
+                                            <FileText className="mb-3 h-10 w-10 text-gray-300" />
+                                            <p className="text-sm font-semibold text-[#242424]">No warranties found</p>
+                                            <p className="mt-0.5 text-xs text-[#616161]">
+                                                Add your first warranty or adjust filters to get started.
+                                            </p>
                                         </div>
                                     </td>
                                 </tr>
                             ) : (
                                 filteredWarranties.map((warranty) => (
-                                    <tr key={warranty.id} className="hover:bg-gray-50 transition-colors">
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className="font-mono text-sm font-semibold text-gray-900">{warranty.serial_number}</span>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className="text-sm text-gray-900">{warranty.product_name}</span>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full ${warranty.status === 'active'
-                                                ? 'bg-green-100 text-green-800'
-                                                : 'bg-orange-100 text-orange-800'
-                                                }`}>
-                                                {warranty.status === 'active' ? '✓ Active' : '⚠ Expired'}
+                                    <tr key={warranty.id} className="transition-colors hover:bg-[#F5F5F7]/60">
+                                        <td className="whitespace-nowrap px-4 py-3">
+                                            <span className="font-mono text-sm font-semibold text-[#0078D4]">
+                                                {warranty.serial_number}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                        <td className="px-4 py-3">
+                                            <span className="text-sm font-medium text-[#242424]">{warranty.product_name}</span>
+                                        </td>
+                                        <td className="whitespace-nowrap px-4 py-3">
+                                            <span
+                                                className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                                    warranty.status === "active"
+                                                        ? "bg-emerald-50 text-emerald-700"
+                                                        : "bg-amber-50 text-amber-800"
+                                                }`}
+                                            >
+                                                {warranty.status === "active" ? "Active" : "Expired"}
+                                            </span>
+                                        </td>
+                                        <td className="whitespace-nowrap px-4 py-3 text-sm text-[#616161]">
                                             {warranty.warranty_type}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                            <div>
-                                                {new Date(warranty.expiry_date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                                        <td className="whitespace-nowrap px-4 py-3 text-sm text-[#616161]">
+                                            <div className="font-medium text-[#242424]">
+                                                {new Date(warranty.expiry_date).toLocaleDateString("en-GB", {
+                                                    day: "2-digit",
+                                                    month: "2-digit",
+                                                    year: "numeric"
+                                                })}
                                             </div>
                                             {warrantyExpiryLabel(warranty.expiry_date) ? (
-                                                <div className={`text-xs mt-0.5 ${warranty.status === 'expired' ? 'text-orange-600 font-medium' : 'text-gray-500'}`}>
+                                                <div
+                                                    className={`mt-0.5 text-xs ${
+                                                        warranty.status === "expired"
+                                                            ? "font-medium text-amber-700"
+                                                            : "text-[#616161]"
+                                                    }`}
+                                                >
                                                     {warrantyExpiryLabel(warranty.expiry_date)}
                                                 </div>
                                             ) : null}
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-600">
-                                            {warranty.customer_name || '-'}
+                                        <td className="px-4 py-3 text-sm text-[#616161]">
+                                            {warranty.customer_name || "—"}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <button
-                                                onClick={() => setViewingWarranty(warranty)}
-                                                className="text-[#06124f] hover:text-[#06b6d4] mr-4 font-semibold"
-                                            >
-                                                View
-                                            </button>
-                                            {(canWrite || isAdmin) && (
+                                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                                            <div className="inline-flex items-center justify-end gap-1">
                                                 <button
-                                                    onClick={() => handleOpenModal(warranty)}
-                                                    className="text-[#06b6d4] hover:text-[#06124f] mr-4 font-semibold"
+                                                    type="button"
+                                                    onClick={() => setViewingWarranty(warranty)}
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4]"
+                                                    title="View details"
+                                                    aria-label="View details"
                                                 >
-                                                    Edit
+                                                    <Eye className="h-4 w-4" />
                                                 </button>
-                                            )}
-                                            {(canDelete || isAdmin) && (
-                                                <button
-                                                    onClick={() => handleDelete(warranty.id)}
-                                                    className="text-red-600 hover:text-red-900 font-semibold"
-                                                >
-                                                    Delete
-                                                </button>
-                                            )}
+                                                {(canWrite || isAdmin) && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleOpenModal(warranty)}
+                                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4]"
+                                                        title="Edit warranty"
+                                                        aria-label="Edit warranty"
+                                                    >
+                                                        <Pencil className="h-4 w-4" />
+                                                    </button>
+                                                )}
+                                                {(canDelete || isAdmin) && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDelete(warranty.id)}
+                                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-red-600 transition hover:bg-red-50"
+                                                        title="Delete warranty"
+                                                        aria-label="Delete warranty"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </button>
+                                                )}
+                                            </div>
                                         </td>
                                     </tr>
                                 ))
@@ -531,135 +635,149 @@ export default function WarrantyManagementPage() {
                 </div>
             </div>
 
-            {/* Modal */}
+            {/* Add / Edit Warranty Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 z-50 overflow-y-auto">
-                    <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-                        <div className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" onClick={handleCloseModal}></div>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div
+                        className="fixed inset-0 bg-[#04163b]/60 backdrop-blur-xs"
+                        aria-hidden
+                        onClick={handleCloseModal}
+                    />
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className="relative z-10 flex max-h-[min(92vh,760px)] w-full max-w-2xl flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
+                    >
+                        <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                    Warranty Record
+                                </p>
+                                <h3 className="mt-0.5 text-lg font-light tracking-tight text-white">
+                                    {editingWarranty ? "Edit Warranty" : "Add New Warranty"}
+                                </h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handleCloseModal}
+                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
+                                aria-label="Close"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
 
-                        <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-                        <div className="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full z-50">
-                            <div className="bg-white px-6 pt-6 pb-4">
-                                <div className="flex items-center justify-between mb-6">
-                                    <h3 className="text-2xl font-black text-[#06124f]">
-                                        {editingWarranty ? 'Edit Warranty' : 'Add New Warranty'}
-                                    </h3>
-                                    <button onClick={handleCloseModal} className="text-gray-400 hover:text-gray-600">
-                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                    </button>
+                        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label className={labelClass}>Serial Number *</label>
+                                    <input
+                                        type="text"
+                                        value={formData.serial_number}
+                                        onChange={(e) => setFormData({ ...formData, serial_number: e.target.value })}
+                                        className={`${inputClass} font-mono`}
+                                        placeholder="SN-VIROS-XXX"
+                                    />
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-2">
-                                    <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Serial Number *</label>
-                                        <input
-                                            type="text"
-                                            value={formData.serial_number}
-                                            onChange={(e) => setFormData({ ...formData, serial_number: e.target.value })}
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#06b6d4] focus:border-transparent outline-none font-mono text-gray-900 placeholder:text-gray-400"
-                                            placeholder="SN-VIROS-XXX"
-                                        />
-                                    </div>
+                                <div>
+                                    <label className={labelClass}>Product Name *</label>
+                                    <input
+                                        type="text"
+                                        value={formData.product_name}
+                                        onChange={(e) => setFormData({ ...formData, product_name: e.target.value })}
+                                        className={inputClass}
+                                        placeholder="Product name"
+                                    />
+                                </div>
 
-                                    <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Product Name *</label>
-                                        <input
-                                            type="text"
-                                            value={formData.product_name}
-                                            onChange={(e) => setFormData({ ...formData, product_name: e.target.value })}
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#06b6d4] focus:border-transparent outline-none text-gray-900 placeholder:text-gray-400"
-                                            placeholder="Product name"
-                                        />
-                                    </div>
+                                <div>
+                                    <label className={labelClass}>Warranty Type *</label>
+                                    <select
+                                        value={formData.warranty_type}
+                                        onChange={(e) => setFormData({ ...formData, warranty_type: e.target.value })}
+                                        className={inputClass}
+                                    >
+                                        <option value="">Select type</option>
+                                        <option value="Standard Warranty">Standard Warranty</option>
+                                        <option value="Extended Coverage">Extended Coverage</option>
+                                        <option value="Premium Support">Premium Support</option>
+                                        <option value="Lifetime Warranty">Lifetime Warranty</option>
+                                    </select>
+                                </div>
 
-                                    <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Warranty Type *</label>
-                                        <select
-                                            value={formData.warranty_type}
-                                            onChange={(e) => setFormData({ ...formData, warranty_type: e.target.value })}
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#06b6d4] focus:border-transparent outline-none text-gray-900"
-                                        >
-                                            <option value="">Select type</option>
-                                            <option value="Standard Warranty">Standard Warranty</option>
-                                            <option value="Extended Coverage">Extended Coverage</option>
-                                            <option value="Premium Support">Premium Support</option>
-                                            <option value="Lifetime Warranty">Lifetime Warranty</option>
-                                        </select>
-                                    </div>
+                                <div>
+                                    <label className={labelClass}>Expiry Date *</label>
+                                    <input
+                                        type="date"
+                                        value={formData.expiry_date}
+                                        onChange={(e) => setFormData({ ...formData, expiry_date: e.target.value })}
+                                        className={inputClass}
+                                    />
+                                </div>
 
-                                    <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Expiry Date *</label>
-                                        <input
-                                            type="date"
-                                            value={formData.expiry_date}
-                                            onChange={(e) => setFormData({ ...formData, expiry_date: e.target.value })}
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#06b6d4] focus:border-transparent outline-none text-gray-900"
-                                        />
-                                    </div>
+                                <div>
+                                    <label className={labelClass}>Purchase Date</label>
+                                    <input
+                                        type="date"
+                                        value={formData.purchase_date}
+                                        onChange={(e) => setFormData({ ...formData, purchase_date: e.target.value })}
+                                        className={inputClass}
+                                    />
+                                </div>
 
-                                    <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Purchase Date</label>
-                                        <input
-                                            type="date"
-                                            value={formData.purchase_date}
-                                            onChange={(e) => setFormData({ ...formData, purchase_date: e.target.value })}
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#06b6d4] focus:border-transparent outline-none text-gray-900"
-                                        />
-                                    </div>
+                                <div>
+                                    <label className={labelClass}>Customer Name</label>
+                                    <input
+                                        type="text"
+                                        value={formData.customer_name}
+                                        onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
+                                        className={inputClass}
+                                        placeholder="Customer name"
+                                    />
+                                </div>
 
-                                    <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Customer Name</label>
-                                        <input
-                                            type="text"
-                                            value={formData.customer_name}
-                                            onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#06b6d4] focus:border-transparent outline-none text-gray-900 placeholder:text-gray-400"
-                                            placeholder="Customer name"
-                                        />
-                                    </div>
+                                <div>
+                                    <label className={labelClass}>Customer Email</label>
+                                    <input
+                                        type="email"
+                                        value={formData.customer_email}
+                                        onChange={(e) => setFormData({ ...formData, customer_email: e.target.value })}
+                                        className={inputClass}
+                                        placeholder="customer@example.com"
+                                    />
+                                </div>
 
-                                    <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Customer Email</label>
-                                        <input
-                                            type="email"
-                                            value={formData.customer_email}
-                                            onChange={(e) => setFormData({ ...formData, customer_email: e.target.value })}
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#06b6d4] focus:border-transparent outline-none text-gray-900 placeholder:text-gray-400"
-                                            placeholder="customer@example.com"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Customer Phone</label>
-                                        <input
-                                            type="tel"
-                                            value={formData.customer_phone}
-                                            onChange={(e) => setFormData({ ...formData, customer_phone: e.target.value })}
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#06b6d4] focus:border-transparent outline-none text-gray-900 placeholder:text-gray-400"
-                                            placeholder="+1 234 567 8900"
-                                        />
-                                    </div>
+                                <div>
+                                    <label className={labelClass}>Customer Phone</label>
+                                    <input
+                                        type="tel"
+                                        value={formData.customer_phone}
+                                        onChange={(e) => setFormData({ ...formData, customer_phone: e.target.value })}
+                                        className={inputClass}
+                                        placeholder="+91 98765 43210"
+                                    />
                                 </div>
                             </div>
+                        </div>
 
-                            <div className="bg-gray-50 px-6 py-4 flex justify-end gap-3">
-                                <button
-                                    onClick={handleCloseModal}
-                                    className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition-colors"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={handleSave}
-                                    disabled={isSaving}
-                                    className="px-6 py-2 bg-[#06124f] text-white font-bold rounded-lg hover:bg-[#06b6d4] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    {isSaving ? 'Saving...' : 'Save Warranty'}
-                                </button>
-                            </div>
+                        <div className="flex shrink-0 justify-end gap-2 border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
+                            <button
+                                type="button"
+                                onClick={handleCloseModal}
+                                className="cursor-pointer rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#242424] transition hover:bg-gray-50 sm:text-sm"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleSave}
+                                disabled={isSaving}
+                                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                            >
+                                {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                                {isSaving ? "Saving..." : "Save Warranty"}
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -667,193 +785,235 @@ export default function WarrantyManagementPage() {
 
             {/* View Details Modal */}
             {viewingWarranty && (
-                <div className="fixed inset-0 z-50 overflow-y-auto">
-                    <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-                        <div className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" onClick={() => setViewingWarranty(null)}></div>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div
+                        className="fixed inset-0 bg-[#04163b]/60 backdrop-blur-xs"
+                        aria-hidden
+                        onClick={() => setViewingWarranty(null)}
+                    />
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className="relative z-10 flex max-h-[min(92vh,760px)] w-full max-w-2xl flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
+                    >
+                        <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                    Coverage Details
+                                </p>
+                                <h3 className="mt-0.5 text-lg font-light tracking-tight text-white">
+                                    Warranty Details
+                                </h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setViewingWarranty(null)}
+                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
+                                aria-label="Close"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
 
-                        <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-                        <div className="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full z-50">
-                            <div className="bg-white px-6 pt-6 pb-4">
-                                <div className="flex items-center justify-between mb-6">
-                                    <h3 className="text-2xl font-black text-[#06124f]">Warranty Details</h3>
-                                    <button onClick={() => setViewingWarranty(null)} className="text-gray-400 hover:text-gray-600">
-                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                    </button>
+                        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3">
+                                    <label className={labelClass}>Serial Number</label>
+                                    <p className="font-mono text-sm font-semibold text-[#0078D4]">
+                                        {viewingWarranty.serial_number}
+                                    </p>
                                 </div>
-
-                                <div className="space-y-4">
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <label className="block text-sm font-bold text-gray-500 mb-1">Serial Number</label>
-                                            <p className="text-base font-mono font-semibold text-gray-900">{viewingWarranty.serial_number}</p>
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-bold text-gray-500 mb-1">Status</label>
-                                            <span className={`inline-flex px-3 py-1 text-xs font-bold rounded-full ${viewingWarranty.status === 'active'
-                                                ? 'bg-green-100 text-green-800'
-                                                : 'bg-orange-100 text-orange-800'
-                                                }`}>
-                                                {viewingWarranty.status === 'active' ? '✓ Active' : '⚠ Expired'}
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-bold text-gray-500 mb-1">Product Name</label>
-                                        <p className="text-base text-gray-900">{viewingWarranty.product_name}</p>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <label className="block text-sm font-bold text-gray-500 mb-1">Warranty Type</label>
-                                            <p className="text-base text-gray-900">{viewingWarranty.warranty_type}</p>
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-bold text-gray-500 mb-1">Expiry Date</label>
-                                            <p className="text-base text-gray-900">
-                                                {new Date(viewingWarranty.expiry_date).toLocaleDateString('en-GB', {
-                                                    day: '2-digit',
-                                                    month: '2-digit',
-                                                    year: 'numeric'
-                                                })}
-                                            </p>
-                                            {warrantyExpiryLabel(viewingWarranty.expiry_date) ? (
-                                                <p className={`text-sm mt-1 ${viewingWarranty.status === 'expired' ? 'text-orange-600 font-medium' : 'text-gray-500'}`}>
-                                                    {warrantyExpiryLabel(viewingWarranty.expiry_date)}
-                                                </p>
-                                            ) : null}
-                                        </div>
-                                    </div>
-
-                                    {viewingWarranty.purchase_date && (
-                                        <div>
-                                            <label className="block text-sm font-bold text-gray-500 mb-1">Purchase Date</label>
-                                            <p className="text-base text-gray-900">
-                                                {new Date(viewingWarranty.purchase_date).toLocaleDateString('en-GB', {
-                                                    day: '2-digit',
-                                                    month: '2-digit',
-                                                    year: 'numeric'
-                                                })}
-                                            </p>
-                                        </div>
-                                    )}
-
-                                    <div className="border-t border-gray-200 pt-4 mt-4">
-                                        <h4 className="text-lg font-bold text-gray-700 mb-3">Customer Information</h4>
-                                        <div className="space-y-3">
-                                            <div>
-                                                <label className="block text-sm font-bold text-gray-500 mb-1">Name</label>
-                                                <p className="text-base text-gray-900">{viewingWarranty.customer_name || '-'}</p>
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-4">
-                                                <div>
-                                                    <label className="block text-sm font-bold text-gray-500 mb-1">Email</label>
-                                                    <p className="text-base text-gray-900">{viewingWarranty.customer_email || '-'}</p>
-                                                </div>
-                                                <div>
-                                                    <label className="block text-sm font-bold text-gray-500 mb-1">Phone</label>
-                                                    <p className="text-base text-gray-900">{viewingWarranty.customer_phone || '-'}</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3">
+                                    <label className={labelClass}>Status</label>
+                                    <span
+                                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                            viewingWarranty.status === "active"
+                                                ? "bg-emerald-50 text-emerald-700"
+                                                : "bg-amber-50 text-amber-800"
+                                        }`}
+                                    >
+                                        {viewingWarranty.status === "active" ? "Active" : "Expired"}
+                                    </span>
                                 </div>
                             </div>
 
-                            <div className="bg-gray-50 px-6 py-4 flex justify-end">
-                                <button
-                                    onClick={() => setViewingWarranty(null)}
-                                    className="px-6 py-2 bg-[#06124f] text-white font-bold rounded-lg hover:bg-[#06b6d4] transition-colors"
-                                >
-                                    Close
-                                </button>
+                            <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3">
+                                <label className={labelClass}>Product Name</label>
+                                <p className="text-sm font-semibold text-[#242424]">{viewingWarranty.product_name}</p>
                             </div>
+
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3">
+                                    <label className={labelClass}>Warranty Type</label>
+                                    <p className="text-sm font-medium text-[#242424]">{viewingWarranty.warranty_type}</p>
+                                </div>
+                                <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3">
+                                    <label className={labelClass}>Expiry Date</label>
+                                    <p className="text-sm font-medium text-[#242424]">
+                                        {new Date(viewingWarranty.expiry_date).toLocaleDateString("en-GB", {
+                                            day: "2-digit",
+                                            month: "2-digit",
+                                            year: "numeric"
+                                        })}
+                                    </p>
+                                    {warrantyExpiryLabel(viewingWarranty.expiry_date) ? (
+                                        <p
+                                            className={`mt-1 text-xs ${
+                                                viewingWarranty.status === "expired"
+                                                    ? "font-medium text-amber-700"
+                                                    : "text-[#616161]"
+                                            }`}
+                                        >
+                                            {warrantyExpiryLabel(viewingWarranty.expiry_date)}
+                                        </p>
+                                    ) : null}
+                                </div>
+                            </div>
+
+                            {viewingWarranty.purchase_date && (
+                                <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3">
+                                    <label className={labelClass}>Purchase Date</label>
+                                    <p className="text-sm font-medium text-[#242424]">
+                                        {new Date(viewingWarranty.purchase_date).toLocaleDateString("en-GB", {
+                                            day: "2-digit",
+                                            month: "2-digit",
+                                            year: "numeric"
+                                        })}
+                                    </p>
+                                </div>
+                            )}
+
+                            <div className="border-t border-gray-200/80 pt-4">
+                                <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#04163b]">
+                                    Customer Information
+                                </h4>
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                    <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3">
+                                        <label className={labelClass}>Name</label>
+                                        <p className="text-sm font-medium text-[#242424]">
+                                            {viewingWarranty.customer_name || "—"}
+                                        </p>
+                                    </div>
+                                    <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3">
+                                        <label className={labelClass}>Email</label>
+                                        <p className="truncate text-sm font-medium text-[#242424]">
+                                            {viewingWarranty.customer_email || "—"}
+                                        </p>
+                                    </div>
+                                    <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3">
+                                        <label className={labelClass}>Phone</label>
+                                        <p className="text-sm font-medium text-[#242424]">
+                                            {viewingWarranty.customer_phone || "—"}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex shrink-0 justify-end border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
+                            <button
+                                type="button"
+                                onClick={() => setViewingWarranty(null)}
+                                className="cursor-pointer rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] sm:text-sm"
+                            >
+                                Close
+                            </button>
                         </div>
                     </div>
                 </div>
             )}
 
-            {/* Import Modal */}
+            {/* Import Excel Modal */}
             {isImportModalOpen && (
-                <div className="fixed inset-0 z-50 overflow-y-auto">
-                    <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-                        <div className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" onClick={() => setIsImportModalOpen(false)}></div>
-
-                        <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-                        <div className="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full z-50">
-                            <div className="bg-white px-6 pt-6 pb-4">
-                                <div className="flex items-center justify-between mb-6">
-                                    <h3 className="text-2xl font-black text-[#06124f]">Import Warranties from Excel</h3>
-                                    <button onClick={() => setIsImportModalOpen(false)} className="text-gray-400 hover:text-gray-600">
-                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                    </button>
-                                </div>
-
-                                <div className="space-y-4">
-                                    <div className="flex justify-end">
-                                        <button
-                                            onClick={handleDownloadTemplate}
-                                            className="px-4 py-2 bg-white border-2 border-[#06124f] text-[#06124f] font-bold rounded-lg hover:bg-[#06124f] hover:text-white transition-colors flex items-center gap-2"
-                                        >
-                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                            </svg>
-                                            Download Template
-                                        </button>
-                                    </div>
-
-                                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                                        <h4 className="font-bold text-blue-900 mb-2">Excel File Format</h4>
-                                        <p className="text-sm text-blue-800 mb-2">Your Excel file should have these columns:</p>
-                                        <ul className="text-sm text-blue-800 space-y-1 ml-4">
-                                            <li>• <strong>Serial Number</strong> (required)</li>
-                                            <li>• <strong>Product Name</strong> (required)</li>
-                                            <li>• <strong>Warranty Type</strong> (required)</li>
-                                            <li>• <strong>Expiry Date</strong> (required)</li>
-                                            <li>• Purchase Date (optional)</li>
-                                            <li>• Customer Name (optional)</li>
-                                            <li>• Customer Email (optional)</li>
-                                            <li>• Customer Phone (optional)</li>
-                                        </ul>
-                                    </div>
-
-                                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-[#06b6d4] transition-colors">
-                                        <input
-                                            ref={fileInputRef}
-                                            type="file"
-                                            accept=".xlsx,.xls"
-                                            onChange={handleImportExcel}
-                                            className="hidden"
-                                        />
-                                        <svg className="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                                        </svg>
-                                        <button
-                                            onClick={() => fileInputRef.current?.click()}
-                                            disabled={isImporting}
-                                            className="px-6 py-3 bg-[#06124f] text-white font-bold rounded-lg hover:bg-[#06b6d4] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            {isImporting ? 'Importing...' : 'Choose Excel File'}
-                                        </button>
-                                        <p className="text-sm text-gray-500 mt-2">or drag and drop</p>
-                                    </div>
-                                </div>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div
+                        className="fixed inset-0 bg-[#04163b]/60 backdrop-blur-xs"
+                        aria-hidden
+                        onClick={() => setIsImportModalOpen(false)}
+                    />
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className="relative z-10 flex max-h-[min(92vh,760px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
+                    >
+                        <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                    Bulk Upload
+                                </p>
+                                <h3 className="mt-0.5 text-lg font-light tracking-tight text-white">
+                                    Import Warranties from Excel
+                                </h3>
                             </div>
+                            <button
+                                type="button"
+                                onClick={() => setIsImportModalOpen(false)}
+                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
+                                aria-label="Close"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
 
-                            <div className="bg-gray-50 px-6 py-4 flex justify-end">
+                        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
+                            <div className="flex justify-end">
                                 <button
-                                    onClick={() => setIsImportModalOpen(false)}
-                                    className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition-colors"
+                                    type="button"
+                                    onClick={handleDownloadTemplate}
+                                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#0078D4] bg-white px-4 py-1.5 text-xs font-semibold text-[#0078D4] transition hover:bg-[#0078D4] hover:text-white"
                                 >
-                                    Cancel
+                                    <Download className="h-3.5 w-3.5" />
+                                    Download Template
                                 </button>
                             </div>
+
+                            <div className="rounded-[12px] border border-[#0078D4]/20 bg-[#0078D4]/5 p-4">
+                                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#04163b]">
+                                    Excel File Format
+                                </h4>
+                                <p className="mb-2 text-xs text-[#616161]">Your Excel file should have these columns:</p>
+                                <ul className="ml-4 space-y-1 text-xs text-[#242424]">
+                                    <li>• <strong>Serial Number</strong> (required)</li>
+                                    <li>• <strong>Product Name</strong> (required)</li>
+                                    <li>• <strong>Warranty Type</strong> (required)</li>
+                                    <li>• <strong>Expiry Date</strong> (required)</li>
+                                    <li>• Purchase Date (optional)</li>
+                                    <li>• Customer Name (optional)</li>
+                                    <li>• Customer Email (optional)</li>
+                                    <li>• Customer Phone (optional)</li>
+                                </ul>
+                            </div>
+
+                            <div className="rounded-[12px] border-2 border-dashed border-gray-300 p-6 text-center transition-colors hover:border-[#0078D4]">
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept=".xlsx,.xls"
+                                    onChange={handleImportExcel}
+                                    className="hidden"
+                                />
+                                <Upload className="mx-auto mb-3 h-10 w-10 text-gray-400" />
+                                <button
+                                    type="button"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    disabled={isImporting}
+                                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                                >
+                                    {isImporting && <Loader2 className="h-4 w-4 animate-spin" />}
+                                    {isImporting ? "Importing..." : "Choose Excel File"}
+                                </button>
+                                <p className="mt-2 text-xs text-[#616161]">Supports .xlsx and .xls spreadsheets</p>
+                            </div>
+                        </div>
+
+                        <div className="flex shrink-0 justify-end border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
+                            <button
+                                type="button"
+                                onClick={() => setIsImportModalOpen(false)}
+                                className="cursor-pointer rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#242424] transition hover:bg-gray-50 sm:text-sm"
+                            >
+                                Cancel
+                            </button>
                         </div>
                     </div>
                 </div>

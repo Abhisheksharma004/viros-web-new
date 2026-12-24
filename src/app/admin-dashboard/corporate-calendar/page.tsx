@@ -15,15 +15,12 @@ import {
     Trash2,
     X,
     Loader2,
-    Building2,
     Sparkles,
-    Briefcase,
     ListFilter,
     CalendarDays,
     Grid,
     Info,
     MapPin,
-    Target,
 } from "lucide-react";
 import type { CorporateEventApi, CorporateEventType } from "@/lib/corporateCalendar";
 import { useModulePermission } from "@/context/ModulePermissionContext";
@@ -91,8 +88,8 @@ const MONTH_NAMES = [
 ];
 
 const inputClass =
-    "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm outline-none focus:border-[#0a2a5e] focus:ring-1 focus:ring-[#0a2a5e]";
-const labelClass = "block text-xs font-semibold text-gray-700 mb-1";
+    "w-full rounded-[10px] border border-gray-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-[#242424] outline-none transition-colors focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15";
+const labelClass = "block text-[11px] font-semibold uppercase tracking-wider text-[#616161] mb-1";
 
 function formatDateDisplay(iso: string) {
     if (!iso) return "";
@@ -182,7 +179,10 @@ export default function CorporateCalendarPage() {
     }, [showToast]);
 
     useEffect(() => {
-        void fetchEvents();
+        const timer = setTimeout(() => {
+            void fetchEvents();
+        }, 0);
+        return () => clearTimeout(timer);
     }, [fetchEvents]);
 
     // Calendar Navigation
@@ -397,41 +397,52 @@ export default function CorporateCalendarPage() {
     const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
     return (
-        <div className="space-y-6 font-sans">
+        <div className="space-y-3.5 sm:space-y-4">
             {/* Toast Notification */}
             {toast && (
                 <div
-                    className={`fixed right-5 top-20 z-50 flex items-center gap-3 rounded-md px-4 py-3 text-sm font-semibold shadow-xl transition-all ${toast.type === "success"
-                            ? "bg-emerald-600 text-white"
-                            : "bg-red-600 text-white"
-                        }`}
+                    className={`fixed right-5 top-5 z-50 flex items-center gap-2.5 rounded-full px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-xl transition-all ${
+                        toast.type === "success"
+                            ? "bg-[#04163b] text-white ring-1 ring-[#38bdf8]/40"
+                            : "bg-rose-900 text-rose-50 ring-1 ring-rose-700"
+                    }`}
                     role="alert"
                 >
                     {toast.type === "success" ? (
-                        <CheckCircle2 className="h-5 w-5 shrink-0" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#38bdf8]" />
                     ) : (
-                        <AlertCircle className="h-5 w-5 shrink-0" />
+                        <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" />
                     )}
                     <span>{toast.message}</span>
                 </div>
             )}
 
-            {/* Standard Admin Header */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-[#0a2a5e]">
-                        Corporate Calendar
-                    </h1>
-                    <p className="mt-1 text-sm text-gray-500">
-                        Schedule official holidays, company townhalls, board meetings, trainings, and key milestones.
-                    </p>
-                </div>
-                <div className="flex items-center gap-3">
+            {/* Hero Header Banner */}
+            <div className="relative overflow-hidden rounded-[14px] bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute inset-0 opacity-60"
+                    style={{
+                        background:
+                            "radial-gradient(650px circle at 90% 10%, rgba(0,120,212,0.34), transparent 55%)",
+                    }}
+                />
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            HRMS
+                        </span>
+                        <h1 className="mt-1 text-xl font-light tracking-tight text-white sm:text-2xl">
+                            Corporate Calendar
+                        </h1>
+                        <p className="mt-0.5 text-xs text-white/75">
+                            Schedule official holidays, company townhalls, board meetings, trainings, and key milestones.
+                        </p>
+                    </div>
                     {(canWrite || isAdmin) && (
                         <button
                             type="button"
                             onClick={() => handleOpenCreateModal()}
-                            className="inline-flex h-10 items-center gap-2 rounded-md bg-[#0a2a5e] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#06124f]"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#0078D4] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#106ebe]"
                         >
                             <Plus className="h-4 w-4" />
                             Add Event
@@ -441,68 +452,102 @@ export default function CorporateCalendarPage() {
             </div>
 
             {/* Summary Stats Grid */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm font-medium text-gray-500">Total events</p>
-                    <p className="mt-2 text-3xl font-semibold text-gray-900">{stats.total}</p>
-                </div>
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm font-medium text-gray-500">Company holidays</p>
-                    <p className="mt-2 text-3xl font-semibold text-emerald-600">{stats.holidays}</p>
-                </div>
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm font-medium text-gray-500">Town halls & meetings</p>
-                    <p className="mt-2 text-3xl font-semibold text-purple-600">{stats.meetings}</p>
-                </div>
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm font-medium text-gray-500">Trainings & outings</p>
-                    <p className="mt-2 text-3xl font-semibold text-[#06b6d4]">{stats.eventsAndTrainings}</p>
-                </div>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {[
+                    {
+                        label: "Total events",
+                        value: stats.total,
+                        valueClass: "text-[#242424]",
+                        iconWrap: "bg-[#0078D4]/10 text-[#0078D4]",
+                        Icon: CalendarIcon,
+                    },
+                    {
+                        label: "Company holidays",
+                        value: stats.holidays,
+                        valueClass: "text-emerald-700",
+                        iconWrap: "bg-emerald-50 text-emerald-700",
+                        Icon: Sparkles,
+                    },
+                    {
+                        label: "Town halls & meetings",
+                        value: stats.meetings,
+                        valueClass: "text-purple-700",
+                        iconWrap: "bg-purple-50 text-purple-700",
+                        Icon: Users,
+                    },
+                    {
+                        label: "Trainings & outings",
+                        value: stats.eventsAndTrainings,
+                        valueClass: "text-[#0078D4]",
+                        iconWrap: "bg-sky-50 text-[#0078D4]",
+                        Icon: CalendarDays,
+                    },
+                ].map((s) => {
+                    const KpiIcon = s.Icon;
+                    return (
+                        <div
+                            key={s.label}
+                            className="flex items-center justify-between gap-3 rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-xs sm:p-4"
+                        >
+                            <div>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    {s.label}
+                                </p>
+                                <p className={`mt-1 text-2xl font-light tabular-nums ${s.valueClass}`}>
+                                    {s.value}
+                                </p>
+                            </div>
+                            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${s.iconWrap}`}>
+                                <KpiIcon className="h-4.5 w-4.5" aria-hidden />
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
             {/* Controls Bar */}
-            <div className="flex flex-col gap-4 rounded-md border border-gray-100 bg-white p-4 shadow-sm sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-3 rounded-[14px] border border-gray-200/80 bg-white p-3.5 shadow-xs lg:flex-row lg:items-center lg:justify-between">
                 {/* Month Navigator */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                     <button
                         type="button"
                         onClick={handlePrevMonth}
-                        className="flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-gray-50 text-gray-700 transition hover:bg-gray-100"
+                        className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-gray-300 bg-white text-[#242424] transition-colors hover:bg-[#F5F5F7]"
                         title="Previous Month"
                     >
-                        <ChevronLeft className="h-5 w-5" />
+                        <ChevronLeft className="h-4 w-4" />
                     </button>
-                    <span className="min-w-[140px] text-center text-base font-bold text-[#0a2a5e]">
+                    <span className="min-w-[140px] text-center text-sm sm:text-base font-semibold text-[#04163b]">
                         {MONTH_NAMES[currentDate.getMonth()]} {currentDate.getFullYear()}
                     </span>
                     <button
                         type="button"
                         onClick={handleNextMonth}
-                        className="flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-gray-50 text-gray-700 transition hover:bg-gray-100"
+                        className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-gray-300 bg-white text-[#242424] transition-colors hover:bg-[#F5F5F7]"
                         title="Next Month"
                     >
-                        <ChevronRight className="h-5 w-5" />
+                        <ChevronRight className="h-4 w-4" />
                     </button>
                     <button
                         type="button"
                         onClick={handleToday}
-                        className="ml-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50"
+                        className="ml-1.5 h-9 rounded-full border border-[#0078D4]/25 bg-[#0078D4]/8 px-3.5 text-xs font-semibold text-[#0078D4] transition-colors hover:bg-[#0078D4]/15"
                     >
                         Today
                     </button>
                 </div>
 
                 {/* Filters & View Switcher */}
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                     {/* Search */}
-                    <div className="relative min-w-[200px] flex-1 sm:flex-initial">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                    <div className="relative min-w-[190px] flex-1 sm:flex-initial">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#616161]" />
                         <input
                             type="search"
-                            placeholder="Search events..."
+                            placeholder="Search events…"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="h-9 w-full rounded-md border border-gray-300 bg-white pl-9 pr-3 text-xs font-medium text-gray-900 outline-none focus:border-[#0a2a5e] focus:ring-1 focus:ring-[#0a2a5e]"
+                            className="h-9 w-full rounded-[10px] border border-gray-300 bg-white pl-8 pr-3 text-xs font-medium text-[#242424] outline-none transition-colors focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15"
                         />
                     </div>
 
@@ -510,7 +555,7 @@ export default function CorporateCalendarPage() {
                     <select
                         value={selectedTypeFilter}
                         onChange={(e) => setSelectedTypeFilter(e.target.value)}
-                        className="h-9 rounded-md border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 outline-none focus:border-[#0a2a5e] focus:ring-1 focus:ring-[#0a2a5e]"
+                        className="h-9 rounded-[10px] border border-gray-300 bg-white px-3 text-xs font-semibold text-[#242424] outline-none transition-colors focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15"
                     >
                         <option value="all">All Categories</option>
                         <option value="holiday">Company Holidays</option>
@@ -522,14 +567,15 @@ export default function CorporateCalendarPage() {
                     </select>
 
                     {/* View Switcher Toggle */}
-                    <div className="flex rounded-md border border-gray-200 bg-gray-100 p-0.5">
+                    <div className="inline-flex rounded-full border border-gray-200/80 bg-[#F5F5F7] p-0.5">
                         <button
                             type="button"
                             onClick={() => setViewMode("calendar")}
-                            className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition ${viewMode === "calendar"
-                                    ? "bg-white text-[#0a2a5e] shadow-xs"
-                                    : "text-gray-600 hover:text-gray-900"
-                                }`}
+                            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                                viewMode === "calendar"
+                                    ? "bg-[#0078D4] text-white shadow-xs"
+                                    : "text-[#616161] hover:text-[#242424]"
+                            }`}
                         >
                             <Grid className="h-3.5 w-3.5" />
                             Calendar
@@ -537,10 +583,11 @@ export default function CorporateCalendarPage() {
                         <button
                             type="button"
                             onClick={() => setViewMode("agenda")}
-                            className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition ${viewMode === "agenda"
-                                    ? "bg-white text-[#0a2a5e] shadow-xs"
-                                    : "text-gray-600 hover:text-gray-900"
-                                }`}
+                            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                                viewMode === "agenda"
+                                    ? "bg-[#0078D4] text-white shadow-xs"
+                                    : "text-[#616161] hover:text-[#242424]"
+                            }`}
                         >
                             <ListFilter className="h-3.5 w-3.5" />
                             Agenda
@@ -551,26 +598,26 @@ export default function CorporateCalendarPage() {
 
             {/* Content View: Calendar Grid vs Agenda List */}
             {isLoading ? (
-                <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-md border border-gray-100 bg-white py-12 text-sm text-gray-500">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#06b6d4]" />
+                <div className="flex min-h-[280px] flex-col items-center justify-center gap-2.5 rounded-[14px] border border-gray-200/80 bg-white py-12 text-xs sm:text-sm text-[#616161] shadow-xs">
+                    <Loader2 className="h-7 w-7 animate-spin text-[#0078D4]" />
                     <p className="font-medium">Loading corporate calendar events...</p>
                 </div>
             ) : viewMode === "calendar" ? (
                 /* MONTHLY CALENDAR GRID VIEW */
-                <div className="overflow-hidden rounded-md border border-gray-100 bg-white shadow-sm">
+                <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-xs">
                     {/* Days Header */}
-                    <div className="grid grid-cols-7 border-b border-gray-100 bg-gray-50 text-center text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        <div className="py-3">Mon</div>
-                        <div className="py-3">Tue</div>
-                        <div className="py-3">Wed</div>
-                        <div className="py-3">Thu</div>
-                        <div className="py-3">Fri</div>
-                        <div className="py-3 text-red-600">Sat</div>
-                        <div className="py-3 text-red-600">Sun</div>
+                    <div className="grid grid-cols-7 border-b border-gray-200/80 bg-[#F5F5F7]/80 text-center text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                        <div className="py-2.5">Mon</div>
+                        <div className="py-2.5">Tue</div>
+                        <div className="py-2.5">Wed</div>
+                        <div className="py-2.5">Thu</div>
+                        <div className="py-2.5">Fri</div>
+                        <div className="py-2.5 text-rose-600">Sat</div>
+                        <div className="py-2.5 text-rose-600">Sun</div>
                     </div>
 
                     {/* Day Cells Matrix */}
-                    <div className="grid grid-cols-7 divide-x divide-y divide-gray-100">
+                    <div className="grid grid-cols-7 divide-x divide-y divide-gray-200/70">
                         {calendarGrid.map((cell, idx) => {
                             const dayEvents = cell.isoDate
                                 ? filteredEvents.filter(
@@ -589,25 +636,27 @@ export default function CorporateCalendarPage() {
                                             handleOpenCreateModal(cell.isoDate);
                                         }
                                     }}
-                                    className={`group relative min-h-[110px] p-2 transition ${cell.isCurrentMonth
-                                            ? "bg-white hover:bg-gray-50/80 cursor-pointer"
-                                            : "bg-gray-50/50 text-gray-300"
-                                        }`}
+                                    className={`group relative min-h-[104px] p-2 transition-colors ${
+                                        cell.isCurrentMonth
+                                            ? "bg-white hover:bg-[#F5F5F7]/60 cursor-pointer"
+                                            : "bg-[#F5F5F7]/50 text-gray-300"
+                                    }`}
                                 >
                                     {/* Date Number */}
                                     <div className="flex items-center justify-between">
                                         <span
-                                            className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${isToday
-                                                    ? "bg-[#06b6d4] text-white shadow-sm"
+                                            className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
+                                                isToday
+                                                    ? "bg-[#0078D4] text-white shadow-xs"
                                                     : cell.isCurrentMonth
-                                                        ? "text-gray-800"
+                                                        ? "text-[#242424]"
                                                         : "text-gray-400"
-                                                }`}
+                                            }`}
                                         >
                                             {cell.day}
                                         </span>
                                         {cell.isCurrentMonth && (
-                                            <span className="opacity-0 transition group-hover:opacity-100 text-[10px] font-semibold text-[#06b6d4]">
+                                            <span className="opacity-0 transition group-hover:opacity-100 text-[10px] font-semibold text-[#0078D4]">
                                                 + Add
                                             </span>
                                         )}
@@ -624,7 +673,7 @@ export default function CorporateCalendarPage() {
                                                         e.stopPropagation();
                                                         handleOpenEditModal(ev);
                                                     }}
-                                                    className={`truncate rounded px-1.5 py-1 text-[10px] font-semibold shadow-2xs transition hover:scale-[1.02] ${cfg.bg} border ${cfg.border}`}
+                                                    className={`truncate rounded-[6px] px-1.5 py-0.5 text-[10px] font-semibold transition hover:brightness-95 ${cfg.bg} border ${cfg.border}`}
                                                     title={`${ev.title} (${cfg.label})`}
                                                 >
                                                     <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
@@ -634,7 +683,7 @@ export default function CorporateCalendarPage() {
                                         })}
 
                                         {dayEvents.length > 3 && (
-                                            <p className="text-[9px] font-bold text-gray-500 pl-1">
+                                            <p className="pl-1 text-[10px] font-semibold text-[#616161]">
                                                 +{dayEvents.length - 3} more
                                             </p>
                                         )}
@@ -646,71 +695,71 @@ export default function CorporateCalendarPage() {
                 </div>
             ) : (
                 /* AGENDA / LIST VIEW */
-                <div className="overflow-hidden rounded-md border border-gray-100 bg-white shadow-sm">
-                    <div className="border-b border-gray-100 px-4 py-4 sm:px-6">
-                        <p className="text-sm font-semibold text-gray-900">Agenda Records</p>
-                        <p className="mt-0.5 text-xs text-gray-500">
+                <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-xs">
+                    <div className="border-b border-gray-200/80 px-4 py-3.5 sm:px-5">
+                        <p className="text-sm font-semibold text-[#242424]">Agenda Records</p>
+                        <p className="mt-0.5 text-xs text-[#616161]">
                             Showing {filteredEvents.length} corporate event(s).
                         </p>
                     </div>
 
                     {filteredEvents.length > 0 ? (
-                        <div className="divide-y divide-gray-100">
+                        <div className="divide-y divide-gray-200/70">
                             {filteredEvents.map((ev) => {
                                 const cfg = CORPORATE_TYPE_CONFIG[ev.event_type] || CORPORATE_TYPE_CONFIG.company_event;
                                 return (
                                     <div
                                         key={ev.id}
-                                        className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between hover:bg-gray-50/80 transition"
+                                        className="flex flex-col gap-3.5 p-4 sm:flex-row sm:items-center sm:justify-between transition-colors hover:bg-[#F5F5F7]/70"
                                     >
-                                        <div className="flex items-start gap-4">
-                                            <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-md bg-gray-100 font-bold text-[#0a2a5e]">
-                                                <span className="text-[10px] uppercase">
+                                        <div className="flex items-start gap-3.5">
+                                            <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-[10px] bg-[#04163b] font-semibold text-white">
+                                                <span className="text-[10px] uppercase text-[#38bdf8]">
                                                     {MONTH_NAMES[Number(ev.start_date.slice(5, 7)) - 1]?.slice(0, 3)}
                                                 </span>
-                                                <span className="text-base leading-none">
+                                                <span className="text-sm leading-none tabular-nums">
                                                     {Number(ev.start_date.slice(8, 10))}
                                                 </span>
                                             </div>
                                             <div>
-                                                <div className="flex items-center gap-2">
-                                                    <h3 className="text-sm font-semibold text-gray-900">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <h3 className="text-sm font-semibold text-[#242424]">
                                                         {ev.title}
                                                     </h3>
                                                     <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border ${cfg.bg} ${cfg.border}`}>
                                                         {cfg.label}
                                                     </span>
                                                     {ev.is_mandatory && (
-                                                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-bold uppercase text-red-700">
+                                                        <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-rose-700 ring-1 ring-inset ring-rose-600/20">
                                                             Mandatory
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-gray-500">
+                                                <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-[#616161]">
                                                     <span className="flex items-center gap-1">
-                                                        <CalendarDays className="h-3.5 w-3.5 text-gray-400" />
+                                                        <CalendarDays className="h-3.5 w-3.5 text-[#0078D4]" />
                                                         {formatDateDisplay(ev.start_date)}
                                                         {ev.start_date !== ev.end_date && ` → ${formatDateDisplay(ev.end_date)}`}
                                                     </span>
                                                     {!ev.is_all_day && ev.start_time && (
                                                         <span className="flex items-center gap-1">
-                                                            <Clock className="h-3.5 w-3.5 text-gray-400" />
+                                                            <Clock className="h-3.5 w-3.5 text-[#0078D4]" />
                                                             {ev.start_time} {ev.end_time ? `- ${ev.end_time}` : ""}
                                                         </span>
                                                     )}
                                                     {ev.location && (
                                                         <span className="flex items-center gap-1">
-                                                            <MapPin className="h-3.5 w-3.5 text-gray-400" />
+                                                            <MapPin className="h-3.5 w-3.5 text-[#0078D4]" />
                                                             {ev.location}
                                                         </span>
                                                     )}
                                                     <span className="flex items-center gap-1">
-                                                        <Users className="h-3.5 w-3.5 text-gray-400" />
+                                                        <Users className="h-3.5 w-3.5 text-[#0078D4]" />
                                                         Audience: {ev.audience}
                                                     </span>
                                                 </div>
                                                 {ev.description && (
-                                                    <p className="mt-1.5 text-xs text-gray-600 line-clamp-2">
+                                                    <p className="mt-1 text-xs text-[#616161] line-clamp-2">
                                                         {ev.description}
                                                     </p>
                                                 )}
@@ -722,7 +771,7 @@ export default function CorporateCalendarPage() {
                                                 <button
                                                     type="button"
                                                     onClick={() => handleOpenEditModal(ev)}
-                                                    className="inline-flex h-8 items-center gap-1 rounded-md border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                                                    className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-gray-200 bg-white px-3 text-xs font-semibold text-[#242424] transition-colors hover:border-[#0078D4]/40 hover:bg-[#F5F5F7]"
                                                 >
                                                     <Edit2 className="h-3.5 w-3.5" />
                                                     Edit
@@ -732,7 +781,7 @@ export default function CorporateCalendarPage() {
                                                 <button
                                                     type="button"
                                                     onClick={() => setDeleteTarget(ev)}
-                                                    className="inline-flex h-8 items-center gap-1 rounded-md border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100"
+                                                    className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-rose-200/80 bg-rose-50/70 px-3 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
                                                 >
                                                     <Trash2 className="h-3.5 w-3.5" />
                                                     Delete
@@ -744,10 +793,10 @@ export default function CorporateCalendarPage() {
                             })}
                         </div>
                     ) : (
-                        <div className="flex min-h-[200px] flex-col items-center justify-center p-8 text-center text-sm text-gray-500">
-                            <Info className="h-8 w-8 text-gray-400 mb-2" />
-                            <p className="font-semibold text-gray-700">No events found</p>
-                            <p className="text-xs text-gray-500 mt-1">
+                        <div className="flex min-h-[200px] flex-col items-center justify-center p-8 text-center text-xs sm:text-sm text-[#616161]">
+                            <Info className="h-8 w-8 text-[#0078D4]/60 mb-2" />
+                            <p className="font-semibold text-[#242424]">No events found</p>
+                            <p className="mt-1 text-xs text-[#616161]">
                                 Try adjusting your search query or category filter.
                             </p>
                         </div>
@@ -758,32 +807,45 @@ export default function CorporateCalendarPage() {
             {/* CREATE / EDIT EVENT MODAL */}
             {isModalOpen && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#04163b]/60 backdrop-blur-xs"
                     role="dialog"
                     aria-modal="true"
                     onClick={() => setIsModalOpen(false)}
                 >
                     <div
-                        className="relative w-full max-w-lg overflow-hidden rounded-md border border-gray-200 bg-white shadow-2xl transition-all"
+                        className="relative w-full max-w-lg overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl transition-all"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Modal Header */}
-                        <div className="flex items-center justify-between border-b border-gray-200 bg-[#0a2a5e] px-6 py-4 text-white">
-                            <h2 className="text-base font-bold flex items-center gap-2">
-                                <Sparkles className="h-5 w-5 text-[#06b6d4]" />
-                                {formState.id ? "Edit Corporate Event" : "Create Corporate Event"}
-                            </h2>
-                            <button
-                                type="button"
-                                onClick={() => setIsModalOpen(false)}
-                                className="rounded-full p-1 text-white/80 transition hover:bg-white/20 hover:text-white"
-                            >
-                                <X className="h-5 w-5" />
-                            </button>
+                        <div className="relative overflow-hidden bg-[#04163b] px-5 py-4 text-white">
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-60"
+                                style={{
+                                    background:
+                                        "radial-gradient(500px circle at 90% 10%, rgba(0,120,212,0.34), transparent 55%)",
+                                }}
+                            />
+                            <div className="relative z-10 flex items-center justify-between">
+                                <div>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                        Event Schedule
+                                    </p>
+                                    <h2 className="text-lg font-light text-white flex items-center gap-2">
+                                        {formState.id ? "Edit Corporate Event" : "Create Corporate Event"}
+                                    </h2>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsModalOpen(false)}
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            </div>
                         </div>
 
                         {/* Modal Form */}
-                        <form onSubmit={handleSaveEvent} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                        <form onSubmit={handleSaveEvent} className="p-5 space-y-3.5 max-h-[80vh] overflow-y-auto">
                             <div>
                                 <label className={labelClass}>Event Title *</label>
                                 <input
@@ -798,7 +860,7 @@ export default function CorporateCalendarPage() {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-2 gap-3.5">
                                 <div>
                                     <label className={labelClass}>Category *</label>
                                     <select
@@ -837,7 +899,7 @@ export default function CorporateCalendarPage() {
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-2 gap-3.5">
                                 <div>
                                     <label className={labelClass}>Start Date *</label>
                                     <input
@@ -892,7 +954,7 @@ export default function CorporateCalendarPage() {
 
                             {/* All Day Toggle & Time Inputs */}
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700">
+                                <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-[#242424]">
                                     <input
                                         type="checkbox"
                                         checked={formState.is_all_day}
@@ -902,15 +964,15 @@ export default function CorporateCalendarPage() {
                                                 is_all_day: e.target.checked,
                                             }))
                                         }
-                                        className="h-4 w-4 rounded border-gray-300 text-[#06b6d4]"
+                                        className="h-4 w-4 rounded border-gray-300 text-[#0078D4]"
                                     />
                                     All Day Event
                                 </label>
 
                                 {!formState.is_all_day && (
-                                    <div className="grid grid-cols-2 gap-4 pt-1">
+                                    <div className="grid grid-cols-2 gap-3.5 pt-1">
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#616161] mb-1">
                                                 Start Time
                                             </label>
                                             <input
@@ -926,7 +988,7 @@ export default function CorporateCalendarPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#616161] mb-1">
                                                 End Time
                                             </label>
                                             <input
@@ -948,7 +1010,7 @@ export default function CorporateCalendarPage() {
                             {/* Color Tag Selector */}
                             <div>
                                 <label className={labelClass}>Color Tag</label>
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2.5">
                                     {COLOR_OPTIONS.map((c) => (
                                         <button
                                             key={c.value}
@@ -959,10 +1021,11 @@ export default function CorporateCalendarPage() {
                                                     color_tag: c.value,
                                                 }))
                                             }
-                                            className={`h-7 w-7 rounded-full ${c.bg} transition ${formState.color_tag === c.value
-                                                    ? "ring-4 ring-[#0a2a5e]/30 scale-110"
-                                                    : "opacity-70 hover:opacity-100"
-                                                }`}
+                                            className={`h-7 w-7 rounded-full ${c.bg} transition ${
+                                                formState.color_tag === c.value
+                                                    ? "ring-4 ring-[#0078D4]/30 scale-110"
+                                                    : "opacity-75 hover:opacity-100"
+                                            }`}
                                             title={c.label}
                                         />
                                     ))}
@@ -986,7 +1049,7 @@ export default function CorporateCalendarPage() {
                             </div>
 
                             <div className="pt-1">
-                                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700">
+                                <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-[#242424]">
                                     <input
                                         type="checkbox"
                                         checked={formState.is_mandatory}
@@ -996,25 +1059,25 @@ export default function CorporateCalendarPage() {
                                                 is_mandatory: e.target.checked,
                                             }))
                                         }
-                                        className="h-4 w-4 rounded border-gray-300 text-red-600"
+                                        className="h-4 w-4 rounded border-gray-300 text-rose-600"
                                     />
                                     Mandatory Attendance / Official Event
                                 </label>
                             </div>
 
                             {/* Form Footer Buttons */}
-                            <div className="flex items-center justify-end gap-3 border-t border-gray-100 pt-4 mt-6">
+                            <div className="flex items-center justify-end gap-2.5 border-t border-gray-200/80 pt-4 mt-4">
                                 <button
                                     type="button"
                                     onClick={() => setIsModalOpen(false)}
-                                    className="rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                                    className="rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#242424] hover:bg-[#F5F5F7] transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="inline-flex items-center gap-2 rounded-md bg-[#0a2a5e] px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#06124f] disabled:opacity-50"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#106ebe] disabled:opacity-50 transition-colors"
                                 >
                                     {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                                     {formState.id ? "Update Event" : "Create Event"}
@@ -1028,29 +1091,29 @@ export default function CorporateCalendarPage() {
             {/* DELETE CONFIRMATION MODAL */}
             {deleteTarget && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#04163b]/60 backdrop-blur-xs"
                     role="dialog"
                     aria-modal="true"
                     onClick={() => setDeleteTarget(null)}
                 >
                     <div
-                        className="w-full max-w-md rounded-md border border-gray-200 bg-white p-6 shadow-2xl"
+                        className="w-full max-w-md rounded-[16px] border border-gray-200/80 bg-white p-5 shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center gap-3 text-red-600">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100">
+                        <div className="flex items-center gap-3 text-rose-600">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100">
                                 <Trash2 className="h-5 w-5" />
                             </div>
-                            <h3 className="text-base font-bold text-gray-900">Delete Corporate Event</h3>
+                            <h3 className="text-base font-semibold text-[#242424]">Delete Corporate Event</h3>
                         </div>
-                        <p className="mt-3 text-xs leading-relaxed text-gray-600">
-                            Are you sure you want to delete <span className="font-bold text-gray-900">"{deleteTarget.title}"</span>? This action cannot be undone.
+                        <p className="mt-3 text-xs leading-relaxed text-[#616161]">
+                            Are you sure you want to delete <span className="font-semibold text-[#242424]">&ldquo;{deleteTarget.title}&rdquo;</span>? This action cannot be undone.
                         </p>
-                        <div className="mt-6 flex items-center justify-end gap-3">
+                        <div className="mt-5 flex items-center justify-end gap-2.5">
                             <button
                                 type="button"
                                 onClick={() => setDeleteTarget(null)}
-                                className="rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                                className="rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#242424] hover:bg-[#F5F5F7] transition-colors"
                             >
                                 Cancel
                             </button>
@@ -1058,7 +1121,7 @@ export default function CorporateCalendarPage() {
                                 type="button"
                                 onClick={handleDeleteEvent}
                                 disabled={isDeleting}
-                                className="inline-flex items-center gap-2 rounded-md bg-red-600 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-rose-700 disabled:opacity-50 transition-colors"
                             >
                                 {isDeleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                                 Delete

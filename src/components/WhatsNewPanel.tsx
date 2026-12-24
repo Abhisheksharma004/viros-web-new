@@ -54,27 +54,25 @@ export default function WhatsNewPanel() {
             )}
 
             <div
-                className="fixed z-999"
+                className="fixed z-999 transition-all duration-300"
                 style={{
-                    right: isOpen ? "320px" : "0px",
+                    right: isOpen ? "min(90vw, 350px)" : "0px",
                     top: "50%",
                     transform: "translateY(-50%)",
-                    transition: "right 0.35s cubic-bezier(0.4,0,0.2,1)",
                 }}
             >
                 {newCount > 0 && (
                     <span
-                        className="absolute flex items-center justify-center rounded-full text-white font-black"
+                        className="absolute flex items-center justify-center rounded-full text-white font-semibold"
                         style={{
-                            background: "#e63946",
-                            fontSize: "0.6rem",
+                            background: "#04163b",
+                            fontSize: "0.65rem",
                             width: "20px",
                             height: "20px",
-                            top: "-6px",
-                            left: "-6px",
+                            top: "-7px",
+                            left: "-7px",
                             zIndex: 2,
                             boxShadow: "0 0 0 2px #fff",
-                            animation: "wn-pulse 2s ease-out infinite",
                         }}
                     >
                         {newCount}
@@ -83,93 +81,52 @@ export default function WhatsNewPanel() {
 
                 <button
                     onClick={() => setIsOpen((prev) => !prev)}
-                    className="relative"
+                    className="relative bg-[#0078D4] hover:bg-[#005da6] text-white border border-r-0 border-white/15 shadow-lg transition-colors duration-200 cursor-pointer select-none"
                     style={{
                         writingMode: "vertical-rl",
                         textOrientation: "mixed",
-                        background: "#00bcd4",
-                        color: "#ffffff",
-                        padding: "1.4rem 0.75rem",
-                        borderRadius: "0 8px 8px 0",
-                        fontSize: "0.82rem",
-                        fontWeight: 700,
-                        letterSpacing: "0.14em",
-                        boxShadow: "-4px 0 16px rgba(0,188,212,0.45)",
-                        border: "none",
-                        outline: "none",
-                        cursor: "pointer",
-                        userSelect: "none",
+                        padding: "1.1rem 0.55rem",
+                        borderRadius: "0 10px 10px 0",
+                        fontSize: "0.75rem",
+                        fontWeight: 500,
+                        letterSpacing: "0.1em",
                         transform: "rotate(180deg)",
-                        transition: "background 0.2s",
                     }}
                     aria-label="Toggle What's New panel"
                 >
                     What&apos;s New
                 </button>
-
-                <style jsx global>{`
-                    @keyframes wn-pulse {
-                        0% {
-                            box-shadow:
-                                0 0 0 2px #fff,
-                                0 0 0 3px rgba(230, 57, 70, 0.7);
-                        }
-                        70% {
-                            box-shadow:
-                                0 0 0 2px #fff,
-                                0 0 0 8px rgba(230, 57, 70, 0);
-                        }
-                        100% {
-                            box-shadow:
-                                0 0 0 2px #fff,
-                                0 0 0 3px rgba(230, 57, 70, 0);
-                        }
-                    }
-                `}</style>
             </div>
 
             <div
-                className="fixed top-0 right-0 h-full z-999 flex flex-col"
+                className="fixed top-0 right-0 h-[100dvh] z-999 flex flex-col bg-white shadow-2xl border-l border-gray-200 transition-transform duration-300"
                 style={{
-                    width: "320px",
-                    background: "#ffffff",
-                    boxShadow: "-4px 0 24px rgba(0,0,0,0.18)",
+                    width: "min(90vw, 350px)",
                     transform: isOpen ? "translateX(0)" : "translateX(100%)",
-                    transition: "transform 0.35s cubic-bezier(0.4,0,0.2,1)",
                 }}
             >
-                <div
-                    className="flex items-center justify-between px-5 py-4"
-                    style={{ background: "#0a2a5e" }}
-                >
-                    <div className="flex items-center gap-2">
-                        <span className="text-white font-bold text-base tracking-wide">
+                <div className="h-[3px] w-full bg-[#0078D4] shrink-0" />
+                <div className="flex items-center justify-between px-5 py-4 bg-[#04163b] text-white shrink-0">
+                    <div className="flex items-center gap-2.5">
+                        <span className="text-white font-light text-lg tracking-tight">
                             What&apos;s New
                         </span>
                         {newCount > 0 && (
-                            <span
-                                className="flex items-center justify-center rounded-full text-white font-bold"
-                                style={{
-                                    background: "#e63946",
-                                    fontSize: "0.65rem",
-                                    width: "20px",
-                                    height: "20px",
-                                }}
-                            >
+                            <span className="flex items-center justify-center rounded-full bg-[#0078D4] text-white font-semibold text-[11px] w-5 h-5">
                                 {newCount}
                             </span>
                         )}
                     </div>
                     <button
                         onClick={() => setIsOpen(false)}
-                        className="text-white/80 hover:text-white transition-colors text-xl leading-none"
+                        className="text-white/70 hover:text-white hover:bg-white/10 rounded-full w-8 h-8 flex items-center justify-center transition-colors text-base leading-none cursor-pointer"
                         aria-label="Close panel"
                     >
                         ✕
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+                <div className="flex-1 overflow-y-auto overscroll-contain p-4 flex flex-col gap-4">
                     {birthdayCards.length > 0 ? (
                         <div className="flex flex-col gap-3">
                             {birthdayCards.map((card) => (

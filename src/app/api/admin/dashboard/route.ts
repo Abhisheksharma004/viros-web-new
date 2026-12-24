@@ -1,9 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { buildAdminDashboardOverview } from "@/lib/adminDashboard";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
     try {
-        const overview = await buildAdminDashboardOverview();
+        const { searchParams } = new URL(request.url);
+        const from = searchParams.get("from");
+        const to = searchParams.get("to");
+        const overview = await buildAdminDashboardOverview({ from, to });
         return NextResponse.json(overview, {
             headers: { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0" },
         });

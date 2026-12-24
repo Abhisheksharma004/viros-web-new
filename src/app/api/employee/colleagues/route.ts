@@ -14,6 +14,7 @@ type ColleagueRow = RowDataPacket & {
     designation: string | null;
     employee_status: string | null;
     work_location: string | null;
+    profile_photo_url: string | null;
 };
 
 function isResignedOrInactive(status: string | null): boolean {
@@ -47,7 +48,8 @@ export async function GET() {
                 COALESCE(NULLIF(TRIM(e.department), ''), 'General') AS department,
                 COALESCE(NULLIF(TRIM(e.designation), ''), 'Team Member') AS designation,
                 COALESCE(NULLIF(TRIM(e.employee_status), ''), 'Active') AS employee_status,
-                COALESCE(NULLIF(TRIM(e.work_location), ''), '') AS work_location
+                COALESCE(NULLIF(TRIM(e.work_location), ''), '') AS work_location,
+                COALESCE(NULLIF(TRIM(e.profile_photo_url), ''), '') AS profile_photo_url
              FROM admin_employees e
              LEFT JOIN admin_employee_access ea ON ea.employee_id = e.employee_id
              WHERE (e.employee_status IS NULL OR TRIM(e.employee_status) = '' OR LOWER(TRIM(e.employee_status)) = 'active')
@@ -66,6 +68,7 @@ export async function GET() {
                 designation: (r.designation || "Team Member").trim(),
                 employeeStatus: r.employee_status || "Active",
                 workLocation: (r.work_location || "").trim(),
+                profilePhotoUrl: (r.profile_photo_url || "").trim(),
             }));
 
         return NextResponse.json(

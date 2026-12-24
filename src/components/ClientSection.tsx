@@ -93,19 +93,21 @@ const partnerStats = [
 export default async function ClientSection() {
     const [clients, partners] = await Promise.all([getClients(), getPartners()]);
 
-    if (clients.length === 0 && partners.length === 0) return null;
+    if (partners.length === 0) return null;
 
     return (
-        <section className="py-12 sm:py-16 md:py-24 relative overflow-hidden bg-[#f3f7fd]">
+        <section className="py-12 sm:py-16 relative overflow-hidden bg-white border-b border-gray-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 {/* Header Title */}
-                <div className="text-center mb-8 sm:mb-12">
-                    <span className="inline-block px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#06b6d4]/10 text-[#06b6d4] text-xs sm:text-sm font-bold mb-3 sm:mb-4 border border-[#06b6d4]/20 uppercase tracking-wider">
-                        OUR TRUSTED NETWORK
-                    </span>
-                    <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-[#06124f] tracking-tight">
-                        Valued Clients & Strategic Partners
-                    </h2>
+                <div className="mb-8 sm:mb-10 pb-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                        <span className="text-xs font-semibold text-[#0067B8] uppercase tracking-wider block mb-1">
+                            Our Trusted Network
+                        </span>
+                        <h2 className="text-2xl sm:text-3xl font-semibold text-[#1a1a1a] tracking-tight">
+                            Authorized OEM &amp; Strategic Partners
+                        </h2>
+                    </div>
                 </div>
 
                 {/* FULL SEQUENTIAL DOUBLE-DOME SLIDER SHOWCASING ALL DATABASE CLIENTS & PARTNERS */}

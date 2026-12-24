@@ -232,18 +232,18 @@ export default function InquiryPopup({
                         </div>
 
                         {/* Modal Action Footer */}
-                        <div className="px-6 py-4 bg-gray-50 -mx-6 -mb-6 mt-6 border-t border-gray-100 flex justify-end gap-3 rounded-b-md">
+                        <div className="px-6 py-4 bg-[#F5F5F7] -mx-6 -mb-6 mt-6 border-t border-gray-200/80 flex items-center justify-end gap-2.5 rounded-b-md">
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 rounded-md cursor-pointer transition"
+                                className="flex-1 xs:flex-none min-h-[40px] px-5 py-2 text-xs sm:text-sm font-medium text-[#1a1a1a] bg-white hover:bg-gray-100 border border-gray-300 rounded-full cursor-pointer transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 rounded-md transition-opacity cursor-pointer shadow-sm disabled:opacity-50"
+                                className="flex-1 xs:flex-none min-h-[40px] inline-flex items-center justify-center gap-2 px-6 py-2 text-xs sm:text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] rounded-full transition-all cursor-pointer disabled:opacity-50"
                             >
                                 {isSubmitting ? (
                                     <>

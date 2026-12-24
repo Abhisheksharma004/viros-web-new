@@ -8,10 +8,13 @@ import { downloadPayslipPdf, type PayslipPaymentRecord } from "@/lib/payrollPays
 import Toast from "@/components/Toast";
 import {
     ArrowLeft,
+    Banknote,
+    CheckCircle2,
     Download,
     Loader2,
     Mail,
     Search,
+    X,
 } from "lucide-react";
 
 type PayrollPaymentApi = PayslipPaymentRecord & {
@@ -44,8 +47,8 @@ export default function PayrollHistoryPage() {
     return (
         <Suspense
             fallback={
-                <div className="mx-auto flex max-w-7xl items-center justify-center py-20">
-                    <Loader2 className="h-6 w-6 animate-spin text-[#0a2a5e]" />
+                <div className="flex items-center justify-center py-20">
+                    <Loader2 className="h-6 w-6 animate-spin text-[#0078D4]" />
                 </div>
             }
         >
@@ -71,9 +74,6 @@ function PayrollHistoryContent() {
     const [showBulkEmailConfirmModal, setShowBulkEmailConfirmModal] = useState(false);
     const [isBulkSendingEmail, setIsBulkSendingEmail] = useState(false);
     const [bulkEmailProgress, setBulkEmailProgress] = useState<{ current: number; total: number } | null>(null);
-
-    const inputClass =
-        "w-full rounded-md border border-gray-200 px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-[#06b6d4] focus:ring-2 focus:ring-[#06b6d4]/20";
 
     const fetchPayments = useCallback(async () => {
         try {
@@ -106,7 +106,10 @@ function PayrollHistoryContent() {
     }, [payrollMonth]);
 
     useEffect(() => {
-        void fetchPayments();
+        const timer = setTimeout(() => {
+            void fetchPayments();
+        }, 0);
+        return () => clearTimeout(timer);
     }, [fetchPayments]);
 
     const filtered = useMemo(() => {
@@ -251,38 +254,35 @@ function PayrollHistoryContent() {
     };
 
     return (
-        <div className="mx-auto max-w-7xl space-y-5">
-            <div className="flex flex-col gap-4 rounded-md border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-wrap items-center gap-3">
+        <div className="space-y-3.5 sm:space-y-4">
+            {/* Hero Header Banner */}
+            <div className="relative overflow-hidden rounded-[14px] bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute inset-0 opacity-60"
+                    style={{
+                        background:
+                            "radial-gradient(650px circle at 90% 10%, rgba(0,120,212,0.34), transparent 55%)",
+                    }}
+                />
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            HRMS · Payroll
+                        </span>
+                        <h1 className="mt-1 text-xl font-light tracking-tight text-white sm:text-2xl">
+                            Payment History
+                        </h1>
+                        <p className="mt-0.5 text-xs text-white/75">
+                            Browse disbursed salary payments, download payslip PDFs, and email receipts.
+                        </p>
+                    </div>
                     <Link
                         href="/admin-dashboard/payroll"
-                        className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 hover:text-gray-900 transition-all"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
                     >
-                        <ArrowLeft className="h-3.5 w-3.5 text-gray-500" aria-hidden />
+                        <ArrowLeft className="h-3.5 w-3.5 text-[#38bdf8]" aria-hidden />
                         Back to payroll
                     </Link>
-                    <div className="hidden h-6 w-px bg-gray-200 sm:block" />
-                    <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                            Payroll Month
-                        </label>
-                        <input
-                            type="month"
-                            value={payrollMonth}
-                            onChange={(e) => setPayrollMonth(e.target.value)}
-                            className="mt-0.5 rounded-md border border-gray-200 bg-gray-50/50 px-3 py-1.5 text-sm font-semibold text-gray-900 outline-none transition-all focus:border-[#06b6d4] focus:bg-white focus:ring-2 focus:ring-[#06b6d4]/20 hover:border-gray-300 cursor-pointer"
-                        />
-                    </div>
-                </div>
-                <div className="relative w-full sm:w-72">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                    <input
-                        type="search"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search employee or payslip…"
-                        className="w-full rounded-md border border-gray-200 bg-gray-50/50 pl-9 pr-4 py-2 text-sm text-gray-900 outline-none transition-all focus:border-[#06b6d4] focus:bg-white focus:ring-2 focus:ring-[#06b6d4]/20"
-                    />
                 </div>
             </div>
 
@@ -300,54 +300,83 @@ function PayrollHistoryContent() {
             ) : null}
 
             {loadError ? (
-                <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                <p className="rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs sm:text-sm font-medium text-amber-800">
                     {loadError}
                 </p>
             ) : null}
 
-            <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-md border border-gray-200 bg-white p-5 shadow-sm">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">
-                        Payments recorded
-                    </p>
-                    <p className="mt-2 text-3xl font-black tabular-nums text-[#0a2a5e]">
-                        {isLoading ? "—" : filtered.length}
-                    </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex items-center justify-between gap-3 rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-xs sm:p-4">
+                    <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Payments recorded
+                        </p>
+                        <p className="mt-1 text-2xl font-light tabular-nums text-[#04163b]">
+                            {isLoading ? "—" : filtered.length}
+                        </p>
+                    </div>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#0078D4]/10 text-[#0078D4]">
+                        <CheckCircle2 className="h-4.5 w-4.5" aria-hidden />
+                    </div>
                 </div>
-                <div className="rounded-md border border-gray-200 bg-white p-5 shadow-sm">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">
-                        Total paid
-                    </p>
-                    <p className="mt-2 text-3xl font-black tabular-nums text-emerald-700">
-                        {isLoading ? "—" : formatInr(totalPaid)}
-                    </p>
+                <div className="flex items-center justify-between gap-3 rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-xs sm:p-4">
+                    <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Total paid
+                        </p>
+                        <p className="mt-1 text-2xl font-light tabular-nums text-emerald-700">
+                            {isLoading ? "—" : formatInr(totalPaid)}
+                        </p>
+                    </div>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-emerald-50 text-emerald-700">
+                        <Banknote className="h-4.5 w-4.5" aria-hidden />
+                    </div>
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-md border border-gray-100 bg-white shadow-sm">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-gray-100 px-4 py-4 sm:px-6">
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-xs">
+                <div className="flex flex-col gap-3 border-b border-gray-200/80 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between sm:px-5">
                     <div>
-                        <p className="text-sm font-semibold text-gray-900">Payment history</p>
-                        <p className="mt-0.5 text-xs text-gray-500">
+                        <p className="text-sm font-semibold text-[#242424]">Payment history</p>
+                        <p className="mt-0.5 text-xs text-[#616161]">
                             Salary payments with payslip numbers and receipts.
                         </p>
                     </div>
-                    {selectedPayments.length > 0 ? (
-                        <button
-                            type="button"
-                            onClick={() => setShowBulkEmailConfirmModal(true)}
-                            className="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 transition-all animate-in fade-in duration-150"
-                        >
-                            <Mail className="h-4 w-4" />
-                            Send Selected Emails ({selectedPayments.length})
-                        </button>
-                    ) : null}
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <input
+                            type="month"
+                            value={payrollMonth}
+                            onChange={(e) => setPayrollMonth(e.target.value)}
+                            aria-label="Payroll month"
+                            className="h-9 rounded-[10px] border border-gray-300 bg-white px-3 text-xs sm:text-sm font-semibold text-[#242424] outline-none transition-colors focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 cursor-pointer"
+                        />
+                        <div className="relative w-full sm:w-64">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#616161]" />
+                            <input
+                                type="search"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Search employee or payslip…"
+                                className="h-9 w-full rounded-[10px] border border-gray-300 bg-white pl-8 pr-3 text-xs sm:text-sm text-[#242424] outline-none transition-colors focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15"
+                            />
+                        </div>
+                        {selectedPayments.length > 0 ? (
+                            <button
+                                type="button"
+                                onClick={() => setShowBulkEmailConfirmModal(true)}
+                                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 transition-colors"
+                            >
+                                <Mail className="h-3.5 w-3.5" />
+                                Send Selected Emails ({selectedPayments.length})
+                            </button>
+                        ) : null}
+                    </div>
                 </div>
                 <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-[#0a2a5e]/8">
+                    <table className="min-w-full divide-y divide-gray-200/80">
+                        <thead className="bg-[#F5F5F7]/80">
                             <tr>
-                                <th className="w-10 px-4 py-3 text-center sm:px-6">
+                                <th className="w-10 px-4 py-2.5 text-center sm:px-5">
                                     <input
                                         type="checkbox"
                                         checked={isAllSelected}
@@ -362,118 +391,116 @@ function PayrollHistoryContent() {
                                                 ? "No payments available"
                                                 : "Select all payments"
                                         }
-                                        className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer disabled:opacity-40"
+                                        className="h-4 w-4 rounded border-gray-300 text-[#0078D4] focus:ring-[#0078D4] cursor-pointer disabled:opacity-40"
                                     />
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Payslip
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Employee
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Month
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Net paid
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Advance recovered
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Paid at
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-[#0a2a5e] sm:px-6">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161] sm:px-5">
                                     Receipt
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-200/70">
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan={8} className="px-6 py-10 text-center text-sm text-gray-500">
-                                        <Loader2 className="mx-auto h-5 w-5 animate-spin" />
+                                    <td colSpan={8} className="px-6 py-12 text-center text-xs sm:text-sm text-[#616161]">
+                                        <Loader2 className="mx-auto h-5 w-5 animate-spin text-[#0078D4]" />
                                     </td>
                                 </tr>
                             ) : filtered.length === 0 ? (
                                 <tr>
-                                    <td colSpan={8} className="px-6 py-10 text-center text-sm text-gray-500">
+                                    <td colSpan={8} className="px-6 py-10 text-center text-xs sm:text-sm text-[#616161]">
                                         No payments found for this period.
                                     </td>
                                 </tr>
                             ) : (
-                                filtered.map((payment, idx) => (
+                                filtered.map((payment) => (
                                     <tr
                                         key={payment.id}
-                                        className={`hover:bg-gray-50/80 ${
+                                        className={`transition-colors hover:bg-[#F5F5F7]/70 ${
                                             selectedPaymentIds.includes(payment.id)
-                                                ? "bg-emerald-50/30"
-                                                : idx % 2 === 1
-                                                  ? "bg-gray-50/60"
-                                                  : "bg-white"
+                                                ? "bg-[#0078D4]/5"
+                                                : "bg-white"
                                         }`}
                                     >
-                                        <td className="w-10 px-4 py-4 text-center sm:px-6">
+                                        <td className="w-10 px-4 py-3 text-center sm:px-5">
                                             <input
                                                 type="checkbox"
                                                 checked={selectedPaymentIds.includes(payment.id)}
                                                 onChange={() => handleToggleSelectPayment(payment.id)}
                                                 aria-label={`Select ${payment.employee_name} for bulk email`}
-                                                className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                                                className="h-4 w-4 rounded border-gray-300 text-[#0078D4] focus:ring-[#0078D4] cursor-pointer"
                                             />
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-sm font-semibold text-[#0a2a5e]">
+                                        <td className="whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold text-[#04163b]">
                                             {payment.payslip_number}
                                         </td>
-                                        <td className="px-4 py-4">
-                                            <p className="text-sm font-semibold text-gray-900">
+                                        <td className="px-4 py-3">
+                                            <p className="text-xs sm:text-sm font-semibold text-[#242424]">
                                                 {payment.employee_name}
                                             </p>
-                                            <p className="text-xs text-gray-500">{payment.employee_id}</p>
+                                            <p className="text-xs text-[#616161]">{payment.employee_id}</p>
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-700">
+                                        <td className="whitespace-nowrap px-4 py-3 text-xs sm:text-sm text-[#616161]">
                                             {formatPayrollMonthDisplay(payment.payroll_month)}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-bold tabular-nums text-emerald-800">
+                                        <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm font-semibold tabular-nums text-emerald-700">
                                             {formatInr(payment.net_payable)}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-right text-sm tabular-nums text-blue-700">
+                                        <td className="whitespace-nowrap px-4 py-3 text-right text-xs sm:text-sm tabular-nums text-[#0078D4]">
                                             {formatInr(payment.advance_deduction)}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-600">
+                                        <td className="whitespace-nowrap px-4 py-3 text-xs sm:text-sm text-[#616161]">
                                             {formatPaidAt(payment.paid_at)}
                                         </td>
-                                         <td className="px-4 py-4 text-right sm:px-6">
-                                             <div className="inline-flex items-center gap-1.5">
-                                                 <button
-                                                     type="button"
-                                                     onClick={() => void handleDownload(payment)}
-                                                     disabled={downloadingId === payment.id}
-                                                     className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0a2a5e] shadow-2xs hover:bg-gray-50 disabled:opacity-60 transition-all"
-                                                 >
-                                                     {downloadingId === payment.id ? (
-                                                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                                     ) : (
-                                                         <Download className="h-3.5 w-3.5" />
-                                                     )}
-                                                     PDF
-                                                 </button>
-                                                 <button
-                                                     type="button"
-                                                     onClick={() => void handleSendEmail(payment)}
-                                                     disabled={sendingEmailId === payment.id}
-                                                     className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 shadow-2xs hover:bg-emerald-100 disabled:opacity-60 transition-all"
-                                                     title={`Send payslip email to ${payment.employee_name}`}
-                                                 >
-                                                     {sendingEmailId === payment.id ? (
-                                                         <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-700" />
-                                                     ) : (
-                                                         <Mail className="h-3.5 w-3.5 text-emerald-700" />
-                                                     )}
-                                                     Send Email
-                                                 </button>
-                                             </div>
-                                         </td>
+                                        <td className="px-4 py-3 text-right sm:px-5">
+                                            <div className="inline-flex items-center gap-1.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => void handleDownload(payment)}
+                                                    disabled={downloadingId === payment.id}
+                                                    className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-gray-200 bg-white px-2.5 text-xs font-semibold text-[#242424] transition-colors hover:border-[#0078D4]/40 hover:bg-[#F5F5F7] disabled:opacity-60"
+                                                >
+                                                    {downloadingId === payment.id ? (
+                                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                                    ) : (
+                                                        <Download className="h-3.5 w-3.5 text-[#0078D4]" />
+                                                    )}
+                                                    PDF
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => void handleSendEmail(payment)}
+                                                    disabled={sendingEmailId === payment.id}
+                                                    className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-emerald-200/80 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white disabled:opacity-60"
+                                                    title={`Send payslip email to ${payment.employee_name}`}
+                                                >
+                                                    {sendingEmailId === payment.id ? (
+                                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                                    ) : (
+                                                        <Mail className="h-3.5 w-3.5" />
+                                                    )}
+                                                    Send Email
+                                                </button>
+                                            </div>
+                                        </td>
                                     </tr>
                                 ))
                             )}
@@ -490,70 +517,89 @@ function PayrollHistoryContent() {
                     aria-modal="true"
                 >
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs transition-opacity"
                         onClick={() => !isBulkSendingEmail && setShowBulkEmailConfirmModal(false)}
                     />
-                    <div className="relative w-full max-w-lg rounded-md border border-gray-100 bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                                <Mail className="h-6 w-6" />
-                            </div>
-                            <div>
-                                <h3 className="text-lg font-bold text-gray-900">Confirm Bulk Payslip Email</h3>
-                                <p className="text-xs font-medium text-gray-500">
-                                    {selectedPayments.length} employee(s) selected for PDF email dispatch
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="mt-4 max-h-48 overflow-y-auto rounded-md border border-gray-200 bg-gray-50/50 p-3 space-y-2">
-                            {selectedPayments.map((p) => (
-                                <div
-                                    key={p.id}
-                                    className="flex items-center justify-between text-xs py-1 border-b border-gray-200/60 last:border-0"
-                                >
-                                    <div>
-                                        <span className="font-semibold text-gray-900">{p.employee_name}</span>
-                                        <span className="ml-1.5 text-gray-500">({p.payslip_number})</span>
-                                    </div>
-                                    <span className="font-bold tabular-nums text-emerald-700">
-                                        {formatInr(p.net_payable)}
-                                    </span>
+                    <div className="relative w-full max-w-lg overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl">
+                        <div className="relative overflow-hidden bg-[#04163b] px-5 py-4 text-white">
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-60"
+                                style={{
+                                    background:
+                                        "radial-gradient(500px circle at 90% 10%, rgba(16,185,129,0.34), transparent 55%)",
+                                }}
+                            />
+                            <div className="relative z-10 flex items-center justify-between gap-3">
+                                <div>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                                        Email Dispatch
+                                    </p>
+                                    <h3 className="text-lg font-light text-white">Confirm Bulk Payslip Email</h3>
+                                    <p className="text-xs text-white/75">
+                                        {selectedPayments.length} employee(s) selected for PDF email dispatch
+                                    </p>
                                 </div>
-                            ))}
+                                <button
+                                    type="button"
+                                    onClick={() => setShowBulkEmailConfirmModal(false)}
+                                    disabled={isBulkSendingEmail}
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-50 transition-colors"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            </div>
                         </div>
 
-                        <p className="mt-3 text-xs text-gray-500 leading-relaxed">
-                            Official payslip PDF documents (with logo) will be emailed directly to each selected employee&apos;s registered email address(es).
-                        </p>
+                        <div className="p-5">
+                            <div className="max-h-48 overflow-y-auto rounded-[12px] border border-gray-200/80 bg-[#F5F5F7] p-3 space-y-2">
+                                {selectedPayments.map((p) => (
+                                    <div
+                                        key={p.id}
+                                        className="flex items-center justify-between text-xs py-1 border-b border-gray-200/70 last:border-0"
+                                    >
+                                        <div>
+                                            <span className="font-semibold text-[#242424]">{p.employee_name}</span>
+                                            <span className="ml-1.5 text-[#616161]">({p.payslip_number})</span>
+                                        </div>
+                                        <span className="font-semibold tabular-nums text-emerald-700">
+                                            {formatInr(p.net_payable)}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
 
-                        <div className="mt-6 flex justify-end gap-2.5">
-                            <button
-                                type="button"
-                                onClick={() => setShowBulkEmailConfirmModal(false)}
-                                disabled={isBulkSendingEmail}
-                                className="rounded-md border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => void executeBulkSendEmail()}
-                                disabled={isBulkSendingEmail}
-                                className="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-60 transition-all"
-                            >
-                                {isBulkSendingEmail ? (
-                                    <>
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                        Sending ({bulkEmailProgress?.current ?? 0}/{bulkEmailProgress?.total ?? 0})…
-                                    </>
-                                ) : (
-                                    <>
-                                        <Mail className="h-4 w-4" />
-                                        Confirm & Send All ({selectedPayments.length})
-                                    </>
-                                )}
-                            </button>
+                            <p className="mt-3 text-xs text-[#616161] leading-relaxed">
+                                Official payslip PDF documents (with logo) will be emailed directly to each selected employee&apos;s registered email address(es).
+                            </p>
+
+                            <div className="mt-5 flex justify-end gap-2.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowBulkEmailConfirmModal(false)}
+                                    disabled={isBulkSendingEmail}
+                                    className="rounded-full border border-gray-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#242424] hover:bg-[#F5F5F7] disabled:opacity-50 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => void executeBulkSendEmail()}
+                                    disabled={isBulkSendingEmail}
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60 transition-colors"
+                                >
+                                    {isBulkSendingEmail ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            Sending ({bulkEmailProgress?.current ?? 0}/{bulkEmailProgress?.total ?? 0})…
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Mail className="h-4 w-4" />
+                                            Confirm & Send All ({selectedPayments.length})
+                                        </>
+                                    )}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

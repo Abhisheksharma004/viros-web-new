@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
     Briefcase,
@@ -13,16 +13,15 @@ import {
     X,
     ExternalLink,
     Building2,
-    Clock,
     DollarSign,
     MapPin,
     GraduationCap,
-    Sparkles,
     CheckCircle2,
     FileText,
-    Tag,
     ListChecks,
-    Loader2
+    Loader2,
+    RefreshCw,
+    Users
 } from "lucide-react";
 import Toast from "@/components/Toast";
 import { JobOpening } from "@/data/careersData";
@@ -36,7 +35,7 @@ export default function AdminJobPostPage() {
     const [isSaving, setIsSaving] = useState(false);
 
     // Fetch jobs from database
-    const loadJobs = async () => {
+    const loadJobs = useCallback(async () => {
         setIsLoading(true);
         try {
             const res = await fetch("/api/careers/jobs");
@@ -54,11 +53,14 @@ export default function AdminJobPostPage() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
-        loadJobs();
-    }, []);
+        const timer = setTimeout(() => {
+            void loadJobs();
+        }, 0);
+        return () => clearTimeout(timer);
+    }, [loadJobs]);
 
     // Modal state
     const [modalMode, setModalMode] = useState<"add" | "edit" | "view" | null>(null);
@@ -229,8 +231,44 @@ export default function AdminJobPostPage() {
         }
     };
 
+    const inputClass =
+        "w-full rounded-[10px] border border-gray-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15";
+    const labelClass =
+        "mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#616161]";
+
+    const statCards = [
+        {
+            label: "Total Openings",
+            value: stats[0].value,
+            tone: "text-[#242424]",
+            iconBg: "bg-[#0078D4]/10 text-[#0078D4]",
+            Icon: Briefcase,
+        },
+        {
+            label: "Engineering Roles",
+            value: stats[1].value,
+            tone: "text-[#0078D4]",
+            iconBg: "bg-[#0078D4]/10 text-[#0078D4]",
+            Icon: Building2,
+        },
+        {
+            label: "Sales & Support",
+            value: stats[2].value,
+            tone: "text-purple-700",
+            iconBg: "bg-purple-500/10 text-purple-600",
+            Icon: Users,
+        },
+        {
+            label: "Locations Covered",
+            value: stats[3].value,
+            tone: "text-emerald-700",
+            iconBg: "bg-emerald-500/10 text-emerald-600",
+            Icon: MapPin,
+        },
+    ];
+
     return (
-        <div className="space-y-6 relative pb-12">
+        <div className="relative space-y-3.5 pb-6 sm:space-y-4">
             {toast && (
                 <Toast
                     message={toast.message}
@@ -239,144 +277,204 @@ export default function AdminJobPostPage() {
                 />
             )}
 
-            {/* TOP ACTION BAR */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h1 className="text-xl font-bold text-gray-900">Careers & Job Openings</h1>
-                    <p className="text-xs text-gray-500 mt-0.5">Manage live career opportunities, specifications, and job postings.</p>
+            {/* HERO HEADER */}
+            <section className="relative overflow-hidden rounded-[14px] border border-[#0078D4]/20 bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full blur-2xl"
+                    style={{
+                        background:
+                            "radial-gradient(circle, rgba(0,120,212,0.34) 0%, rgba(0,120,212,0) 72%)",
+                    }}
+                    aria-hidden
+                />
+                <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            <Briefcase className="h-3 w-3" aria-hidden />
+                            Careers
+                        </div>
+                        <h1 className="mt-1.5 text-lg font-light tracking-tight text-white sm:text-xl">
+                            Careers & Job Openings
+                        </h1>
+                        <p className="mt-0.5 text-xs text-slate-300">
+                            Manage live career opportunities, role specifications, and public job postings.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => void loadJobs()}
+                            disabled={isLoading}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-60 sm:text-sm cursor-pointer"
+                        >
+                            <RefreshCw className={`h-3.5 w-3.5 text-[#38bdf8] ${isLoading ? "animate-spin" : ""}`} />
+                            Refresh
+                        </button>
+                        <button
+                            type="button"
+                            onClick={openAddModal}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0078D4] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] sm:text-sm cursor-pointer"
+                        >
+                            <Plus className="h-4 w-4" />
+                            Add Job Post
+                        </button>
+                    </div>
                 </div>
-                <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={loadJobs}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer"
-                    >
-                        Refresh List
-                    </button>
-                    <button
-                        type="button"
-                        onClick={openAddModal}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 transition-opacity shadow-xs rounded-md cursor-pointer"
-                    >
-                        <Plus className="w-4 h-4" />
-                        Add Job Post
-                    </button>
-                </div>
-            </div>
+            </section>
 
             {/* STATS CARDS */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {stats.map((item) => (
-                    <div key={item.label} className="bg-white rounded-md border border-gray-100 shadow-sm p-5">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{item.label}</p>
-                        <p className={`text-3xl font-black mt-2 ${item.tone}`}>{item.value}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {statCards.map(({ label, value, tone, iconBg, Icon }) => (
+                    <div
+                        key={label}
+                        className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4"
+                    >
+                        <div className="flex items-center justify-between">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                {label}
+                            </p>
+                            <span className={`inline-flex h-8 w-8 items-center justify-center rounded-[10px] ${iconBg}`}>
+                                <Icon className="h-4 w-4" aria-hidden />
+                            </span>
+                        </div>
+                        <p className={`mt-2 text-2xl font-semibold tracking-tight ${tone}`}>{value}</p>
                     </div>
                 ))}
             </div>
 
-            {/* SEARCH & FILTERS BAR */}
-            <div className="bg-white rounded-md border border-gray-100 shadow-sm p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div className="relative flex-1 max-w-sm">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input
-                        type="text"
-                        placeholder="Search jobs by title, department, or skill..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-md text-xs sm:text-sm text-gray-900 bg-white placeholder:text-gray-500 font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                    />
+            {/* JOBS TABLE & FILTERS */}
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-sm">
+                <div className="flex flex-col gap-3 border-b border-gray-200/80 px-4 py-3.5">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p className="text-sm font-semibold text-[#242424]">Published Openings</p>
+                            <p className="mt-0.5 text-xs text-[#616161]">
+                                {isLoading ? "Loading job postings…" : `Showing ${filteredJobs.length} opening(s).`}
+                            </p>
+                        </div>
+                        <div className="relative w-full sm:max-w-xs">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]" />
+                            <input
+                                type="text"
+                                placeholder="Search title, department, or skill..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full rounded-[10px] border border-gray-300 bg-white py-2 pl-9 pr-3 text-xs text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 sm:text-sm"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {departments.map((dept) => (
+                            <button
+                                key={dept}
+                                type="button"
+                                onClick={() => setSelectedDepartment(dept)}
+                                className={`rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer ${
+                                    selectedDepartment === dept
+                                        ? "bg-[#0078D4] text-white shadow-xs"
+                                        : "bg-[#F5F5F7] text-[#616161] hover:bg-gray-200/80 hover:text-[#242424]"
+                                }`}
+                            >
+                                {dept}
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                    {departments.map((dept) => (
-                        <button
-                            key={dept}
-                            type="button"
-                            onClick={() => setSelectedDepartment(dept)}
-                            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                                selectedDepartment === dept
-                                    ? "bg-[#06124f] text-white shadow-xs"
-                                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                            }`}
-                        >
-                            {dept}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* JOBS TABLE */}
-            <div className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead className="bg-gray-50 border-b border-gray-100">
+                    <table className="w-full border-collapse text-left">
+                        <thead className="border-b border-gray-200/80 bg-[#F5F5F7]/80">
                             <tr>
-                                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Role & Summary</th>
-                                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Department</th>
-                                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Location & Mode</th>
-                                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Experience</th>
-                                <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Actions</th>
+                                <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Role & Summary
+                                </th>
+                                <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Department
+                                </th>
+                                <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Location & Mode
+                                </th>
+                                <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Experience
+                                </th>
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
                             {filteredJobs.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="px-6 py-8 text-center text-sm text-gray-500">
-                                        {isLoading ? "Loading jobs from database..." : "No job postings found. Click 'Add Job Post' to create one."}
+                                    <td colSpan={5} className="px-4 py-10 text-center text-sm text-[#616161]">
+                                        {isLoading ? (
+                                            <span className="inline-flex items-center gap-2">
+                                                <Loader2 className="h-4 w-4 animate-spin text-[#0078D4]" />
+                                                Loading jobs from database...
+                                            </span>
+                                        ) : (
+                                            "No job postings found. Click 'Add Job Post' to create one."
+                                        )}
                                     </td>
                                 </tr>
                             ) : (
                                 filteredJobs.map((job) => (
-                                    <tr key={job.id} className="hover:bg-gray-50 transition-colors">
-                                        <td className="px-6 py-4">
-                                            <div className="text-sm font-semibold text-gray-900">{job.title}</div>
-                                            <div className="text-xs text-gray-500 line-clamp-1 mt-0.5">{job.summary}</div>
+                                    <tr key={job.id} className="transition-colors hover:bg-[#F5F5F7]/60">
+                                        <td className="px-4 py-3">
+                                            <div className="text-sm font-semibold text-[#242424]">{job.title}</div>
+                                            <div className="mt-0.5 line-clamp-1 text-xs text-[#616161]">{job.summary}</div>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-800 ring-1 ring-blue-600/15">
+                                        <td className="whitespace-nowrap px-4 py-3">
+                                            <span className="inline-flex items-center rounded-full bg-[#0078D4]/10 px-2.5 py-0.5 text-xs font-semibold text-[#0078D4]">
                                                 {job.department}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-xs text-gray-700">
-                                            <div className="font-medium text-gray-900">{job.location}</div>
-                                            <div className="text-gray-400">{job.type}</div>
+                                        <td className="whitespace-nowrap px-4 py-3 text-xs text-[#616161]">
+                                            <div className="font-medium text-[#242424]">{job.location}</div>
+                                            <div className="text-[#616161]">{job.type}</div>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-xs font-medium text-gray-700">
+                                        <td className="whitespace-nowrap px-4 py-3 text-xs font-medium text-[#242424]">
                                             {job.experience}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right space-x-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => openViewModal(job)}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-gray-200 bg-white text-xs font-semibold text-blue-700 hover:bg-blue-50 shadow-xs cursor-pointer"
-                                                title="View Job Details"
-                                            >
-                                                <Eye className="w-3.5 h-3.5" /> View
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => openEditModal(job)}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-gray-200 bg-white text-xs font-semibold text-indigo-700 hover:bg-indigo-50 shadow-xs cursor-pointer"
-                                                title="Edit Job"
-                                            >
-                                                <Pencil className="w-3.5 h-3.5" /> Edit
-                                            </button>
-                                            <Link
-                                                href={`/careers/${job.id}`}
-                                                target="_blank"
-                                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-xs"
-                                                title="Open on Live Site"
-                                            >
-                                                <ExternalLink className="w-3.5 h-3.5" /> Live
-                                            </Link>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleDeleteJob(job)}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 shadow-xs cursor-pointer"
-                                                title="Delete Job"
-                                            >
-                                                <Trash2 className="w-3.5 h-3.5" />
-                                            </button>
+                                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                                            <div className="inline-flex items-center gap-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openViewModal(job)}
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4] cursor-pointer"
+                                                    title="View Job Details"
+                                                    aria-label="View Job Details"
+                                                >
+                                                    <Eye className="h-4 w-4" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEditModal(job)}
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4] cursor-pointer"
+                                                    title="Edit Job"
+                                                    aria-label="Edit Job"
+                                                >
+                                                    <Pencil className="h-4 w-4" />
+                                                </button>
+                                                <Link
+                                                    href={`/careers/${job.id}`}
+                                                    target="_blank"
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4]"
+                                                    title="Open on Live Site"
+                                                    aria-label="Open on Live Site"
+                                                >
+                                                    <ExternalLink className="h-4 w-4" />
+                                                </Link>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDeleteJob(job)}
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-red-600 transition hover:bg-red-50 cursor-pointer"
+                                                    title="Delete Job"
+                                                    aria-label="Delete Job"
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))
@@ -386,32 +484,44 @@ export default function AdminJobPostPage() {
                 </div>
             </div>
 
-            {/* MODAL: VIEW / ADD / EDIT IN CONSISTENT STRUCTURED DESIGN */}
+            {/* MODAL: VIEW / ADD / EDIT */}
             {modalMode && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
-                    <div className="bg-white rounded-md shadow-2xl max-w-3xl w-full border border-gray-200 overflow-hidden my-6">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
+                        aria-hidden
+                        onClick={() => setModalMode(null)}
+                    />
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className="relative flex max-h-[min(92vh,820px)] w-full max-w-3xl flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
+                    >
                         {/* Header Banner */}
-                        <div
-                            className="px-6 py-4 flex items-center justify-between text-white"
-                            style={{ background: "linear-gradient(135deg, #06124f 0%, #0a2a5e 100%)" }}
-                        >
-                            <div>
-                                <div className="flex items-center gap-2">
-                                    <h3 className="text-lg font-bold text-white">
-                                        {modalMode === "view" && (selectedJob?.title || "Job Details")}
-                                        {modalMode === "add" && "Add New Job Opening"}
-                                        {modalMode === "edit" && "Edit Job Opening"}
-                                    </h3>
+                        <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
+                            <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                        {modalMode === "view" ? "Role Overview" : "Job Posting"}
+                                    </span>
                                     {modalMode === "view" && selectedJob && (
-                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/20 text-teal-200">
+                                        <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#38bdf8]">
                                             {selectedJob.id}
                                         </span>
                                     )}
                                 </div>
-                                <p className="text-xs text-slate-300 mt-0.5">
+                                <h3 className="mt-0.5 text-lg font-light tracking-tight text-white">
+                                    {modalMode === "view" && (selectedJob?.title || "Job Details")}
+                                    {modalMode === "add" && "Add New Job Opening"}
+                                    {modalMode === "edit" && "Edit Job Opening"}
+                                </h3>
+                                <p className="mt-0.5 text-xs text-slate-300">
                                     {modalMode === "view" && selectedJob ? (
                                         <>
-                                            {selectedJob.department} • <span className="text-teal-300 font-medium">{selectedJob.type} ({selectedJob.location})</span>
+                                            {selectedJob.department} •{" "}
+                                            <span className="font-medium text-[#38bdf8]">
+                                                {selectedJob.type} ({selectedJob.location})
+                                            </span>
                                         </>
                                     ) : (
                                         "Configure public career opening requirements, compensation, and responsibilities."
@@ -421,359 +531,389 @@ export default function AdminJobPostPage() {
                             <button
                                 type="button"
                                 onClick={() => setModalMode(null)}
-                                className="p-1.5 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white cursor-pointer"
+                                aria-label="Close"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="h-4 w-4" />
                             </button>
                         </div>
 
                         {/* MODAL BODY */}
                         {modalMode === "view" && selectedJob ? (
-                            /* 1. VIEW JOB MODAL */
-                            <div className="p-6 space-y-6 text-sm text-gray-800 max-h-[75vh] overflow-y-auto">
-                                {/* Summary Bar */}
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-gray-50 rounded-md border border-gray-200">
-                                    <div className="flex flex-wrap items-center gap-3 text-xs">
-                                        <div>
-                                            <span className="text-gray-400 uppercase font-semibold text-[10px] block">Department</span>
-                                            <span className="font-semibold text-blue-800">{selectedJob.department}</span>
+                            <div className="flex min-h-0 flex-1 flex-col">
+                                <div className="flex-1 space-y-5 overflow-y-auto p-5 text-sm text-[#242424]">
+                                    {/* Summary Bar */}
+                                    <div className="flex flex-col justify-between gap-3 rounded-[12px] border border-gray-200/80 bg-[#F5F5F7]/80 p-3.5 sm:flex-row sm:items-center">
+                                        <div className="flex flex-wrap items-center gap-3 text-xs">
+                                            <div>
+                                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                    Department
+                                                </span>
+                                                <span className="font-semibold text-[#0078D4]">{selectedJob.department}</span>
+                                            </div>
+                                            <div className="h-6 w-px bg-gray-300/80" />
+                                            <div>
+                                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                    Work Mode
+                                                </span>
+                                                <span className="font-semibold text-[#242424]">{selectedJob.type}</span>
+                                            </div>
+                                            <div className="h-6 w-px bg-gray-300/80" />
+                                            <div>
+                                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                    Experience
+                                                </span>
+                                                <span className="font-semibold text-[#242424]">{selectedJob.experience}</span>
+                                            </div>
                                         </div>
-                                        <div className="h-6 w-px bg-gray-200" />
-                                        <div>
-                                            <span className="text-gray-400 uppercase font-semibold text-[10px] block">Work Mode</span>
-                                            <span className="font-semibold text-gray-800">{selectedJob.type}</span>
-                                        </div>
-                                        <div className="h-6 w-px bg-gray-200" />
-                                        <div>
-                                            <span className="text-gray-400 uppercase font-semibold text-[10px] block">Experience</span>
-                                            <span className="font-semibold text-gray-800">{selectedJob.experience}</span>
-                                        </div>
-                                    </div>
 
-                                    <div className="flex items-center gap-2">
                                         <Link
                                             href={`/careers/${selectedJob.id}`}
                                             target="_blank"
-                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#06124f] hover:bg-[#0a2a5e] text-white font-semibold text-xs shadow-xs transition"
+                                            className="inline-flex items-center gap-1.5 rounded-full bg-[#0078D4] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#106ebe]"
                                         >
-                                            <ExternalLink className="w-3.5 h-3.5" />
+                                            <ExternalLink className="h-3.5 w-3.5" />
                                             Open Live Page
                                         </Link>
                                     </div>
-                                </div>
 
-                                {/* Section 1: Role Overview & Specifications */}
-                                <div>
-                                    <h4 className="text-xs font-bold text-[#06124f] uppercase tracking-wider mb-2.5 pb-1 border-b border-gray-100 flex items-center gap-1.5">
-                                        <Briefcase className="w-3.5 h-3.5 text-[#06b6d4]" />
-                                        1. Role Overview & Specifications
-                                    </h4>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                        <div className="p-2.5 bg-white border border-gray-200 rounded-md">
-                                            <span className="text-[10px] font-semibold text-gray-400 uppercase block">Job Position Title</span>
-                                            <span className="text-gray-900 font-bold block mt-0.5">{selectedJob.title}</span>
-                                        </div>
-                                        <div className="p-2.5 bg-white border border-gray-200 rounded-md">
-                                            <span className="text-[10px] font-semibold text-gray-400 uppercase block">Department</span>
-                                            <span className="text-blue-800 font-semibold block mt-0.5">{selectedJob.department}</span>
-                                        </div>
-                                        <div className="p-2.5 bg-white border border-gray-200 rounded-md">
-                                            <span className="text-[10px] font-semibold text-gray-400 uppercase block">Job Location</span>
-                                            <span className="text-gray-900 font-medium block mt-0.5">{selectedJob.location}</span>
-                                        </div>
-                                        <div className="p-2.5 bg-white border border-gray-200 rounded-md">
-                                            <span className="text-[10px] font-semibold text-gray-400 uppercase block">Employment Type</span>
-                                            <span className="text-gray-900 font-medium block mt-0.5">{selectedJob.type}</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Section 2: Compensation & Experience */}
-                                <div>
-                                    <h4 className="text-xs font-bold text-[#06124f] uppercase tracking-wider mb-2.5 pb-1 border-b border-gray-100 flex items-center gap-1.5">
-                                        <DollarSign className="w-3.5 h-3.5 text-[#06b6d4]" />
-                                        2. Compensation & Experience
-                                    </h4>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                        <div className="p-2.5 bg-white border border-gray-200 rounded-md">
-                                            <span className="text-[10px] font-semibold text-gray-400 uppercase block">Experience Required</span>
-                                            <span className="text-gray-900 font-semibold block mt-0.5">{selectedJob.experience}</span>
-                                        </div>
-                                        <div className="p-2.5 bg-white border border-gray-200 rounded-md">
-                                            <span className="text-[10px] font-semibold text-gray-400 uppercase block">Compensation / CTC</span>
-                                            <span className="text-blue-900 font-bold block mt-0.5">{selectedJob.salary}</span>
-                                        </div>
-                                    </div>
-
-                                    {selectedJob.tags && selectedJob.tags.length > 0 && (
-                                        <div className="mt-3 p-2.5 bg-gray-50 border border-gray-200 rounded-md text-xs">
-                                            <span className="text-[10px] font-semibold text-gray-400 uppercase block mb-1">Keywords & Skill Tags</span>
-                                            <div className="flex flex-wrap gap-1.5">
-                                                {selectedJob.tags.map((tag, idx) => (
-                                                    <span key={idx} className="px-2 py-0.5 bg-white border border-gray-200 rounded text-gray-700 font-medium">
-                                                        {tag}
-                                                    </span>
-                                                ))}
+                                    {/* Section 1: Role Overview & Specifications */}
+                                    <div>
+                                        <h4 className="mb-2.5 flex items-center gap-1.5 border-b border-gray-200/80 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[#04163b]">
+                                            <Briefcase className="h-3.5 w-3.5 text-[#0078D4]" />
+                                            1. Role Overview & Specifications
+                                        </h4>
+                                        <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+                                            <div className="rounded-[10px] border border-gray-200/80 bg-white p-3">
+                                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                    Job Position Title
+                                                </span>
+                                                <span className="mt-0.5 block font-semibold text-[#242424]">
+                                                    {selectedJob.title}
+                                                </span>
+                                            </div>
+                                            <div className="rounded-[10px] border border-gray-200/80 bg-white p-3">
+                                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                    Department
+                                                </span>
+                                                <span className="mt-0.5 block font-semibold text-[#0078D4]">
+                                                    {selectedJob.department}
+                                                </span>
+                                            </div>
+                                            <div className="rounded-[10px] border border-gray-200/80 bg-white p-3">
+                                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                    Job Location
+                                                </span>
+                                                <span className="mt-0.5 block font-medium text-[#242424]">
+                                                    {selectedJob.location}
+                                                </span>
+                                            </div>
+                                            <div className="rounded-[10px] border border-gray-200/80 bg-white p-3">
+                                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                    Employment Type
+                                                </span>
+                                                <span className="mt-0.5 block font-medium text-[#242424]">
+                                                    {selectedJob.type}
+                                                </span>
                                             </div>
                                         </div>
-                                    )}
-                                </div>
-
-                                {/* Section 3: Summary */}
-                                <div>
-                                    <h4 className="text-xs font-bold text-[#06124f] uppercase tracking-wider mb-2.5 pb-1 border-b border-gray-100 flex items-center gap-1.5">
-                                        <FileText className="w-3.5 h-3.5 text-[#06b6d4]" />
-                                        3. Role Summary
-                                    </h4>
-                                    <div className="p-3.5 bg-gray-50 border border-gray-200 rounded-md text-xs text-gray-700 leading-relaxed">
-                                        {selectedJob.summary}
                                     </div>
-                                </div>
 
-                                {/* Section 4: Responsibilities */}
-                                <div>
-                                    <h4 className="text-xs font-bold text-[#06124f] uppercase tracking-wider mb-2.5 pb-1 border-b border-gray-100 flex items-center gap-1.5">
-                                        <ListChecks className="w-3.5 h-3.5 text-[#06b6d4]" />
-                                        4. Key Responsibilities
-                                    </h4>
-                                    <div className="p-3 bg-white border border-gray-200 rounded-md">
-                                        <ul className="space-y-1.5 text-xs text-gray-700">
-                                            {selectedJob.responsibilities.map((r, i) => (
-                                                <li key={i} className="flex items-start gap-2">
-                                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                                                    <span>{r}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
+                                    {/* Section 2: Compensation & Experience */}
+                                    <div>
+                                        <h4 className="mb-2.5 flex items-center gap-1.5 border-b border-gray-200/80 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[#04163b]">
+                                            <DollarSign className="h-3.5 w-3.5 text-[#0078D4]" />
+                                            2. Compensation & Experience
+                                        </h4>
+                                        <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+                                            <div className="rounded-[10px] border border-gray-200/80 bg-white p-3">
+                                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                    Experience Required
+                                                </span>
+                                                <span className="mt-0.5 block font-semibold text-[#242424]">
+                                                    {selectedJob.experience}
+                                                </span>
+                                            </div>
+                                            <div className="rounded-[10px] border border-gray-200/80 bg-white p-3">
+                                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                    Compensation / CTC
+                                                </span>
+                                                <span className="mt-0.5 block font-semibold text-[#04163b]">
+                                                    {selectedJob.salary}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {selectedJob.tags && selectedJob.tags.length > 0 && (
+                                            <div className="mt-3 rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3 text-xs">
+                                                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                    Keywords & Skill Tags
+                                                </span>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {selectedJob.tags.map((tag, idx) => (
+                                                        <span
+                                                            key={idx}
+                                                            className="rounded-full border border-gray-200 bg-white px-2.5 py-0.5 font-medium text-[#242424]"
+                                                        >
+                                                            {tag}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
-                                </div>
 
-                                {/* Section 5: Candidate Requirements */}
-                                <div>
-                                    <h4 className="text-xs font-bold text-[#06124f] uppercase tracking-wider mb-2.5 pb-1 border-b border-gray-100 flex items-center gap-1.5">
-                                        <GraduationCap className="w-3.5 h-3.5 text-[#06b6d4]" />
-                                        5. Candidate Requirements & Qualifications
-                                    </h4>
-                                    <div className="p-3 bg-white border border-gray-200 rounded-md">
-                                        <ul className="space-y-1.5 text-xs text-gray-700">
-                                            {selectedJob.requirements.map((req, i) => (
-                                                <li key={i} className="flex items-start gap-2">
-                                                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
-                                                    <span>{req}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
+                                    {/* Section 3: Summary */}
+                                    <div>
+                                        <h4 className="mb-2.5 flex items-center gap-1.5 border-b border-gray-200/80 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[#04163b]">
+                                            <FileText className="h-3.5 w-3.5 text-[#0078D4]" />
+                                            3. Role Summary
+                                        </h4>
+                                        <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3.5 text-xs leading-relaxed text-[#242424]">
+                                            {selectedJob.summary}
+                                        </div>
+                                    </div>
+
+                                    {/* Section 4: Responsibilities */}
+                                    <div>
+                                        <h4 className="mb-2.5 flex items-center gap-1.5 border-b border-gray-200/80 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[#04163b]">
+                                            <ListChecks className="h-3.5 w-3.5 text-[#0078D4]" />
+                                            4. Key Responsibilities
+                                        </h4>
+                                        <div className="rounded-[10px] border border-gray-200/80 bg-white p-3.5">
+                                            <ul className="space-y-1.5 text-xs text-[#242424]">
+                                                {selectedJob.responsibilities.map((r, i) => (
+                                                    <li key={i} className="flex items-start gap-2">
+                                                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                                                        <span>{r}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    {/* Section 5: Candidate Requirements */}
+                                    <div>
+                                        <h4 className="mb-2.5 flex items-center gap-1.5 border-b border-gray-200/80 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[#04163b]">
+                                            <GraduationCap className="h-3.5 w-3.5 text-[#0078D4]" />
+                                            5. Candidate Requirements & Qualifications
+                                        </h4>
+                                        <div className="rounded-[10px] border border-gray-200/80 bg-white p-3.5">
+                                            <ul className="space-y-1.5 text-xs text-[#242424]">
+                                                {selectedJob.requirements.map((req, i) => (
+                                                    <li key={i} className="flex items-start gap-2">
+                                                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0078D4]" />
+                                                        <span>{req}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>
 
                                 {/* View Footer */}
-                                <div className="px-6 py-3.5 bg-gray-50 -mx-6 -mb-6 mt-6 border-t border-gray-200 flex justify-end gap-2 rounded-b-md">
+                                <div className="flex shrink-0 justify-end gap-2 border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
                                     <button
                                         type="button"
                                         onClick={() => openEditModal(selectedJob)}
-                                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] rounded-md hover:opacity-90 cursor-pointer shadow-xs"
+                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#0078D4] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] cursor-pointer sm:text-sm"
                                     >
-                                        <Pencil className="w-3.5 h-3.5" /> Edit This Job
+                                        <Pencil className="h-3.5 w-3.5" /> Edit This Job
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setModalMode(null)}
-                                        className="px-4 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 rounded-md cursor-pointer transition"
+                                        className="rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#242424] transition hover:bg-gray-50 cursor-pointer sm:text-sm"
                                     >
-                                        Close Details
+                                        Close
                                     </button>
                                 </div>
                             </div>
                         ) : (
-                            /* 2. ADD / EDIT JOB OPENING FORM IN SAME STRUCTURED DESIGN */
-                            <form onSubmit={handleSaveJob} className="p-6 space-y-6 text-sm text-gray-800 max-h-[75vh] overflow-y-auto">
-                                {/* Section 1: Basic Role Information */}
-                                <div>
-                                    <h4 className="text-xs font-bold text-[#06124f] uppercase tracking-wider mb-2.5 pb-1 border-b border-gray-100 flex items-center gap-1.5">
-                                        <Briefcase className="w-3.5 h-3.5 text-[#06b6d4]" />
-                                        1. Basic Role Information
-                                    </h4>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                        <div className="sm:col-span-2">
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Job Position Title <span className="text-red-500">*</span>
-                                            </label>
-                                            <input
-                                                type="text"
-                                                required
-                                                placeholder="e.g. Senior AIDC Solutions Engineer"
-                                                value={formValues.title}
-                                                onChange={(e) => setFormValues({ ...formValues, title: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-xs text-gray-900 bg-white placeholder:text-gray-500 font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                                            />
-                                        </div>
+                            <form onSubmit={handleSaveJob} className="flex min-h-0 flex-1 flex-col">
+                                <div className="flex-1 space-y-5 overflow-y-auto p-5 text-sm text-[#242424]">
+                                    {/* Section 1: Basic Role Information */}
+                                    <div>
+                                        <h4 className="mb-2.5 flex items-center gap-1.5 border-b border-gray-200/80 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[#04163b]">
+                                            <Briefcase className="h-3.5 w-3.5 text-[#0078D4]" />
+                                            1. Basic Role Information
+                                        </h4>
+                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            <div className="sm:col-span-2">
+                                                <label className={labelClass}>
+                                                    Job Position Title <span className="text-red-500">*</span>
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    required
+                                                    placeholder="e.g. Senior AIDC Solutions Engineer"
+                                                    value={formValues.title}
+                                                    onChange={(e) => setFormValues({ ...formValues, title: e.target.value })}
+                                                    className={inputClass}
+                                                />
+                                            </div>
 
-                                        <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Department <span className="text-red-500">*</span>
-                                            </label>
-                                            <select
-                                                value={formValues.department}
-                                                onChange={(e) => setFormValues({ ...formValues, department: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-xs text-gray-900 bg-white font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                                            >
-                                                <option value="Engineering">Engineering</option>
-                                                <option value="Software & IT">Software & IT</option>
-                                                <option value="Sales & Business">Sales & Business</option>
-                                                <option value="Operations & Support">Operations & Support</option>
-                                            </select>
-                                        </div>
+                                            <div>
+                                                <label className={labelClass}>
+                                                    Department <span className="text-red-500">*</span>
+                                                </label>
+                                                <select
+                                                    value={formValues.department}
+                                                    onChange={(e) => setFormValues({ ...formValues, department: e.target.value })}
+                                                    className={inputClass}
+                                                >
+                                                    <option value="Engineering">Engineering</option>
+                                                    <option value="Software & IT">Software & IT</option>
+                                                    <option value="Sales & Business">Sales & Business</option>
+                                                    <option value="Operations & Support">Operations & Support</option>
+                                                </select>
+                                            </div>
 
-                                        <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Employment Type <span className="text-red-500">*</span>
-                                            </label>
-                                            <select
-                                                value={formValues.type}
-                                                onChange={(e) => setFormValues({ ...formValues, type: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-xs text-gray-900 bg-white font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                                            >
-                                                <option value="Full-Time">Full-Time</option>
-                                                <option value="Hybrid">Hybrid</option>
-                                                <option value="Remote">Remote</option>
-                                                <option value="Contract">Contract</option>
-                                            </select>
-                                        </div>
+                                            <div>
+                                                <label className={labelClass}>
+                                                    Employment Type <span className="text-red-500">*</span>
+                                                </label>
+                                                <select
+                                                    value={formValues.type}
+                                                    onChange={(e) => setFormValues({ ...formValues, type: e.target.value })}
+                                                    className={inputClass}
+                                                >
+                                                    <option value="Full-Time">Full-Time</option>
+                                                    <option value="Hybrid">Hybrid</option>
+                                                    <option value="Remote">Remote</option>
+                                                    <option value="Contract">Contract</option>
+                                                </select>
+                                            </div>
 
-                                        <div className="sm:col-span-2">
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Work Location
-                                            </label>
-                                            <input
-                                                type="text"
-                                                placeholder="e.g. Noida / Delhi NCR (On-Site)"
-                                                value={formValues.location}
-                                                onChange={(e) => setFormValues({ ...formValues, location: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-xs text-gray-900 bg-white placeholder:text-gray-500 font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Section 2: Experience & Compensation */}
-                                <div>
-                                    <h4 className="text-xs font-bold text-[#06124f] uppercase tracking-wider mb-2.5 pb-1 border-b border-gray-100 flex items-center gap-1.5">
-                                        <DollarSign className="w-3.5 h-3.5 text-[#06b6d4]" />
-                                        2. Experience & Compensation
-                                    </h4>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                        <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Experience Required
-                                            </label>
-                                            <input
-                                                type="text"
-                                                placeholder="e.g. 2 - 5 Years"
-                                                value={formValues.experience}
-                                                onChange={(e) => setFormValues({ ...formValues, experience: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-xs text-gray-900 bg-white placeholder:text-gray-500 font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Compensation / CTC Info
-                                            </label>
-                                            <input
-                                                type="text"
-                                                placeholder="e.g. Competitive / 8 - 12 LPA"
-                                                value={formValues.salary}
-                                                onChange={(e) => setFormValues({ ...formValues, salary: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-xs text-gray-900 bg-white placeholder:text-gray-500 font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                                            />
-                                        </div>
-
-                                        <div className="sm:col-span-2">
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Keywords & Skill Tags (Comma Separated)
-                                            </label>
-                                            <input
-                                                type="text"
-                                                placeholder="AIDC, Zebra, Barcode, RFID, Hardware, React"
-                                                value={formValues.tags}
-                                                onChange={(e) => setFormValues({ ...formValues, tags: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-xs text-gray-900 bg-white placeholder:text-gray-500 font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                                            />
+                                            <div className="sm:col-span-2">
+                                                <label className={labelClass}>Work Location</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="e.g. Noida / Delhi NCR (On-Site)"
+                                                    value={formValues.location}
+                                                    onChange={(e) => setFormValues({ ...formValues, location: e.target.value })}
+                                                    className={inputClass}
+                                                />
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                {/* Section 3: Job Description & Specifications */}
-                                <div>
-                                    <h4 className="text-xs font-bold text-[#06124f] uppercase tracking-wider mb-2.5 pb-1 border-b border-gray-100 flex items-center gap-1.5">
-                                        <FileText className="w-3.5 h-3.5 text-[#06b6d4]" />
-                                        3. Job Description & Specifications
-                                    </h4>
-                                    <div className="space-y-3 text-xs">
-                                        <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Role Summary <span className="text-red-500">*</span>
-                                            </label>
-                                            <textarea
-                                                rows={3}
-                                                required
-                                                placeholder="Short 2-line summary of role and core mission..."
-                                                value={formValues.summary}
-                                                onChange={(e) => setFormValues({ ...formValues, summary: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-xs text-gray-900 bg-white placeholder:text-gray-500 font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                                            />
+                                    {/* Section 2: Experience & Compensation */}
+                                    <div>
+                                        <h4 className="mb-2.5 flex items-center gap-1.5 border-b border-gray-200/80 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[#04163b]">
+                                            <DollarSign className="h-3.5 w-3.5 text-[#0078D4]" />
+                                            2. Experience & Compensation
+                                        </h4>
+                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            <div>
+                                                <label className={labelClass}>Experience Required</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="e.g. 2 - 5 Years"
+                                                    value={formValues.experience}
+                                                    onChange={(e) => setFormValues({ ...formValues, experience: e.target.value })}
+                                                    className={inputClass}
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className={labelClass}>Compensation / CTC Info</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="e.g. Competitive / 8 - 12 LPA"
+                                                    value={formValues.salary}
+                                                    onChange={(e) => setFormValues({ ...formValues, salary: e.target.value })}
+                                                    className={inputClass}
+                                                />
+                                            </div>
+
+                                            <div className="sm:col-span-2">
+                                                <label className={labelClass}>
+                                                    Keywords & Skill Tags (Comma Separated)
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="AIDC, Zebra, Barcode, RFID, Hardware, React"
+                                                    value={formValues.tags}
+                                                    onChange={(e) => setFormValues({ ...formValues, tags: e.target.value })}
+                                                    className={inputClass}
+                                                />
+                                            </div>
                                         </div>
+                                    </div>
 
-                                        <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Key Responsibilities (One per line)
-                                            </label>
-                                            <textarea
-                                                rows={3}
-                                                placeholder="Deploy barcode printing and scanning solutions&#10;Perform site inspection and device calibration"
-                                                value={formValues.responsibilities}
-                                                onChange={(e) => setFormValues({ ...formValues, responsibilities: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-xs text-gray-900 bg-white placeholder:text-gray-500 font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                                            />
-                                        </div>
+                                    {/* Section 3: Job Description & Specifications */}
+                                    <div>
+                                        <h4 className="mb-2.5 flex items-center gap-1.5 border-b border-gray-200/80 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[#04163b]">
+                                            <FileText className="h-3.5 w-3.5 text-[#0078D4]" />
+                                            3. Job Description & Specifications
+                                        </h4>
+                                        <div className="space-y-3">
+                                            <div>
+                                                <label className={labelClass}>
+                                                    Role Summary <span className="text-red-500">*</span>
+                                                </label>
+                                                <textarea
+                                                    rows={3}
+                                                    required
+                                                    placeholder="Short 2-line summary of role and core mission..."
+                                                    value={formValues.summary}
+                                                    onChange={(e) => setFormValues({ ...formValues, summary: e.target.value })}
+                                                    className={inputClass}
+                                                />
+                                            </div>
 
-                                        <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Candidate Requirements & Qualifications (One per line)
-                                            </label>
-                                            <textarea
-                                                rows={3}
-                                                placeholder="B.Tech / Diploma in Electrical/CS&#10;2+ years in AIDC domain"
-                                                value={formValues.requirements}
-                                                onChange={(e) => setFormValues({ ...formValues, requirements: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-xs text-gray-900 bg-white placeholder:text-gray-500 font-medium focus:ring-1 focus:ring-[#06124f] focus:border-[#06124f] outline-none"
-                                            />
+                                            <div>
+                                                <label className={labelClass}>
+                                                    Key Responsibilities (One per line)
+                                                </label>
+                                                <textarea
+                                                    rows={3}
+                                                    placeholder="Deploy barcode printing and scanning solutions&#10;Perform site inspection and device calibration"
+                                                    value={formValues.responsibilities}
+                                                    onChange={(e) => setFormValues({ ...formValues, responsibilities: e.target.value })}
+                                                    className={inputClass}
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className={labelClass}>
+                                                    Candidate Requirements & Qualifications (One per line)
+                                                </label>
+                                                <textarea
+                                                    rows={3}
+                                                    placeholder="B.Tech / Diploma in Electrical/CS&#10;2+ years in AIDC domain"
+                                                    value={formValues.requirements}
+                                                    onChange={(e) => setFormValues({ ...formValues, requirements: e.target.value })}
+                                                    className={inputClass}
+                                                />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Form Actions Footer */}
-                                <div className="px-6 py-3.5 bg-gray-50 -mx-6 -mb-6 mt-6 border-t border-gray-200 flex justify-end gap-3 rounded-b-md">
+                                <div className="flex shrink-0 justify-end gap-2 border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
                                     <button
                                         type="button"
                                         onClick={() => setModalMode(null)}
-                                        className="px-4 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 rounded-md cursor-pointer transition"
+                                        className="rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#242424] transition hover:bg-gray-50 cursor-pointer sm:text-sm"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={isSaving}
-                                        className="inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 rounded-md transition-opacity cursor-pointer shadow-xs disabled:opacity-50"
+                                        className="inline-flex items-center gap-2 rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] disabled:opacity-50 cursor-pointer sm:text-sm"
                                     >
                                         {isSaving ? (
                                             <>
-                                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                                 <span>Saving...</span>
                                             </>
                                         ) : (
                                             <>
-                                                <Check className="w-3.5 h-3.5" />
+                                                <Check className="h-3.5 w-3.5" />
                                                 <span>{modalMode === "add" ? "Save Job Opening" : "Update Job Opening"}</span>
                                             </>
                                         )}

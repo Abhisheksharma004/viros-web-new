@@ -2,11 +2,50 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import {
+    Menu,
+    ExternalLink,
+    ChevronDown,
+    LogOut,
+    ShieldCheck,
+    Globe,
+} from "lucide-react";
+
+const PAGE_LABELS: Record<string, string> = {
+    "/dashboard": "Overview",
+    "/dashboard/services": "Services",
+    "/dashboard/testimonials": "Testimonials",
+    "/dashboard/clients": "Clients",
+    "/dashboard/partners": "Partners",
+    "/dashboard/hero": "Hero Slider",
+    "/dashboard/about": "About Page",
+    "/dashboard/certificates": "Certificates",
+    "/dashboard/contact": "Contact Page",
+    "/dashboard/navbar": "Navbar",
+    "/dashboard/footer": "Footer",
+    "/dashboard/legal": "Legal Pages",
+    "/dashboard/whats-new": "What's New",
+    "/dashboard/table-size": "Table Size",
+    "/dashboard/birthday-remainder": "Birthday Reminder",
+    "/dashboard/settings": "Settings",
+    "/dashboard/warranty": "Warranty",
+};
+
+function getSectionLabel(pathname: string | null): string {
+    if (!pathname) return "Overview";
+    if (PAGE_LABELS[pathname]) return PAGE_LABELS[pathname];
+    const match = Object.keys(PAGE_LABELS)
+        .filter((k) => k !== "/dashboard" && pathname.startsWith(`${k}/`))
+        .sort((a, b) => b.length - a.length)[0];
+    return match ? PAGE_LABELS[match] : "Website Management";
+}
 
 export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const router = useRouter();
+    const pathname = usePathname();
+    const sectionLabel = getSectionLabel(pathname);
 
     const handleLogout = async () => {
         try {
@@ -24,81 +63,94 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
     };
 
     return (
-        <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
-            <div className="flex items-center justify-between px-4 py-5">
-                {/* Left: Menu button for mobile */}
-                <button
-                    onClick={onMenuClick}
-                    className="lg:hidden text-gray-600 hover:text-gray-900"
-                >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
+        <header className="bg-white/95 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-30">
+            <div className="flex items-center justify-between px-3 sm:px-4 lg:px-5 h-14">
+                {/* Left: Menu button for mobile + Title */}
+                <div className="flex items-center gap-3 min-w-0">
+                    <button
+                        type="button"
+                        onClick={onMenuClick}
+                        aria-label="Open navigation menu"
+                        className="lg:hidden p-2 -ml-2 rounded-[8px] text-[#262626] hover:text-black hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                    >
+                        <Menu className="w-5 h-5" />
+                    </button>
 
-                {/* Center: Page title or search (optional) */}
-                <div className="flex-1 px-4">
-                    <h1 className="text-xl font-bold text-gray-900 hidden sm:block">
-                        Website Management
-                    </h1>
+                    <div className="min-w-0">
+                        <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-widest text-[#0078D4]">
+                            Website Management
+                        </span>
+                        <h1 className="text-base sm:text-lg font-semibold text-[#1a1a1a] tracking-tight truncate">
+                            {sectionLabel}
+                        </h1>
+                    </div>
                 </div>
 
-                {/* Right: Notifications and Profile */}
-                <div className="flex items-center space-x-4">
-                    {/* Notifications */}
-                    <button className="relative text-gray-600 hover:text-gray-900">
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                        </svg>
-                        <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
-                    </button>
+                {/* Right: View Site Pill & Profile */}
+                <div className="flex items-center gap-3">
+                    <Link
+                        href="/"
+                        className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-gray-200 bg-white text-xs font-medium text-[#262626] hover:border-[#0078D4]/50 hover:text-[#0078D4] transition-colors"
+                    >
+                        <Globe className="w-3.5 h-3.5" />
+                        <span>View Website</span>
+                    </Link>
 
                     {/* Profile Dropdown */}
                     <div className="relative">
                         <button
-                            onClick={() => setShowProfileMenu(!showProfileMenu)}
-                            className="flex items-center space-x-2 text-gray-700 hover:text-gray-900"
+                            type="button"
+                            onClick={() => setShowProfileMenu((prev) => !prev)}
+                            className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-full border border-transparent hover:border-gray-200 hover:bg-[#F5F5F7] text-[#262626] transition-all cursor-pointer"
                         >
-                            <div className="w-8 h-8 bg-linear-to-r from-[#06b6d4] to-[#06124f] rounded-full flex items-center justify-center">
-                                <span className="text-white text-sm font-bold">A</span>
+                            <div className="w-8 h-8 bg-[#0078D4] rounded-full flex items-center justify-center shadow-xs">
+                                <span className="text-white text-xs font-semibold">A</span>
                             </div>
-                            <span className="hidden sm:block font-medium">Admin</span>
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                            </svg>
+                            <span className="hidden sm:block text-sm font-medium text-[#1a1a1a]">
+                                Admin
+                            </span>
+                            <ChevronDown
+                                className={`w-4 h-4 text-[#616161] transition-transform duration-150 ${
+                                    showProfileMenu ? "rotate-180" : ""
+                                }`}
+                            />
                         </button>
 
-                        {/* Dropdown Menu */}
                         {showProfileMenu && (
                             <>
                                 <div
                                     className="fixed inset-0 z-10"
                                     onClick={() => setShowProfileMenu(false)}
                                 />
-                                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20">
+                                <div className="absolute right-0 mt-2 w-56 bg-white rounded-[14px] shadow-lg border border-gray-200/80 py-1.5 z-20">
+                                    <div className="px-4 py-2 border-b border-gray-100">
+                                        <p className="text-xs font-semibold text-[#1a1a1a]">Administrator</p>
+                                        <p className="text-[11px] text-[#616161]">VIROS Website CMS</p>
+                                    </div>
                                     <Link
                                         href="/"
-                                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                        className="flex items-center gap-2.5 px-4 py-2 text-sm text-[#262626] hover:bg-[#F5F5F7] hover:text-[#0078D4] transition-colors"
                                         onClick={() => setShowProfileMenu(false)}
                                     >
-                                        <div className="flex items-center space-x-2">
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                                            </svg>
-                                            <span>View Website</span>
-                                        </div>
+                                        <ExternalLink className="w-4 h-4" />
+                                        <span>View Live Website</span>
                                     </Link>
-                                    <hr className="my-1" />
-                                    <button
-                                        onClick={handleLogout}
-                                        className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                                    <Link
+                                        href="/admin-dashboard"
+                                        className="flex items-center gap-2.5 px-4 py-2 text-sm text-[#262626] hover:bg-[#F5F5F7] hover:text-[#0078D4] transition-colors"
+                                        onClick={() => setShowProfileMenu(false)}
                                     >
-                                        <div className="flex items-center space-x-2">
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                            </svg>
-                                            <span>Logout</span>
-                                        </div>
+                                        <ShieldCheck className="w-4 h-4" />
+                                        <span>VIROS ONE Operations</span>
+                                    </Link>
+                                    <hr className="my-1 border-gray-100" />
+                                    <button
+                                        type="button"
+                                        onClick={handleLogout}
+                                        className="flex items-center gap-2.5 w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                    >
+                                        <LogOut className="w-4 h-4" />
+                                        <span>Sign Out</span>
                                     </button>
                                 </div>
                             </>

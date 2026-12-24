@@ -1,28 +1,18 @@
-
 import { NextResponse } from 'next/server';
-import mysql from 'mysql2/promise';
+import pool from '@/lib/db';
 
-async function getConnection() {
-    return await mysql.createConnection({
-        host: process.env.DB_HOST,
-        user: process.env.DB_USER,
-        password: process.env.DB_PASSWORD,
-        database: process.env.DB_NAME
-    });
-}
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
     try {
-        const connection = await getConnection();
-        const [rows] = await connection.execute('SELECT * FROM legal_content LIMIT 1');
-        await connection.end();
+        const [rows]: any = await pool.query('SELECT * FROM legal_content LIMIT 1');
 
-        if ((rows as any[]).length > 0) {
-            return NextResponse.json((rows as any[])[0]);
-        } else {
-            return NextResponse.json({});
+        if (Array.isArray(rows) && rows.length > 0) {
+            return NextResponse.json(rows[0]);
         }
+        return NextResponse.json({});
     } catch (error) {
+        console.error('Error fetching legal content:', error);
         return NextResponse.json({ error: 'Failed to fetch content' }, { status: 500 });
     }
 }
@@ -30,26 +20,24 @@ export async function GET() {
 export async function PUT(request: Request) {
     try {
         const body = await request.json();
-        const connection = await getConnection();
 
-        // check if exists
-        const [rows] = await connection.execute('SELECT id FROM legal_content LIMIT 1');
+        const [rows]: any = await pool.query('SELECT id FROM legal_content LIMIT 1');
 
-        if ((rows as any[]).length > 0) {
-            await connection.execute(
+        if (Array.isArray(rows) && rows.length > 0) {
+            await pool.query(
                 'UPDATE legal_content SET privacy_policy = ?, terms_of_service = ? WHERE id = ?',
-                [body.privacy_policy, body.terms_of_service, (rows as any[])[0].id]
+                [body.privacy_policy ?? '', body.terms_of_service ?? '', rows[0].id]
             );
         } else {
-            await connection.execute(
+            await pool.query(
                 'INSERT INTO legal_content (privacy_policy, terms_of_service) VALUES (?, ?)',
-                [body.privacy_policy, body.terms_of_service]
+                [body.privacy_policy ?? '', body.terms_of_service ?? '']
             );
         }
 
-        await connection.end();
         return NextResponse.json({ success: true });
     } catch (error) {
+        console.error('Error updating legal content:', error);
         return NextResponse.json({ error: 'Failed to update content' }, { status: 500 });
     }
 }

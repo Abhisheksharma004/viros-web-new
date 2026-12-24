@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Bell, Calendar, ChevronDown, LogOut, Menu, Monitor, Moon, Sun, User } from "lucide-react";
+import { useEmployeeTheme, type EmployeeThemeMode } from "@/context/EmployeeThemeContext";
 
 const PAGE_HEADERS: Record<string, { title: string; subtitle?: string }> = {
     "/employee-dashboard": {
@@ -14,7 +16,7 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle?: string }> = {
         subtitle: "Your personal and work information on file",
     },
     "/employee-dashboard/change-password": {
-        title: "Change password",
+        title: "Change Password",
         subtitle: "Update your portal login password",
     },
     "/employee-dashboard/attendance": {
@@ -22,11 +24,11 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle?: string }> = {
         subtitle: "Check in, view calendar, and track your monthly record",
     },
     "/employee-dashboard/leave": {
-        title: "Leave request",
+        title: "Leave Request",
         subtitle: "Apply for leave and view your balance",
     },
     "/employee-dashboard/history": {
-        title: "Leave history",
+        title: "Leave History",
         subtitle: "Past, rejected, and withdrawn leave requests",
     },
     "/employee-dashboard/tasks": {
@@ -35,6 +37,18 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle?: string }> = {
     "/employee-dashboard/my-work": {
         title: "My Work",
         subtitle: "Your assigned work and activity",
+    },
+    "/employee-dashboard/amc-work": {
+        title: "AMC Work",
+        subtitle: "Assigned AMC service visits and updates",
+    },
+    "/employee-dashboard/without-amc-work": {
+        title: "Without AMC Work",
+        subtitle: "On-demand service jobs and field tasks",
+    },
+    "/employee-dashboard/colleague-connect": {
+        title: "Colleague Connect",
+        subtitle: "Team directory and announcements",
     },
     "/employee-dashboard/task-history": {
         title: "Task History",
@@ -60,6 +74,10 @@ const PAGE_HEADERS: Record<string, { title: string; subtitle?: string }> = {
         title: "Reject Expense",
         subtitle: "Expenses that were rejected for this month",
     },
+    "/employee-dashboard/granted": {
+        title: "Granted Workspace",
+        subtitle: "Admin modules enabled for your role",
+    },
 };
 
 function getPageHeader(pathname: string) {
@@ -77,6 +95,7 @@ type EmployeeSession = {
     name: string;
     employeeId: string;
     email: string;
+    profilePhotoUrl?: string;
 };
 
 type EmployeeNotification = {
@@ -125,6 +144,7 @@ export default function EmployeeHeader({ onMenuClick }: { onMenuClick: () => voi
     const [unreadCount, setUnreadCount] = useState(0);
     const [notificationsLoading, setNotificationsLoading] = useState(false);
     const [markingAllRead, setMarkingAllRead] = useState(false);
+    const { mode: themeMode, setMode: setThemeMode } = useEmployeeTheme();
     const router = useRouter();
     const pathname = usePathname();
     const pageHeader = useMemo(() => getPageHeader(pathname), [pathname]);
@@ -154,6 +174,7 @@ export default function EmployeeHeader({ onMenuClick }: { onMenuClick: () => voi
                     name: typeof data.name === "string" ? data.name : "",
                     employeeId: typeof data.employeeId === "string" ? data.employeeId : "",
                     email: typeof data.email === "string" ? data.email : "",
+                    profilePhotoUrl: typeof data.profilePhotoUrl === "string" ? data.profilePhotoUrl : "",
                 });
             } catch {
                 // Keep fallback label if session fetch fails.
@@ -166,9 +187,9 @@ export default function EmployeeHeader({ onMenuClick }: { onMenuClick: () => voi
         };
     }, [router]);
 
-    const loadNotifications = async () => {
+    const loadNotifications = useCallback(async (silent = false) => {
+        if (!silent) setNotificationsLoading(true);
         try {
-            setNotificationsLoading(true);
             const response = await fetch("/api/employee/notifications", { cache: "no-store" });
             if (!response.ok) return;
             const data = await response.json();
@@ -177,23 +198,48 @@ export default function EmployeeHeader({ onMenuClick }: { onMenuClick: () => voi
         } catch {
             // Keep previous notifications on transient failures.
         } finally {
-            setNotificationsLoading(false);
+            if (!silent) setNotificationsLoading(false);
         }
-    };
-
-    useEffect(() => {
-        void loadNotifications();
-        const interval = window.setInterval(() => {
-            void loadNotifications();
-        }, 60_000);
-        return () => window.clearInterval(interval);
     }, []);
 
     useEffect(() => {
-        if (showNotifications) {
-            void loadNotifications();
+        let active = true;
+
+        const fetchInitialNotifications = async () => {
+            try {
+                const response = await fetch("/api/employee/notifications", { cache: "no-store" });
+                if (!response.ok) return;
+                const data = await response.json();
+                if (active) {
+                    setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
+                    setUnreadCount(typeof data.unreadCount === "number" ? data.unreadCount : 0);
+                }
+            } catch {
+                // Keep previous notifications on transient failures.
+            }
+        };
+
+        void fetchInitialNotifications();
+        const interval = window.setInterval(() => {
+            if (active) {
+                void loadNotifications(true);
+            }
+        }, 60_000);
+
+        return () => {
+            active = false;
+            window.clearInterval(interval);
+        };
+    }, [loadNotifications]);
+
+    const handleToggleNotifications = () => {
+        const nextOpen = !showNotifications;
+        setShowNotifications(nextOpen);
+        setShowProfileMenu(false);
+        if (nextOpen) {
+            void loadNotifications(true);
         }
-    }, [showNotifications]);
+    };
 
     const handleMarkAllRead = async () => {
         if (unreadCount === 0 || markingAllRead) return;
@@ -238,6 +284,16 @@ export default function EmployeeHeader({ onMenuClick }: { onMenuClick: () => voi
     const employeeName = useMemo(() => displayName(employee), [employee]);
     const initial = useMemo(() => avatarInitial(employee), [employee]);
 
+    useEffect(() => {
+        const handlePhotoUpdated = (event: Event) => {
+            const detail = (event as CustomEvent<{ profilePhotoUrl?: string }>).detail;
+            const nextUrl = typeof detail?.profilePhotoUrl === "string" ? detail.profilePhotoUrl : "";
+            setEmployee((prev) => (prev ? { ...prev, profilePhotoUrl: nextUrl } : prev));
+        };
+        window.addEventListener("employee-profile-photo-updated", handlePhotoUpdated);
+        return () => window.removeEventListener("employee-profile-photo-updated", handlePhotoUpdated);
+    }, []);
+
     const handleLogout = async () => {
         try {
             const response = await fetch("/api/logout", { method: "POST" });
@@ -255,53 +311,43 @@ export default function EmployeeHeader({ onMenuClick }: { onMenuClick: () => voi
     };
 
     return (
-        <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
-            <div className="flex items-center justify-between gap-2 px-3 py-3 sm:px-4 sm:py-5">
-                {/* Left: Hamburger */}
-                <button
-                    onClick={onMenuClick}
-                    className="lg:hidden text-gray-600 hover:text-gray-900"
-                >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
+        <header className="sticky top-0 z-30 border-b border-gray-200/80 bg-white/95 backdrop-blur-md dark:border-white/10 dark:bg-[#0f172a]/95 transition-colors">
+            <div className="flex items-center justify-between gap-2.5 px-3 sm:px-4 lg:px-5 h-14">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                    <button
+                        type="button"
+                        onClick={onMenuClick}
+                        className="lg:hidden p-2 -ml-1.5 rounded-[6px] text-[#262626] hover:text-black hover:bg-[#F5F5F7] dark:text-slate-200 dark:hover:text-white dark:hover:bg-white/10 active:scale-95 transition-all cursor-pointer shrink-0"
+                        aria-label="Open menu"
+                    >
+                        <Menu className="h-5 w-5" />
+                    </button>
 
-                {/* Center: Page title */}
-                <div className="flex-1 min-w-0 px-2 sm:px-4">
-                    <h1 className="text-base sm:text-xl font-bold text-gray-900 truncate">{pageHeader.title}</h1>
-                    {pathname === "/employee-dashboard/tasks" ? (
-                        <p className="mt-0.5 text-xs text-gray-500 line-clamp-2 sm:line-clamp-1 sm:text-sm sm:truncate">
-                            Tasks assigned to you
-                            {employee && employeeName !== "Employee" ? (
-                                <>
-                                    {" "}
-                                    —{" "}
-                                    <span className="font-semibold text-[#0a2a5e]">{employeeName}</span>
-                                </>
-                            ) : null}
-                        </p>
-                    ) : pageHeader.subtitle ? (
-                        <p className="text-xs sm:text-sm text-gray-500 mt-0.5 line-clamp-2 sm:line-clamp-1 sm:truncate">
-                            {pageHeader.subtitle}
-                        </p>
-                    ) : null}
+                    <div className="min-w-0">
+                        <span className="block text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest text-[#0078D4] dark:text-[#38bdf8] truncate">
+                            {pathname === "/employee-dashboard/tasks" && employee && employeeName !== "Employee"
+                                ? `Tasks — ${employeeName}`
+                                : "VIROS ONE Workspace"}
+                        </span>
+                        <h1 className="truncate text-[15px] sm:text-lg font-semibold text-[#1a1a1a] dark:text-white leading-tight tracking-tight">
+                            {pageHeader.title}
+                        </h1>
+                    </div>
                 </div>
 
                 {/* Right */}
-                <div className="flex items-center space-x-4">
-
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     {/* Notifications */}
                     <div className="relative">
                         <button
-                            onClick={() => { setShowNotifications(!showNotifications); setShowProfileMenu(false); }}
-                            className="relative text-gray-600 hover:text-gray-900"
+                            type="button"
+                            onClick={handleToggleNotifications}
+                            aria-label="Notifications"
+                            className="relative p-2 rounded-full text-[#262626] hover:text-[#0078D4] hover:bg-[#F5F5F7] dark:text-slate-200 dark:hover:text-[#38bdf8] dark:hover:bg-white/10 transition-colors cursor-pointer"
                         >
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                            </svg>
+                            <Bell className="w-5 h-5" />
                             {unreadCount > 0 && (
-                                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                                <span className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 bg-red-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center">
                                     {unreadCount > 9 ? "9+" : unreadCount}
                                 </span>
                             )}
@@ -313,25 +359,25 @@ export default function EmployeeHeader({ onMenuClick }: { onMenuClick: () => voi
                                     className="fixed inset-0 z-10 bg-black/20 sm:bg-transparent"
                                     onClick={() => setShowNotifications(false)}
                                 />
-                                <div className="fixed left-1/2 top-[4.75rem] z-20 w-[calc(100vw-1.5rem)] max-w-sm -translate-x-1/2 rounded-md border border-gray-200 bg-white shadow-lg overflow-hidden sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-none sm:translate-x-0">
-                                    <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
-                                        <p className="text-sm font-bold text-gray-900">Notifications</p>
+                                <div className="fixed left-1/2 top-[4.5rem] z-20 w-[calc(100vw-1.5rem)] max-w-sm -translate-x-1/2 rounded-[8px] border border-gray-200/80 bg-white shadow-lg overflow-hidden dark:border-white/15 dark:bg-[#111a2e] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-84 sm:max-w-none sm:translate-x-0">
+                                    <div className="px-4 py-3 border-b border-gray-100 dark:border-white/10 flex items-center justify-between">
+                                        <p className="text-sm font-semibold text-[#1a1a1a] dark:text-white">Notifications</p>
                                         {unreadCount > 0 ? (
                                             <button
                                                 type="button"
                                                 onClick={() => void handleMarkAllRead()}
                                                 disabled={markingAllRead}
-                                                className="text-xs text-[#0a2a5e] font-semibold hover:underline disabled:opacity-50"
+                                                className="text-xs text-[#0078D4] dark:text-[#38bdf8] font-medium hover:underline disabled:opacity-50 cursor-pointer"
                                             >
                                                 {markingAllRead ? "Updating…" : "Mark all read"}
                                             </button>
                                         ) : null}
                                     </div>
-                                    <div className="max-h-80 overflow-y-auto divide-y divide-gray-50">
+                                    <div className="max-h-80 overflow-y-auto divide-y divide-gray-100 dark:divide-white/10">
                                         {notificationsLoading && notifications.length === 0 ? (
-                                            <p className="px-4 py-6 text-sm text-gray-500 text-center">Loading…</p>
+                                            <p className="px-4 py-6 text-sm text-[#616161] dark:text-slate-400 text-center">Loading…</p>
                                         ) : notifications.length === 0 ? (
-                                            <p className="px-4 py-6 text-sm text-gray-500 text-center">
+                                            <p className="px-4 py-6 text-sm text-[#616161] dark:text-slate-400 text-center">
                                                 No notifications yet
                                             </p>
                                         ) : (
@@ -340,13 +386,21 @@ export default function EmployeeHeader({ onMenuClick }: { onMenuClick: () => voi
                                                     key={n.id}
                                                     type="button"
                                                     onClick={() => void handleNotificationClick(n)}
-                                                    className={`w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-gray-50 transition-colors ${n.isRead ? "" : "bg-blue-50/50"}`}
+                                                    className={`w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-[#F5F5F7] dark:hover:bg-white/[0.05] transition-colors cursor-pointer ${
+                                                        n.isRead ? "" : "bg-[#0078D4]/[0.04] dark:bg-[#0078D4]/15"
+                                                    }`}
                                                 >
-                                                    <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.isRead ? "bg-gray-300" : "bg-[#0a2a5e]"}`} />
+                                                    <div
+                                                        className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                                                            n.isRead ? "bg-gray-300 dark:bg-slate-600" : "bg-[#0078D4] dark:bg-[#38bdf8]"
+                                                        }`}
+                                                    />
                                                     <div className="flex-1 min-w-0">
-                                                        <p className="text-sm font-medium text-gray-900">{n.title}</p>
-                                                        <p className="text-sm text-gray-600 mt-0.5 line-clamp-2">{n.message}</p>
-                                                        <p className="text-xs text-gray-400 mt-0.5">
+                                                        <p className="text-sm font-medium text-[#1a1a1a] dark:text-white">{n.title}</p>
+                                                        <p className="text-xs text-[#616161] dark:text-slate-300 mt-0.5 line-clamp-2">
+                                                            {n.message}
+                                                        </p>
+                                                        <p className="text-[11px] text-[#616161]/80 dark:text-slate-400 mt-1">
                                                             {formatNotificationRelativeTime(n.createdAt)}
                                                         </p>
                                                     </div>
@@ -362,57 +416,106 @@ export default function EmployeeHeader({ onMenuClick }: { onMenuClick: () => voi
                     {/* Profile */}
                     <div className="relative">
                         <button
-                            onClick={() => { setShowProfileMenu(!showProfileMenu); setShowNotifications(false); }}
-                            className="flex items-center space-x-2 text-gray-700 hover:text-gray-900"
+                            type="button"
+                            onClick={() => {
+                                setShowProfileMenu(!showProfileMenu);
+                                setShowNotifications(false);
+                            }}
+                            className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-full border border-transparent hover:border-gray-200 hover:bg-[#F5F5F7] text-[#262626] dark:text-slate-200 dark:hover:border-white/15 dark:hover:bg-white/10 transition-all cursor-pointer"
                         >
-                            <div className="w-8 h-8 bg-gradient-to-r from-[#06b6d4] to-[#06124f] rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0">
-                                {initial}
+                            <div className="w-8 h-8 bg-[#0078D4] rounded-full flex items-center justify-center text-white text-xs font-semibold shrink-0 shadow-xs overflow-hidden">
+                                {employee?.profilePhotoUrl ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        src={employee.profilePhotoUrl}
+                                        alt={employeeName}
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    initial
+                                )}
                             </div>
-                            <span className="hidden sm:block font-medium max-w-[140px] truncate">{employeeName}</span>
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                            </svg>
+                            <span className="hidden sm:block text-sm font-medium text-[#1a1a1a] dark:text-white max-w-[140px] truncate">
+                                {employeeName}
+                            </span>
+                            <ChevronDown
+                                className={`w-4 h-4 text-[#616161] dark:text-slate-400 transition-transform duration-150 ${
+                                    showProfileMenu ? "rotate-180" : ""
+                                }`}
+                            />
                         </button>
 
                         {showProfileMenu && (
                             <>
                                 <div className="fixed inset-0 z-10" onClick={() => setShowProfileMenu(false)} />
-                                <div className="absolute right-0 mt-2 w-52 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-20">
-                                    <div className="px-4 py-2.5 border-b border-gray-200">
-                                        <p className="text-sm font-bold text-gray-900 truncate">{employeeName}</p>
-                                        <p className="text-xs text-gray-400 truncate">
+                                <div className="absolute right-0 mt-2 w-60 bg-white rounded-[8px] shadow-lg border border-gray-200/80 py-1.5 z-20 dark:bg-[#111a2e] dark:border-white/15">
+                                    <div className="px-4 py-2 border-b border-gray-100 dark:border-white/10">
+                                        <p className="text-xs font-semibold text-[#1a1a1a] dark:text-white truncate">
+                                            {employeeName}
+                                        </p>
+                                        <p className="text-[11px] text-[#616161] dark:text-slate-400 truncate">
                                             {employee?.employeeId || "Staff Member"}
                                         </p>
                                     </div>
+
+                                    {/* Theme Switcher */}
+                                    <div className="px-3 py-2 border-b border-gray-100 dark:border-white/10">
+                                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#616161] dark:text-slate-400 mb-1.5 px-1">
+                                            Appearance
+                                        </p>
+                                        <div className="grid grid-cols-3 gap-1 rounded-[6px] bg-[#F5F5F7] p-1 dark:bg-white/[0.06]">
+                                            {(
+                                                [
+                                                    { id: "light", label: "Light", icon: Sun },
+                                                    { id: "dark", label: "Dark", icon: Moon },
+                                                    { id: "system", label: "Auto", icon: Monitor },
+                                                ] as Array<{ id: EmployeeThemeMode; label: string; icon: typeof Sun }>
+                                            ).map((opt) => {
+                                                const Icon = opt.icon;
+                                                const active = themeMode === opt.id;
+                                                return (
+                                                    <button
+                                                        key={opt.id}
+                                                        type="button"
+                                                        onClick={() => setThemeMode(opt.id)}
+                                                        className={`flex items-center justify-center gap-1 rounded-[5px] py-1 text-[11px] font-medium transition-all cursor-pointer ${
+                                                            active
+                                                                ? "bg-white text-[#0078D4] shadow-2xs dark:bg-[#0078D4] dark:text-white"
+                                                                : "text-[#616161] hover:text-[#1a1a1a] dark:text-slate-300 dark:hover:text-white"
+                                                        }`}
+                                                    >
+                                                        <Icon className="w-3 h-3" aria-hidden />
+                                                        <span>{opt.label}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
                                     <Link
                                         href="/employee-dashboard/profile"
                                         onClick={() => setShowProfileMenu(false)}
-                                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100"
+                                        className="flex items-center gap-2.5 px-4 py-2 text-sm text-[#262626] hover:bg-[#F5F5F7] hover:text-[#0078D4] dark:text-slate-200 dark:hover:bg-white/[0.06] dark:hover:text-[#38bdf8] transition-colors"
                                     >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                        </svg>
-                                        My Profile
+                                        <User className="w-4 h-4" />
+                                        <span>My Profile</span>
                                     </Link>
                                     <Link
                                         href="/employee-dashboard/attendance"
                                         onClick={() => setShowProfileMenu(false)}
-                                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100"
+                                        className="flex items-center gap-2.5 px-4 py-2 text-sm text-[#262626] hover:bg-[#F5F5F7] hover:text-[#0078D4] dark:text-slate-200 dark:hover:bg-white/[0.06] dark:hover:text-[#38bdf8] transition-colors"
                                     >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                        </svg>
-                                        Attendance
+                                        <Calendar className="w-4 h-4" />
+                                        <span>Attendance</span>
                                     </Link>
-                                    <div className="border-t border-gray-200 mt-1 pt-1">
+                                    <div className="border-t border-gray-100 dark:border-white/10 mt-1 pt-1">
                                         <button
+                                            type="button"
                                             onClick={handleLogout}
-                                            className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
+                                            className="flex items-center gap-2.5 w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
                                         >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                            </svg>
-                                            Logout
+                                            <LogOut className="w-4 h-4" />
+                                            <span>Sign Out</span>
                                         </button>
                                     </div>
                                 </div>

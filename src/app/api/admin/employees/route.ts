@@ -11,6 +11,7 @@ type EmployeeListRow = RowDataPacket & {
     department: string | null;
     official_email: string | null;
     employee_status: string;
+    profile_photo_url: string | null;
     created_at: Date;
 };
 
@@ -18,7 +19,7 @@ export async function GET() {
     try {
         await ensureAdminEmployeesTable();
         const [rows] = await pool.query(
-            `SELECT id, employee_id, full_name, designation, department, official_email, employee_status, created_at
+            `SELECT id, employee_id, full_name, designation, department, official_email, employee_status, profile_photo_url, created_at
              FROM admin_employees
              WHERE is_deleted = 0
              ORDER BY created_at DESC`
@@ -87,7 +88,7 @@ export async function POST(request: Request) {
         }
 
         const [rows] = await pool.query(
-            `SELECT id, employee_id, full_name, designation, department, official_email, employee_status, created_at
+            `SELECT id, employee_id, full_name, designation, department, official_email, employee_status, profile_photo_url, created_at
              FROM admin_employees WHERE id = ?`,
             [insertId]
         );

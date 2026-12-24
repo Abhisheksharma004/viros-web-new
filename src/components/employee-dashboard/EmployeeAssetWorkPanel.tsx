@@ -62,13 +62,13 @@ type AssetApiRow = {
 };
 
 const btnPrimary =
-    "inline-flex w-full items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#0d4f3c] to-[#0a7c5c] px-4 py-3.5 min-h-[3rem] text-base font-semibold text-white shadow-sm transition active:scale-[0.98] touch-manipulation hover:opacity-90 disabled:opacity-60 disabled:active:scale-100 sm:py-3 sm:text-sm";
+    "inline-flex w-full items-center justify-center gap-2 rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white shadow-xs transition active:scale-[0.98] touch-manipulation disabled:opacity-60 disabled:active:scale-100 cursor-pointer";
 const btnSecondary =
-    "inline-flex w-full items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-3.5 min-h-[3rem] text-base font-semibold text-gray-800 shadow-sm transition active:scale-[0.98] touch-manipulation hover:bg-gray-50 disabled:opacity-60 disabled:active:scale-100 sm:py-2.5 sm:text-sm";
+    "inline-flex w-full items-center justify-center gap-2 rounded-[6px] border border-gray-200 bg-white px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#262626] transition active:scale-[0.98] touch-manipulation hover:bg-[#F5F5F7] disabled:opacity-60 disabled:active:scale-100 cursor-pointer";
 const inputField =
-    "w-full min-h-[3rem] rounded-md border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 outline-none transition focus:ring-2 focus:ring-[#0d4f3c]/20 focus:border-[#0d4f3c] sm:py-2.5 sm:text-sm";
+    "w-full min-h-[44px] rounded-[6px] border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-[#1a1a1a] outline-none transition focus:ring-2 focus:ring-[#0078D4]/20 focus:border-[#0078D4]";
 const textareaField =
-    "w-full min-h-[6.5rem] rounded-md border border-gray-200 bg-white px-4 py-3 text-base text-gray-800 outline-none transition resize-y focus:ring-2 focus:ring-[#0d4f3c]/20 focus:border-[#0d4f3c] sm:min-h-[5.5rem] sm:py-2.5 sm:text-sm";
+    "w-full min-h-[100px] rounded-[6px] border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-[#1a1a1a] outline-none transition resize-y focus:ring-2 focus:ring-[#0078D4]/20 focus:border-[#0078D4]";
 
 function formatDisplayDateTime(raw: unknown): string {
     if (raw === null || raw === undefined) return "";
@@ -159,11 +159,11 @@ function StatusBadge({ status }: { status: AssetStatus }) {
 
 function DetailField({ label, value }: { label: string; value: string }) {
     return (
-        <div className="min-w-0 rounded-md bg-white/80 p-3 sm:bg-transparent sm:p-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 sm:text-xs sm:font-medium sm:normal-case sm:tracking-normal">
+        <div className="min-w-0 rounded-[6px] border border-gray-100 bg-[#F5F5F7]/70 px-3 py-2.5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
                 {label}
             </p>
-            <p className="mt-1 text-sm font-semibold text-gray-900 break-words">{value.trim() ? value : "—"}</p>
+            <p className="mt-0.5 text-sm font-medium text-[#1a1a1a] break-words">{value.trim() ? value : "—"}</p>
         </div>
     );
 }
@@ -306,69 +306,90 @@ export default function EmployeeAssetWorkPanel({
 
     return (
         <div
-            className={`mx-auto w-full max-w-lg space-y-4 sm:max-w-2xl sm:space-y-6 ${showMobileStickyBar ? "pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]" : ""}`}
+            className={`w-full space-y-2.5 sm:space-y-3 ${showMobileStickyBar ? "pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-0" : ""}`}
         >
-            <header className="px-0.5">
-                <h1 className="text-xl font-black text-gray-900 flex items-center gap-2 sm:text-2xl">
-                    <Icon className="h-6 w-6 text-[#0d4f3c] shrink-0 sm:h-7 sm:w-7" aria-hidden />
-                    {title}
-                </h1>
-                <p className="text-sm text-gray-500 mt-1.5 leading-relaxed sm:mt-1">{description}</p>
-            </header>
+            {/* Fluent Dark Navy Hero */}
+            <div className="relative overflow-hidden rounded-[10px] bg-[#04163b] px-3.5 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(0,120,212,0.34),transparent_55%)]"
+                    aria-hidden
+                />
+                <div className="relative z-10 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <span className="inline-flex items-center rounded-full border border-[#38bdf8]/30 bg-[#0078D4]/25 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            Asset Service
+                        </span>
+                        <h1 className="mt-1.5 flex items-center gap-2 text-lg sm:text-xl font-semibold text-white">
+                            <Icon className="h-5 w-5 text-[#38bdf8] shrink-0" aria-hidden />
+                            {title}
+                        </h1>
+                        <p className="mt-0.5 text-xs sm:text-sm text-white/75 leading-relaxed">{description}</p>
+                    </div>
 
-            <section className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden">
-                <div className="p-4 space-y-4 sm:p-6 sm:space-y-5">
-                    <div className="flex flex-col gap-3">
-                        <button
-                            type="button"
-                            onClick={() => setScannerOpen(true)}
-                            disabled={lookupBusy}
-                            className={btnPrimary}
-                        >
-                            <ScanLine className="h-5 w-5 shrink-0" aria-hidden />
-                            Scan barcode
-                        </button>
+                    <button
+                        type="button"
+                        onClick={() => setScannerOpen(true)}
+                        disabled={lookupBusy}
+                        className="inline-flex w-fit items-center gap-1.5 rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition disabled:opacity-60 cursor-pointer shrink-0"
+                    >
+                        <ScanLine className="h-4 w-4 shrink-0" aria-hidden />
+                        Scan barcode
+                    </button>
+                </div>
+            </div>
 
-                        <form onSubmit={handleManualLookup} className="flex flex-col gap-2">
-                            <label htmlFor="manual-tag" className="text-xs font-semibold text-gray-600 sm:sr-only">
-                                Tag or serial number
-                            </label>
-                            <input
-                                id="manual-tag"
-                                type="text"
-                                inputMode="text"
-                                autoComplete="off"
-                                autoCapitalize="characters"
-                                value={manualCode}
-                                onChange={(e) => setManualCode(e.target.value)}
-                                placeholder="Enter tag / serial"
-                                className={inputField}
-                            />
+            <section className="rounded-[8px] border border-gray-200/80 bg-white shadow-xs overflow-hidden">
+                <div className="p-3 space-y-3 sm:p-4">
+                    <form onSubmit={handleManualLookup} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <label htmlFor="manual-tag" className="text-xs font-semibold text-[#616161] sm:sr-only">
+                            Tag or serial number
+                        </label>
+                        <input
+                            id="manual-tag"
+                            type="text"
+                            inputMode="text"
+                            autoComplete="off"
+                            autoCapitalize="characters"
+                            value={manualCode}
+                            onChange={(e) => setManualCode(e.target.value)}
+                            placeholder="Enter asset tag or serial code…"
+                            className={`${inputField} sm:flex-1`}
+                        />
+                        <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+                            <button
+                                type="button"
+                                onClick={() => setScannerOpen(true)}
+                                disabled={lookupBusy}
+                                className={`${btnSecondary} sm:w-auto sm:hidden`}
+                            >
+                                <ScanLine className="h-4 w-4 shrink-0" aria-hidden />
+                                Scan
+                            </button>
                             <button
                                 type="submit"
                                 disabled={lookupBusy || !manualCode.trim()}
-                                className={btnSecondary}
+                                className={`${btnPrimary} sm:w-auto sm:px-5`}
                             >
-                                <Search className="h-5 w-5 shrink-0" aria-hidden />
+                                <Search className="h-4 w-4 shrink-0" aria-hidden />
                                 Look up
                             </button>
-                        </form>
-                    </div>
+                        </div>
+                    </form>
 
                     {lookupBusy ? (
                         <div
-                            className="flex items-center justify-center gap-2 rounded-md bg-gray-50 py-4 text-sm text-gray-600"
+                            className="flex items-center justify-center gap-2 rounded-[6px] bg-[#F5F5F7] py-4 text-sm text-[#616161]"
                             role="status"
                             aria-live="polite"
                         >
-                            <Loader2 className="h-5 w-5 animate-spin text-[#0d4f3c]" aria-hidden />
+                            <Loader2 className="h-5 w-5 animate-spin text-[#0078D4]" aria-hidden />
                             Looking up asset…
                         </div>
                     ) : null}
 
                     {lookupError ? (
                         <div
-                            className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+                            className="rounded-[6px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
                             role="alert"
                         >
                             {scannedCode ? (
@@ -381,17 +402,17 @@ export default function EmployeeAssetWorkPanel({
                     ) : null}
 
                     {asset ? (
-                        <div className="rounded-md border border-gray-100 bg-gray-50/80 p-4 space-y-4 sm:p-5">
-                            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="rounded-[8px] border border-gray-200/80 bg-[#F5F5F7]/60 p-3 space-y-3 sm:p-4">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-gray-200/70 pb-3.5">
                                 <div className="min-w-0">
-                                    <p className="text-[11px] font-bold uppercase tracking-wide text-[#0d4f3c]">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0078D4]">
                                         Asset found
                                     </p>
-                                    <h2 className="text-lg font-bold text-gray-900 mt-1 break-words sm:mt-0.5">
+                                    <h2 className="text-base sm:text-lg font-semibold text-[#1a1a1a] mt-0.5 break-words">
                                         {asset.name}
                                     </h2>
                                     {scannedCode ? (
-                                        <p className="text-xs text-gray-500 mt-1.5 font-mono break-all">
+                                        <p className="text-xs text-[#616161] mt-1 font-mono break-all">
                                             Scanned: {scannedCode}
                                         </p>
                                     ) : null}
@@ -399,107 +420,110 @@ export default function EmployeeAssetWorkPanel({
                                 <StatusBadge status={asset.status} />
                             </div>
 
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4">
-                                <DetailField label="Tag / Serial" value={asset.tagCode} />
-                                <DetailField label="Category" value={asset.category} />
-                                <DetailField label="Company" value={asset.companyName} />
-                                <DetailField label="Asset ID" value={String(asset.id)} />
-                                <div className="sm:col-span-2">
-                                    <DetailField label="Description" value={asset.description} />
+                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                                <div className="space-y-4 lg:col-span-5">
+                                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                                        <DetailField label="Tag / Serial" value={asset.tagCode} />
+                                        <DetailField label="Category" value={asset.category} />
+                                        <DetailField label="Company" value={asset.companyName} />
+                                        <DetailField label="Asset ID" value={String(asset.id)} />
+                                        <DetailField label="Description" value={asset.description} />
+                                    </div>
+
+                                    {previousRecord ? (
+                                        <div className="rounded-[8px] border border-gray-200/80 bg-white p-3.5 space-y-2.5">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                                Previous record
+                                            </p>
+                                            <p className="text-xs text-[#616161] leading-relaxed">
+                                                For reference only — add a new issue below if needed.
+                                            </p>
+                                            <div className="space-y-2">
+                                                {previousRecord.ticketNumber ? (
+                                                    <DetailField
+                                                        label="Ticket number"
+                                                        value={previousRecord.ticketNumber}
+                                                    />
+                                                ) : null}
+                                                {previousRecord.userIssueReportingDate ? (
+                                                    <DetailField
+                                                        label="Issue reporting date"
+                                                        value={formatDisplayDate(previousRecord.userIssueReportingDate)}
+                                                    />
+                                                ) : null}
+                                                {previousRecord.userKnownIssue ? (
+                                                    <DetailField
+                                                        label="Recorded issue"
+                                                        value={previousRecord.userKnownIssue}
+                                                    />
+                                                ) : null}
+                                                {previousRecord.engineerRemarks ? (
+                                                    <DetailField
+                                                        label="Engineer remarks"
+                                                        value={previousRecord.engineerRemarks}
+                                                    />
+                                                ) : null}
+                                                {previousRecord.engineerRemarksDateTime ? (
+                                                    <DetailField
+                                                        label="Remarks saved on"
+                                                        value={previousRecord.engineerRemarksDateTime}
+                                                    />
+                                                ) : null}
+                                            </div>
+                                        </div>
+                                    ) : null}
                                 </div>
-                            </div>
 
-                            <div className="border-t border-gray-200 pt-4 space-y-5">
-                                {previousRecord ? (
-                                    <div className="rounded-md border border-gray-200 bg-white p-4 space-y-3">
-                                        <p className="text-xs font-bold uppercase tracking-wide text-gray-500">
-                                            Previous record
-                                        </p>
-                                        <p className="text-xs text-gray-500 leading-relaxed">
-                                            For reference only — not the current issue. Add a new issue below if
-                                            needed.
-                                        </p>
-                                        {previousRecord.ticketNumber ? (
-                                            <DetailField
-                                                label="Ticket number"
-                                                value={previousRecord.ticketNumber}
-                                            />
-                                        ) : null}
-                                        {previousRecord.userIssueReportingDate ? (
-                                            <DetailField
-                                                label="Issue reporting date"
-                                                value={formatDisplayDate(previousRecord.userIssueReportingDate)}
-                                            />
-                                        ) : null}
-                                        {previousRecord.userKnownIssue ? (
-                                            <DetailField
-                                                label="Recorded issue"
-                                                value={previousRecord.userKnownIssue}
-                                            />
-                                        ) : null}
-                                        {previousRecord.engineerRemarks ? (
-                                            <DetailField
-                                                label="Engineer remarks"
-                                                value={previousRecord.engineerRemarks}
-                                            />
-                                        ) : null}
-                                        {previousRecord.engineerRemarksDateTime ? (
-                                            <DetailField
-                                                label="Remarks saved on"
-                                                value={previousRecord.engineerRemarksDateTime}
-                                            />
-                                        ) : null}
-                                    </div>
-                                ) : null}
-
-                                <div className="space-y-4">
-                                    <p className="text-xs font-bold uppercase tracking-wide text-[#0d4f3c]">
-                                        New entry
+                                <div className="rounded-[8px] border border-gray-200/80 bg-white p-4 space-y-3.5 lg:col-span-7">
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-[#0078D4]">
+                                        New service entry
                                     </p>
-                                    <div>
-                                        <label
-                                            htmlFor="new-ticket-number"
-                                            className="block text-xs font-semibold text-gray-600 mb-2"
-                                        >
-                                            Ticket number
-                                        </label>
-                                        <input
-                                            id="new-ticket-number"
-                                            name="ticketNumber"
-                                            type="text"
-                                            value={newWorkNotes.ticketNumber}
-                                            onChange={handleNewWorkNotesChange}
-                                            placeholder="Enter ticket number"
-                                            className={inputField}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label
-                                            htmlFor="new-issue-reporting-date"
-                                            className="block text-xs font-semibold text-gray-600 mb-2"
-                                        >
-                                            New issue reporting date
-                                        </label>
-                                        <input
-                                            id="new-issue-reporting-date"
-                                            name="userIssueReportingDate"
-                                            type="date"
-                                            value={newWorkNotes.userIssueReportingDate}
-                                            onChange={handleNewWorkNotesChange}
-                                            className={inputField}
-                                        />
+                                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                        <div>
+                                            <label
+                                                htmlFor="new-ticket-number"
+                                                className="block text-[11px] font-semibold uppercase tracking-wider text-[#616161] mb-1.5"
+                                            >
+                                                Ticket number
+                                            </label>
+                                            <input
+                                                id="new-ticket-number"
+                                                name="ticketNumber"
+                                                type="text"
+                                                value={newWorkNotes.ticketNumber}
+                                                onChange={handleNewWorkNotesChange}
+                                                placeholder="Enter ticket number"
+                                                className={inputField}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label
+                                                htmlFor="new-issue-reporting-date"
+                                                className="block text-[11px] font-semibold uppercase tracking-wider text-[#616161] mb-1.5"
+                                            >
+                                                Reporting date
+                                            </label>
+                                            <input
+                                                id="new-issue-reporting-date"
+                                                name="userIssueReportingDate"
+                                                type="date"
+                                                value={newWorkNotes.userIssueReportingDate}
+                                                onChange={handleNewWorkNotesChange}
+                                                className={inputField}
+                                            />
+                                        </div>
                                     </div>
                                     <div>
                                         <label
                                             htmlFor="new-issue"
-                                            className="block text-xs font-semibold text-gray-600 mb-2"
+                                            className="block text-[11px] font-semibold uppercase tracking-wider text-[#616161] mb-1.5"
                                         >
                                             User Issue
                                         </label>
                                         <textarea
                                             id="new-issue"
                                             name="userKnownIssue"
-                                            rows={4}
+                                            rows={3}
                                             value={newWorkNotes.userKnownIssue}
                                             onChange={handleNewWorkNotesChange}
                                             placeholder="Describe the new issue reported by the user…"
@@ -509,26 +533,55 @@ export default function EmployeeAssetWorkPanel({
                                     <div>
                                         <label
                                             htmlFor="new-engineer-remarks"
-                                            className="block text-xs font-semibold text-gray-600 mb-2"
+                                            className="block text-[11px] font-semibold uppercase tracking-wider text-[#616161] mb-1.5"
                                         >
                                             Engineer remarks
                                         </label>
                                         <textarea
                                             id="new-engineer-remarks"
                                             name="engineerRemarks"
-                                            rows={4}
+                                            rows={3}
                                             value={newWorkNotes.engineerRemarks}
                                             onChange={handleNewWorkNotesChange}
                                             placeholder="Your observations, actions taken, parts used…"
                                             className={textareaField}
                                         />
                                     </div>
+
+                                    {saveMessage ? (
+                                        <p className="text-xs font-medium text-red-600" role="status">
+                                            {saveMessage}
+                                        </p>
+                                    ) : null}
+
+                                    <div className="hidden lg:flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                                        <button
+                                            type="button"
+                                            onClick={handleScanAgain}
+                                            disabled={lookupBusy || saveBusy}
+                                            className={`${btnSecondary} !w-auto`}
+                                        >
+                                            <ScanLine className="h-4 w-4 shrink-0" aria-hidden />
+                                            Scan again
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => void handleSaveWorkNotes()}
+                                            disabled={saveBusy || lookupBusy}
+                                            className={`${btnPrimary} !w-auto px-5`}
+                                        >
+                                            {saveBusy ? (
+                                                <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden />
+                                            ) : null}
+                                            {saveBusy ? "Saving…" : "Save notes"}
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     ) : !lookupBusy && !lookupError ? (
-                        <p className="text-sm text-gray-500 text-center py-8 px-2 leading-relaxed">
-                            Tap <span className="font-semibold text-gray-700">Scan barcode</span> or enter a tag code
+                        <p className="text-sm text-[#616161] text-center py-8 px-2 leading-relaxed">
+                            Tap <span className="font-semibold text-[#1a1a1a]">Scan barcode</span> or enter a tag code
                             above to get started.
                         </p>
                     ) : null}
@@ -537,9 +590,9 @@ export default function EmployeeAssetWorkPanel({
 
             {showMobileStickyBar ? (
                 <div
-                    className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] z-50 border-t border-gray-200 bg-white/95 backdrop-blur-md shadow-[0_-4px_24px_rgba(0,0,0,0.08)] lg:bottom-0"
+                    className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] z-40 border-t border-gray-200/80 bg-white/95 backdrop-blur-md shadow-[0_-4px_24px_rgba(4,22,59,0.08)] lg:hidden"
                 >
-                    <div className="mx-auto max-w-lg px-4 pt-3 space-y-2">
+                    <div className="mx-auto max-w-lg px-4 py-2.5 space-y-1.5">
                         {saveMessage ? (
                             <p className="text-center text-xs font-medium text-red-600" role="status">
                                 {saveMessage}
@@ -550,7 +603,7 @@ export default function EmployeeAssetWorkPanel({
                                 type="button"
                                 onClick={handleScanAgain}
                                 disabled={lookupBusy || saveBusy}
-                                className={`${btnSecondary} !py-3 !min-h-[2.75rem] !text-sm`}
+                                className={btnSecondary}
                             >
                                 <ScanLine className="h-4 w-4 shrink-0" aria-hidden />
                                 <span className="truncate">Scan again</span>
@@ -559,7 +612,7 @@ export default function EmployeeAssetWorkPanel({
                                 type="button"
                                 onClick={() => void handleSaveWorkNotes()}
                                 disabled={saveBusy || lookupBusy}
-                                className={`${btnPrimary} !py-3 !min-h-[2.75rem] !text-sm`}
+                                className={btnPrimary}
                             >
                                 {saveBusy ? (
                                     <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden />

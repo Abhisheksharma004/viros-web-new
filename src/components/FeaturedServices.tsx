@@ -55,86 +55,96 @@ export default function FeaturedServices() {
     }, []);
 
     return (
-        <section id="featured-services" className="py-24 bg-white relative overflow-hidden">
-            {/* Background Decorations */}
-            <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_0%_0%,rgba(6,182,212,0.05),transparent_40%)]" />
-
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div className="text-center mb-24">
-                    <h2 className={`text-4xl md:text-5xl font-black text-[#06124f] mb-6 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-                        Our Services
+        <section id="ai-carousel" className="py-12 sm:py-20 lg:py-28 bg-white relative overflow-x-clip">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14">
+                {/* Centered Surface Editorial Header */}
+                <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-14">
+                    <h2 className="text-2xl sm:text-4xl lg:text-5xl font-light text-black leading-tight tracking-tight mb-3 sm:mb-4">
+                        Achieve more with end-to-end AIDC
                     </h2>
-                    <p className={`text-xl text-gray-600 max-w-2xl mx-auto transition-all duration-700 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-                        Comprehensive AIDC solutions tailored to your business needs
+                    <p className="text-sm sm:text-lg lg:text-xl font-light text-[#262626] leading-relaxed">
+                        Perform, produce and innovate with enterprise barcode, RFID, and software solutions.
                     </p>
                 </div>
 
-                <div className="space-y-32">
-                    {loading ? (
-                        <div className="flex justify-center items-center py-20">
-                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#06b6d4]"></div>
-                        </div>
-                    ) : services.map((service, index) => (
-                        <div
-                            key={service.slug}
-                            className={`flex flex-col ${index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'} items-center gap-12 lg:gap-24 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-16'}`}
-                            style={{ transitionDelay: `${index * 200}ms` }}
-                        >
-                            {/* Image Side */}
-                            <div className="w-full lg:w-1/2 relative group">
-                                <div className="absolute inset-0 bg-black/5 rounded-[2.5rem] transform translate-x-4 translate-y-4 transition-transform duration-500 group-hover:translate-x-6 group-hover:translate-y-6" />
-                                <div className="relative h-[400px] w-full rounded-[2.5rem] overflow-hidden shadow-2xl">
-                                    <Image
-                                        src={service.image_url}
-                                        alt={service.title}
-                                        fill
-                                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                                    />
-                                    {/* Floating Icon Badge */}
-                                    <div className="absolute bottom-8 left-8 w-20 h-20 bg-white rounded-2xl shadow-xl flex items-center justify-center text-[#06b6d4] transform transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3">
-                                        {iconMap[service.icon_name] || <Printer size={32} />}
+                {loading ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                        {[1, 2, 3].map((i) => (
+                            <div key={i} className="animate-pulse space-y-4">
+                                <div className="aspect-[16/10] sm:aspect-[4/3] bg-[#F5F5F7] rounded-[16px] sm:rounded-[20px]" />
+                                <div className="h-6 bg-gray-200 rounded w-2/3" />
+                                <div className="h-4 bg-gray-100 rounded w-full" />
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className={`grid grid-cols-1 sm:grid-cols-6 gap-5 sm:gap-6 lg:gap-7 transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-95'}`}>
+                        {services.map((service, idx) => {
+                            const total = services.length;
+                            const isFeaturedWideSm = total % 2 === 1 && idx === total - 1;
+                            const smSpanClass = total === 1 || isFeaturedWideSm ? "sm:col-span-6" : "sm:col-span-3";
+
+                            let lgSpanClass = "lg:col-span-2";
+                            if (total === 1) {
+                                lgSpanClass = "lg:col-span-6";
+                            } else if (total === 2 || total === 4) {
+                                lgSpanClass = "lg:col-span-3";
+                            } else if (total % 3 === 2 && idx >= total - 2) {
+                                lgSpanClass = "lg:col-span-3";
+                            } else if (total % 3 === 1 && idx >= total - 4) {
+                                lgSpanClass = "lg:col-span-3";
+                            }
+
+                            const isHorizontalSmFeatured = isFeaturedWideSm && total > 1 && lgSpanClass !== "lg:col-span-3";
+
+                            return (
+                                <div
+                                    key={service.slug}
+                                    className={`group flex flex-col ${smSpanClass} ${lgSpanClass} ${isHorizontalSmFeatured ? "sm:grid sm:grid-cols-2 sm:gap-6 sm:items-center lg:flex lg:flex-col lg:items-stretch lg:gap-0 bg-[#F5F5F7]/70 sm:p-5 lg:p-0 lg:bg-transparent rounded-[20px]" : ""}`}
+                                >
+                                    {/* Rounded Media Card (16:10 on Phone, 4:3 on Tablet/Desktop) */}
+                                    <Link
+                                        href={`/services/${service.slug}`}
+                                        className={`relative aspect-[16/10] sm:aspect-[4/3] w-full rounded-[16px] sm:rounded-[20px] overflow-hidden bg-[#041b44] block shrink-0 active:scale-[0.99] transition-transform ${isHorizontalSmFeatured ? "mb-4 sm:mb-0 lg:mb-5" : "mb-4 sm:mb-5"}`}
+                                    >
+                                        <Image
+                                            src={service.image_url}
+                                            alt={service.title}
+                                            fill
+                                            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                                            className="object-cover transition-transform duration-700 group-hover:scale-105 opacity-95"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-[#041b44]/60 via-transparent to-transparent" />
+                                        <div className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-9 h-9 rounded-full bg-[#0078D4]/90 text-white flex items-center justify-center shadow-sm">
+                                            <span className="scale-75">
+                                                {iconMap[service.icon_name] || <Printer size={22} />}
+                                            </span>
+                                        </div>
+                                    </Link>
+
+                                    {/* Clean Captions */}
+                                    <div className="flex flex-col flex-1">
+                                        <h3 className="text-lg sm:text-xl lg:text-2xl font-normal text-black mb-1.5 sm:mb-2 leading-snug">
+                                            {service.title}
+                                        </h3>
+                                        <p className="text-sm sm:text-base font-light text-[#424242] leading-relaxed line-clamp-3 mb-3">
+                                            {service.description}
+                                        </p>
+                                        <div className="mt-auto pt-1">
+                                            <Link
+                                                href={`/services/${service.slug}`}
+                                                className="inline-flex items-center gap-1 min-h-[36px] text-sm sm:text-[15px] font-normal text-[#0078D4] hover:underline"
+                                            >
+                                                <span>Explore solutions</span>
+                                                <span aria-hidden="true" className="text-base leading-none">&rsaquo;</span>
+                                            </Link>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-
-                            {/* Content Side */}
-                            <div className="w-full lg:w-1/2">
-                                <h3 className="text-4xl md:text-5xl font-black text-[#06124f] mb-2">
-                                    {service.title}
-                                </h3>
-                                {/* Blue Underline */}
-                                <div className="w-24 h-1.5 bg-gradient-to-r from-[#06b6d4] to-[#06124f] rounded-full mb-8" />
-
-                                <p className="text-gray-600 text-lg mb-8 leading-relaxed font-medium">
-                                    {service.description}
-                                </p>
-
-                                <ul className="space-y-4 mb-10">
-                                    {service.features.map((feature: string, i: number) => (
-                                        <li key={i} className="flex items-center group/item cursor-default">
-                                            <div className="w-10 h-10 rounded-full bg-[#06b6d4]/10 flex-shrink-0 flex items-center justify-center mr-4 group-hover/item:bg-[#06b6d4] transition-colors duration-300">
-                                                <svg className="w-4 h-4 text-[#06b6d4] group-hover/item:text-white transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                                                </svg>
-                                            </div>
-                                            <span className="text-gray-700 font-semibold group-hover/item:text-[#06124f] transition-colors">{feature}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-
-                                <Link
-                                    href={`/services/${service.slug}`}
-                                    className="inline-flex items-center px-8 py-4 bg-[#06124f] text-white font-bold rounded-lg shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group/btn"
-                                >
-                                    Explore Solutions
-                                    <svg className="w-5 h-5 ml-2 transition-transform duration-300 group-hover/btn:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                                    </svg>
-                                </Link>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
         </section>
     );

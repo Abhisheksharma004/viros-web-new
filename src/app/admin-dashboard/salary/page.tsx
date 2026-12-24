@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import EmployeeAvatar from "@/components/common/EmployeeAvatar";
+import { useEmployeePhotoMap } from "@/hooks/useEmployeePhotoMap";
 import {
     Banknote,
+    CheckCircle2,
     Eye,
     Loader2,
     Pencil,
@@ -10,7 +13,9 @@ import {
     Save,
     Search,
     Trash2,
+    TrendingUp,
     User,
+    Users,
     X,
 } from "lucide-react";
 import { useModulePermission } from "@/context/ModulePermissionContext";
@@ -275,10 +280,10 @@ function EmployeeStatusBadge({ status }: { status: string }) {
     const trimmed = status.trim() || "—";
     const isActive = trimmed === "Active";
     const tone = isActive
-        ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15"
-        : "bg-gray-100 text-gray-600 ring-1 ring-gray-200";
+        ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20"
+        : "bg-gray-100 text-[#616161] ring-1 ring-gray-300/60";
     return (
-        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
+        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tone}`}>
             {trimmed}
         </span>
     );
@@ -296,33 +301,33 @@ function EmployeeDetailsBlock({
     employeeStatus: string;
 }) {
     return (
-        <div className="rounded-md border border-[#0a2a5e]/15 bg-[#0a2a5e]/5 p-4">
-            <p className="mb-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-[#0a2a5e]">
+        <div className="rounded-[12px] border border-[#0078D4]/15 bg-[#0078D4]/5 p-3.5 sm:p-4">
+            <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0078D4]">
                 <User className="h-3.5 w-3.5" aria-hidden />
                 Employee details
             </p>
             <dl className="grid gap-3 sm:grid-cols-2">
                 <div>
-                    <dt className="text-xs text-gray-500">Name</dt>
-                    <dd className="mt-0.5 text-sm font-semibold text-gray-900">{employeeName || "—"}</dd>
+                    <dt className="text-[11px] font-medium text-[#616161]">Name</dt>
+                    <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#242424]">{employeeName || "—"}</dd>
                 </div>
                 <div>
-                    <dt className="text-xs text-gray-500">Status</dt>
-                    <dd className="mt-1">
+                    <dt className="text-[11px] font-medium text-[#616161]">Status</dt>
+                    <dd className="mt-0.5">
                         {employeeStatus ? (
                             <EmployeeStatusBadge status={employeeStatus} />
                         ) : (
-                            <span className="text-sm text-gray-900">—</span>
+                            <span className="text-xs sm:text-sm text-[#242424]">—</span>
                         )}
                     </dd>
                 </div>
                 <div>
-                    <dt className="text-xs text-gray-500">Department</dt>
-                    <dd className="mt-0.5 text-sm font-semibold text-gray-900">{department || "—"}</dd>
+                    <dt className="text-[11px] font-medium text-[#616161]">Department</dt>
+                    <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#242424]">{department || "—"}</dd>
                 </div>
                 <div>
-                    <dt className="text-xs text-gray-500">Designation</dt>
-                    <dd className="mt-0.5 text-sm font-semibold text-gray-900">{designation || "—"}</dd>
+                    <dt className="text-[11px] font-medium text-[#616161]">Designation</dt>
+                    <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#242424]">{designation || "—"}</dd>
                 </div>
             </dl>
         </div>
@@ -445,29 +450,29 @@ function SalaryBreakdownPanel({
     };
 
     return (
-        <div className="overflow-hidden rounded-md border border-gray-300 bg-white shadow-sm">
-            <div className="border-b border-gray-300 bg-[#0a2a5e]/8 px-4 py-3 text-center">
-                <h3 className="text-base font-bold text-[#0a2a5e] sm:text-lg">Salary Details</h3>
+        <div className="overflow-hidden rounded-[12px] border border-gray-200/80 bg-white shadow-xs">
+            <div className="border-b border-gray-200/80 bg-[#F5F5F7]/80 px-4 py-2.5 text-center">
+                <h3 className="text-sm sm:text-base font-semibold text-[#04163b]">Salary Details</h3>
             </div>
 
-            <table className="w-full border-collapse text-sm">
+            <table className="w-full border-collapse text-xs sm:text-sm">
                 <thead>
-                    <tr className="border-b border-gray-300 bg-gray-50">
-                        <th className="w-[55%] border-r border-gray-300 px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-gray-700">
+                    <tr className="border-b border-gray-200/80 bg-[#F5F5F7]/60">
+                        <th className="w-[55%] border-r border-gray-200/80 px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                             Earnings
                         </th>
-                        <th className="px-4 py-2.5 text-right text-xs font-bold uppercase tracking-wide text-gray-700">
+                        <th className="px-4 py-2 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                             Amount
                         </th>
                     </tr>
                 </thead>
                 <tbody>
                     {EARNING_FIELDS.map((row) => (
-                        <tr key={row.key} className="border-b border-gray-200">
-                            <td className="border-r border-gray-200 px-4 py-2 font-medium text-gray-800">
+                        <tr key={row.key} className="border-b border-gray-200/70">
+                            <td className="border-r border-gray-200/70 px-4 py-2 font-medium text-[#242424]">
                                 {row.label}
                             </td>
-                            <td className="px-3 py-2">
+                            <td className="px-3 py-1.5">
                                 <SalaryAmountInput
                                     value={getValue(row.key)}
                                     onChange={
@@ -484,31 +489,23 @@ function SalaryBreakdownPanel({
                 </tbody>
             </table>
 
-            <table className="w-full border-collapse border-t border-gray-300 text-sm">
+            <table className="w-full border-collapse border-t border-gray-200/80 text-xs sm:text-sm">
                 <thead>
-                    <tr className="border-b border-gray-300 bg-gray-50">
-                        <th
-                            colSpan={2}
-                            className="border-r border-gray-300 px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-gray-700"
-                        >
+                    <tr className="border-b border-gray-200/80 bg-[#F5F5F7]/60">
+                        <th className="w-[55%] border-r border-gray-200/80 px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                             Deductions
                         </th>
-                    </tr>
-                    <tr className="border-b border-gray-300 bg-gray-50/80">
-                        <th className="w-[55%] border-r border-gray-300 px-4 py-2 text-left text-xs font-bold uppercase tracking-wide text-gray-600">
-                            Deductions
-                        </th>
-                        <th className="px-4 py-2 text-right text-xs font-bold uppercase tracking-wide text-gray-600">
+                        <th className="px-4 py-2 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                             Amount
                         </th>
                     </tr>
                 </thead>
                 <tbody>
                     {DEDUCTION_FIELDS.map((row) => (
-                        <tr key={row.key} className="border-b border-gray-200">
-                            <td className="border-r border-gray-200 px-4 py-2">
+                        <tr key={row.key} className="border-b border-gray-200/70">
+                            <td className="border-r border-gray-200/70 px-4 py-2">
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="font-medium text-gray-800">{row.label}</span>
+                                    <span className="font-medium text-[#242424]">{row.label}</span>
                                     {row.key === "pf" && !readOnly && onPfPercentChange && onApplyPfFromPercent ? (
                                         <div className="flex shrink-0 items-center gap-1">
                                             <input
@@ -521,27 +518,27 @@ function SalaryBreakdownPanel({
                                                 }}
                                                 onBlur={onApplyPfFromPercent}
                                                 onWheel={(e) => e.currentTarget.blur()}
-                                                className="w-11 rounded-md border border-gray-200 bg-white px-1.5 py-1 text-[11px] font-semibold text-right tabular-nums text-gray-900 outline-none focus:border-[#06b6d4] focus:ring-1 focus:ring-[#06b6d4]/25"
+                                                className="w-11 rounded-[6px] border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-right tabular-nums text-[#242424] outline-none focus:border-[#0078D4] focus:ring-1 focus:ring-[#0078D4]/25"
                                                 aria-label="PF percentage of basic salary"
                                             />
-                                            <span className="text-[10px] font-medium text-gray-500">%</span>
-                                            <span className="text-[10px] text-gray-400">of basic</span>
+                                            <span className="text-[10px] font-medium text-[#616161]">%</span>
+                                            <span className="text-[10px] text-[#616161]">of basic</span>
                                             <button
                                                 type="button"
                                                 onClick={onApplyPfFromPercent}
-                                                className="text-[10px] font-semibold text-[#06b6d4] hover:underline"
+                                                className="text-[10px] font-semibold text-[#0078D4] hover:underline"
                                             >
                                                 Calc
                                             </button>
                                         </div>
                                     ) : row.key === "pf" && readOnly && record ? (
-                                        <span className="shrink-0 text-[10px] text-gray-500">
+                                        <span className="shrink-0 text-[10px] text-[#616161]">
                                             {derivePfPercent(record)}% of basic
                                         </span>
                                     ) : null}
                                 </div>
                             </td>
-                            <td className="px-3 py-2">
+                            <td className="px-3 py-1.5">
                                 <SalaryAmountInput
                                     value={getValue(row.key)}
                                     onChange={
@@ -558,47 +555,47 @@ function SalaryBreakdownPanel({
                 </tbody>
             </table>
 
-            <table className="w-full border-collapse border-t border-gray-300 text-sm">
+            <table className="w-full border-collapse border-t border-gray-200/80 text-xs sm:text-sm">
                 <thead>
-                    <tr className="border-b border-gray-300 bg-[#06b6d4]/10">
+                    <tr className="border-b border-gray-200/80 bg-[#0078D4]/8">
                         <th
                             colSpan={2}
-                            className="px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]"
+                            className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#04163b]"
                         >
                             Final Calculation
                         </th>
                     </tr>
-                    <tr className="border-b border-gray-300 bg-gray-50/80">
-                        <th className="w-[55%] border-r border-gray-300 px-4 py-2 text-left text-xs font-bold uppercase tracking-wide text-gray-600">
+                    <tr className="border-b border-gray-200/80 bg-[#F5F5F7]/60">
+                        <th className="w-[55%] border-r border-gray-200/80 px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                             Summary
                         </th>
-                        <th className="px-4 py-2 text-right text-xs font-bold uppercase tracking-wide text-gray-600">
+                        <th className="px-4 py-2 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                             Amount
                         </th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr className="border-b border-gray-200 bg-white">
-                        <td className="border-r border-gray-200 px-4 py-2.5 font-semibold text-gray-800">
+                    <tr className="border-b border-gray-200/70 bg-white">
+                        <td className="border-r border-gray-200/70 px-4 py-2.5 font-semibold text-[#242424]">
                             Gross Salary
                         </td>
-                        <td className="px-4 py-2.5 text-right font-bold tabular-nums text-gray-900">
+                        <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-[#242424]">
                             {formatINR(gross)}
                         </td>
                     </tr>
-                    <tr className="border-b border-gray-200 bg-white">
-                        <td className="border-r border-gray-200 px-4 py-2.5 font-semibold text-gray-800">
+                    <tr className="border-b border-gray-200/70 bg-white">
+                        <td className="border-r border-gray-200/70 px-4 py-2.5 font-semibold text-[#242424]">
                             Total Deduction
                         </td>
-                        <td className="px-4 py-2.5 text-right font-bold tabular-nums text-red-700">
+                        <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-rose-700">
                             {formatINR(totalDeduction)}
                         </td>
                     </tr>
-                    <tr className="bg-[#0a2a5e]/5">
-                        <td className="border-r border-gray-200 px-4 py-3 font-bold text-[#0a2a5e]">
+                    <tr className="bg-[#0078D4]/8">
+                        <td className="border-r border-gray-200/70 px-4 py-2.5 font-semibold text-[#04163b]">
                             Net Salary
                         </td>
-                        <td className="px-4 py-3 text-right text-base font-black tabular-nums text-[#06b6d4]">
+                        <td className="px-4 py-2.5 text-right text-sm sm:text-base font-semibold tabular-nums text-[#0078D4]">
                             {formatINR(net)}
                         </td>
                     </tr>
@@ -610,6 +607,7 @@ function SalaryBreakdownPanel({
 
 export default function Page() {
     const { write: canWrite, delete: canDelete, admin: isAdmin } = useModulePermission();
+    const employeePhotoMap = useEmployeePhotoMap();
     const [salaries, setSalaries] = useState<SalaryRecord[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
@@ -648,7 +646,10 @@ export default function Page() {
     }, []);
 
     useEffect(() => {
-        void fetchSalaries();
+        const timer = setTimeout(() => {
+            void fetchSalaries();
+        }, 0);
+        return () => clearTimeout(timer);
     }, [fetchSalaries]);
 
     const lookupEmployeeById = useCallback(async (employeeId: string) => {
@@ -719,8 +720,6 @@ export default function Page() {
         if (!modalOpen) return;
         const trimmed = form.employeeId.trim();
         if (!trimmed) {
-            setShowEmployeeDetails(false);
-            setEmployeeLookupHint("");
             return;
         }
         if (lookupTimerRef.current) clearTimeout(lookupTimerRef.current);
@@ -909,173 +908,242 @@ export default function Page() {
     };
 
     const inputClass =
-        "w-full rounded-md border border-gray-200 px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-[#06b6d4] focus:ring-2 focus:ring-[#06b6d4]/20 disabled:bg-gray-50 disabled:text-gray-500";
-    const labelClass = "mb-1.5 block text-sm font-semibold text-gray-700";
+        "w-full rounded-[10px] border border-gray-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-[#242424] outline-none transition-colors focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 disabled:bg-[#F5F5F7] disabled:text-[#616161]";
+    const labelClass = "mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#616161]";
 
     return (
-        <div className="mx-auto max-w-7xl space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                {loadError ? <p className="text-xs text-amber-600">{loadError}</p> : <span className="hidden sm:block" aria-hidden />}
-                {(canWrite || isAdmin) && (
-                    <button
-                        type="button"
-                        onClick={openAdd}
-                        disabled={isLoading}
-                        className="inline-flex items-center justify-center gap-2 rounded-md bg-[#0a2a5e] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:opacity-60"
-                    >
-                        <Plus className="h-4 w-4" aria-hidden />
-                        Setup salary
-                    </button>
-                )}
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm text-gray-500">Employees on payroll</p>
-                    <p className="mt-2 text-3xl font-semibold text-gray-900">{stats.total}</p>
-                </div>
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm text-gray-500">Active setups</p>
-                    <p className="mt-2 text-3xl font-semibold text-[#06b6d4]">{stats.active}</p>
-                </div>
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm text-gray-500">Total monthly payout</p>
-                    <p className="mt-2 text-2xl font-semibold text-gray-900 sm:text-3xl">
-                        {formatINR(stats.totalNet)}
-                    </p>
-                </div>
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm text-gray-500">Average net salary</p>
-                    <p className="mt-2 text-2xl font-semibold text-emerald-600 sm:text-3xl">
-                        {formatINR(stats.avg)}
-                    </p>
-                </div>
-            </div>
-
-            <div className="relative rounded-md border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
-                <Search className="pointer-events-none absolute left-7 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 sm:left-8" />
-                <input
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search by employee ID, name, department…"
-                    className={`${inputClass} pl-10`}
+        <div className="space-y-3.5 sm:space-y-4">
+            {/* Hero Header Banner */}
+            <div className="relative overflow-hidden rounded-[14px] bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute inset-0 opacity-60"
+                    style={{
+                        background:
+                            "radial-gradient(650px circle at 90% 10%, rgba(0,120,212,0.34), transparent 55%)",
+                    }}
                 />
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            HRMS
+                        </span>
+                        <h1 className="mt-1 text-xl font-light tracking-tight text-white sm:text-2xl">
+                            Salary Setup
+                        </h1>
+                        <p className="mt-0.5 text-xs text-white/75">
+                            Configure employee earnings, statutory deductions, PF calculations, and monthly payouts.
+                        </p>
+                    </div>
+                    {(canWrite || isAdmin) && (
+                        <button
+                            type="button"
+                            onClick={openAdd}
+                            disabled={isLoading}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0078D4] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#106ebe] disabled:opacity-60"
+                        >
+                            <Plus className="h-4 w-4" aria-hidden />
+                            Setup salary
+                        </button>
+                    )}
+                </div>
             </div>
 
-            <div className="overflow-hidden rounded-md border border-gray-100 bg-white shadow-sm">
-                <div className="border-b border-gray-100 px-4 py-4 sm:px-6">
-                    <p className="text-sm font-semibold text-gray-900">Salary records</p>
-                    <p className="mt-1 text-sm text-gray-500">
-                        {isLoading ? "Loading…" : `Showing ${filtered.length} record(s)`}
-                    </p>
+            {loadError && (
+                <div className="rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800">
+                    {loadError}
+                </div>
+            )}
+
+            {/* KPI Cards */}
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {[
+                    {
+                        label: "Employees on payroll",
+                        value: stats.total,
+                        valueClass: "text-[#242424]",
+                        iconWrap: "bg-[#0078D4]/10 text-[#0078D4]",
+                        Icon: Users,
+                    },
+                    {
+                        label: "Active setups",
+                        value: stats.active,
+                        valueClass: "text-[#0078D4]",
+                        iconWrap: "bg-sky-50 text-[#0078D4]",
+                        Icon: CheckCircle2,
+                    },
+                    {
+                        label: "Total monthly payout",
+                        value: formatINR(stats.totalNet),
+                        valueClass: "text-[#04163b]",
+                        iconWrap: "bg-indigo-50 text-[#04163b]",
+                        Icon: Banknote,
+                    },
+                    {
+                        label: "Average net salary",
+                        value: formatINR(stats.avg),
+                        valueClass: "text-emerald-700",
+                        iconWrap: "bg-emerald-50 text-emerald-700",
+                        Icon: TrendingUp,
+                    },
+                ].map((s) => {
+                    const KpiIcon = s.Icon;
+                    return (
+                        <div
+                            key={s.label}
+                            className="flex items-center justify-between gap-3 rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-xs sm:p-4"
+                        >
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    {s.label}
+                                </p>
+                                <p className={`mt-1 truncate text-xl sm:text-2xl font-light tabular-nums ${s.valueClass}`}>
+                                    {s.value}
+                                </p>
+                            </div>
+                            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${s.iconWrap}`}>
+                                <KpiIcon className="h-4.5 w-4.5" aria-hidden />
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+
+            {/* Salary Records Table */}
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-xs">
+                <div className="flex flex-col gap-3 border-b border-gray-200/80 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                    <div>
+                        <p className="text-sm font-semibold text-[#242424]">Salary records</p>
+                        <p className="mt-0.5 text-xs text-[#616161]">
+                            {isLoading ? "Loading…" : `Showing ${filtered.length} record(s)`}
+                        </p>
+                    </div>
+                    <div className="relative w-full sm:w-80">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#616161]" />
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Search by employee ID, name, department…"
+                            className={`${inputClass} pl-8`}
+                        />
+                    </div>
                 </div>
                 <div className="overflow-x-auto">
                     {isLoading && (
-                        <div className="flex items-center justify-center gap-2 px-6 py-12 text-sm text-gray-500">
-                            <Loader2 className="h-5 w-5 animate-spin text-[#06b6d4]" aria-hidden />
+                        <div className="flex items-center justify-center gap-2 px-6 py-12 text-xs sm:text-sm text-[#616161]">
+                            <Loader2 className="h-5 w-5 animate-spin text-[#0078D4]" aria-hidden />
                             Loading salary records…
                         </div>
                     )}
                     {!isLoading && (
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-[#0a2a5e]/8">
+                    <table className="min-w-full divide-y divide-gray-200/80">
+                        <thead className="bg-[#F5F5F7]/80">
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e] sm:px-6">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161] sm:px-5">
                                     Employee
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Dept. / Role
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Basic
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Gross
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Deductions
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Net (monthly)
                                 </th>
-                                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Status
                                 </th>
-                                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-[#0a2a5e] sm:px-6">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161] sm:px-5">
                                     Actions
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-200/70">
                             {filtered.length === 0 && (
                                 <tr>
-                                    <td colSpan={8} className="px-6 py-10 text-center text-sm text-gray-500">
+                                    <td colSpan={8} className="px-6 py-10 text-center text-xs sm:text-sm text-[#616161]">
                                         No salary records found. Click Setup salary to add one.
                                     </td>
                                 </tr>
                             )}
-                            {filtered.map((row, idx) => (
+                            {filtered.map((row) => (
                                 <tr
                                     key={row.id}
-                                    className={idx % 2 === 1 ? "bg-gray-50/60" : "bg-white"}
+                                    className="bg-white transition-colors hover:bg-[#F5F5F7]/70"
                                 >
-                                    <td className="px-4 py-4 sm:px-6">
-                                        <p className="text-sm font-semibold text-gray-900">{row.employeeId}</p>
-                                        <p className="text-xs text-gray-500">{row.employeeName}</p>
+                                    <td className="px-4 py-3 sm:px-5">
+                                        <div className="flex items-center gap-2.5">
+                                            <EmployeeAvatar
+                                                name={row.employeeName}
+                                                employeeId={row.employeeId}
+                                                photoUrl={employeePhotoMap[row.employeeId]}
+                                                size="sm"
+                                            />
+                                            <div className="min-w-0">
+                                                <p className="text-xs sm:text-sm font-semibold text-[#242424]">{row.employeeId}</p>
+                                                <p className="text-xs text-[#616161]">{row.employeeName}</p>
+                                            </div>
+                                        </div>
                                     </td>
-                                    <td className="px-4 py-4 text-sm text-gray-700">
-                                        <p className="font-medium text-[#0a2a5e]">{row.department || "—"}</p>
-                                        <p className="text-xs text-gray-500">{row.designation || "—"}</p>
+                                    <td className="px-4 py-3 text-xs sm:text-sm text-[#616161]">
+                                        <p className="font-medium text-[#04163b]">{row.department || "—"}</p>
+                                        <p className="text-xs text-[#616161]">{row.designation || "—"}</p>
                                     </td>
-                                    <td className="whitespace-nowrap px-4 py-4 text-sm font-medium text-gray-900">
+                                    <td className="whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-medium tabular-nums text-[#242424]">
                                         {formatINR(row.basicSalary)}
                                     </td>
-                                    <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-700">
+                                    <td className="whitespace-nowrap px-4 py-3 text-xs sm:text-sm tabular-nums text-[#616161]">
                                         {formatINR(grossSalary(row))}
                                     </td>
-                                    <td className="whitespace-nowrap px-4 py-4 text-sm font-medium text-red-700">
+                                    <td className="whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-medium tabular-nums text-rose-700">
                                         {formatINR(totalDeductions(row))}
                                     </td>
-                                    <td className="whitespace-nowrap px-4 py-4 text-sm font-bold text-[#0a2a5e]">
+                                    <td className="whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold tabular-nums text-[#0078D4]">
                                         {formatINR(netSalary(row))}
                                     </td>
-                                    <td className="whitespace-nowrap px-4 py-4">
+                                    <td className="whitespace-nowrap px-4 py-3">
                                         <span
-                                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset ${
+                                            className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
                                                 row.active
-                                                    ? "bg-[#06b6d4]/15 text-[#0a2a5e] ring-[#06b6d4]/30"
-                                                    : "bg-gray-100 text-gray-600 ring-gray-300/50"
+                                                    ? "bg-[#0078D4]/10 text-[#0078D4] ring-[#0078D4]/20"
+                                                    : "bg-gray-100 text-[#616161] ring-gray-300/60"
                                             }`}
                                         >
                                             {row.active ? "Active" : "Inactive"}
                                         </span>
                                     </td>
-                                    <td className="whitespace-nowrap px-4 py-4 text-right sm:px-6">
-                                        <div className="inline-flex gap-1">
+                                    <td className="whitespace-nowrap px-4 py-3 text-right sm:px-5">
+                                        <div className="inline-flex items-center gap-1.5">
                                             <button
                                                 type="button"
                                                 onClick={() => openView(row)}
-                                                className="rounded-md p-2 text-gray-500 hover:bg-gray-100"
+                                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#0078D4]/20 bg-[#0078D4]/5 text-[#0078D4] transition-colors hover:bg-[#0078D4] hover:text-white"
                                                 title="View"
                                             >
-                                                <Eye className="h-4 w-4" />
+                                                <Eye className="h-3.5 w-3.5" />
                                             </button>
                                             {(canWrite || isAdmin) && (
                                                 <button
                                                     type="button"
                                                     onClick={() => openEdit(row)}
-                                                    className="rounded-md p-2 text-gray-500 hover:bg-gray-100"
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200 bg-white text-[#616161] transition-colors hover:border-[#0078D4]/40 hover:bg-[#F5F5F7] hover:text-[#242424]"
                                                     title="Edit"
                                                 >
-                                                    <Pencil className="h-4 w-4" />
+                                                    <Pencil className="h-3.5 w-3.5" />
                                                 </button>
                                             )}
                                             {(canWrite || isAdmin) && (
                                                 <button
                                                     type="button"
                                                     onClick={() => toggleActive(row)}
-                                                    className="rounded-md px-2 py-2 text-xs font-semibold text-[#06b6d4] hover:bg-[#06b6d4]/10"
+                                                    className="inline-flex h-8 items-center justify-center rounded-[8px] border border-[#0078D4]/25 bg-[#0078D4]/8 px-2.5 text-xs font-semibold text-[#0078D4] transition-colors hover:bg-[#0078D4]/15"
                                                 >
                                                     {row.active ? "Off" : "On"}
                                                 </button>
@@ -1084,10 +1152,10 @@ export default function Page() {
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDelete(row)}
-                                                    className="rounded-md p-2 text-red-500 hover:bg-red-50"
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-rose-200/80 bg-rose-50/70 text-rose-600 transition-colors hover:bg-rose-600 hover:text-white"
                                                     title="Delete"
                                                 >
-                                                    <Trash2 className="h-4 w-4" />
+                                                    <Trash2 className="h-3.5 w-3.5" />
                                                 </button>
                                             )}
                                         </div>
@@ -1103,31 +1171,50 @@ export default function Page() {
             {viewDetail && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/40"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={closeViewModal}
                     />
                     <div
                         role="dialog"
                         aria-modal="true"
-                        className="relative max-h-[min(90vh,820px)] w-full max-w-3xl overflow-y-auto rounded-md border border-gray-200 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,820px)] w-full max-w-3xl flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-5">
-                            <h3 className="text-lg font-bold text-[#0a2a5e]">Salary details</h3>
-                            <button type="button" onClick={closeViewModal} className="rounded-md p-2 hover:bg-gray-100">
-                                <X className="h-5 w-5" />
-                            </button>
+                        <div className="relative shrink-0 overflow-hidden bg-[#04163b] px-5 py-4 text-white sm:px-6">
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-60"
+                                style={{
+                                    background:
+                                        "radial-gradient(600px circle at 90% 10%, rgba(0,120,212,0.34), transparent 55%)",
+                                }}
+                            />
+                            <div className="relative z-10 flex items-center justify-between">
+                                <div>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                        Compensation Overview
+                                    </p>
+                                    <h3 className="text-lg font-light text-white">Salary details</h3>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={closeViewModal}
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+                                    aria-label="Close"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            </div>
                         </div>
-                        <div className="space-y-4 px-6 py-6">
+                        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 sm:p-6">
                             <EmployeeDetailsBlock
                                 employeeName={viewDetail.employeeName}
                                 department={viewDetail.department}
                                 designation={viewDetail.designation}
                                 employeeStatus={viewDetail.employeeStatus}
                             />
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-[#616161]">
                                 Employee ID:{" "}
-                                <span className="font-semibold text-gray-800">{viewDetail.employeeId}</span>
+                                <span className="font-semibold text-[#242424]">{viewDetail.employeeId}</span>
                             </p>
                             <SalaryBreakdownPanel
                                 mode="view"
@@ -1139,17 +1226,17 @@ export default function Page() {
                                 inputClass={inputClass}
                             />
                             {viewDetail.notes && (
-                                <div className="rounded-md border border-gray-100 bg-gray-50 px-4 py-3">
-                                    <p className="text-xs font-semibold text-gray-500">Notes</p>
-                                    <p className="mt-1 text-sm text-gray-700">{viewDetail.notes}</p>
+                                <div className="rounded-[12px] border border-gray-200/80 bg-[#F5F5F7] px-4 py-3">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Notes</p>
+                                    <p className="mt-1 text-xs sm:text-sm text-[#242424]">{viewDetail.notes}</p>
                                 </div>
                             )}
                         </div>
-                        <div className="border-t border-gray-100 px-6 py-4 text-right">
+                        <div className="shrink-0 border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5 text-right sm:px-6">
                             <button
                                 type="button"
                                 onClick={closeViewModal}
-                                className="rounded-md bg-[#0a2a5e] px-5 py-2.5 text-sm font-semibold text-white"
+                                className="rounded-full bg-[#0078D4] px-5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-[#106ebe] transition-colors"
                             >
                                 Close
                             </button>
@@ -1160,23 +1247,27 @@ export default function Page() {
 
             {modalOpen && (
                 <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-                    <div className="absolute inset-0 bg-black/50" aria-hidden onClick={closeModal} />
+                    <div className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs" aria-hidden onClick={closeModal} />
                     <div
                         role="dialog"
                         aria-modal="true"
-                        className="relative flex max-h-[min(92vh,900px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-lg border border-gray-200 bg-white shadow-2xl sm:rounded-md"
+                        className="relative flex max-h-[min(92vh,900px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-[16px] border border-gray-200/80 bg-white shadow-2xl sm:rounded-[16px]"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div
-                            className="shrink-0 border-b border-white/10 px-5 py-4 sm:px-6"
-                            style={{
-                                background:
-                                    "linear-gradient(135deg, #06124f 0%, #0a2a5e 55%, #0d3a7a 100%)",
-                            }}
-                        >
-                            <div className="flex items-start justify-between gap-3 text-white">
+                        <div className="relative shrink-0 overflow-hidden bg-[#04163b] px-5 py-4 text-white sm:px-6">
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-60"
+                                style={{
+                                    background:
+                                        "radial-gradient(600px circle at 90% 10%, rgba(0,120,212,0.34), transparent 55%)",
+                                }}
+                            />
+                            <div className="relative z-10 flex items-start justify-between gap-3">
                                 <div>
-                                    <h2 className="text-lg font-bold">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                        Salary Structure
+                                    </p>
+                                    <h2 className="text-lg font-light text-white">
                                         {editingId !== null ? "Edit salary setup" : "Setup employee salary"}
                                     </h2>
                                     <p className="text-xs text-white/75">
@@ -1186,17 +1277,17 @@ export default function Page() {
                                 <button
                                     type="button"
                                     onClick={closeModal}
-                                    className="rounded-full bg-white/15 p-2 hover:bg-white/25"
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
                                 >
-                                    <X className="h-5 w-5" />
+                                    <X className="h-4 w-4" />
                                 </button>
                             </div>
                         </div>
 
                         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                            <div className="space-y-5 p-5 sm:p-6">
+                            <div className="space-y-4 p-5 sm:p-6">
                                 {formError && (
-                                    <p className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                                    <p className="rounded-[10px] border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs sm:text-sm font-medium text-rose-700">
                                         {formError}
                                     </p>
                                 )}
@@ -1231,7 +1322,7 @@ export default function Page() {
                                             className={inputClass}
                                         />
                                         {isLookingUpEmployee && (
-                                            <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-gray-400" />
+                                            <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#0078D4]" />
                                         )}
                                     </div>
                                     {employeeLookupHint && (
@@ -1265,14 +1356,14 @@ export default function Page() {
                                     inputClass={inputClass}
                                 />
 
-                                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-700">
+                                <label className="flex cursor-pointer items-center gap-2 text-xs sm:text-sm font-medium text-[#242424]">
                                     <input
                                         type="checkbox"
                                         checked={form.active}
                                         onChange={(e) =>
                                             setForm((f) => ({ ...f, active: e.target.checked }))
                                         }
-                                        className="h-4 w-4 rounded border-gray-300 text-[#06b6d4]"
+                                        className="h-4 w-4 rounded border-gray-300 text-[#0078D4]"
                                     />
                                     Active salary setup
                                 </label>
@@ -1289,18 +1380,18 @@ export default function Page() {
                                 </div>
                             </div>
 
-                            <div className="sticky bottom-0 flex justify-end gap-2 border-t border-gray-100 bg-white p-4 sm:px-6">
+                            <div className="sticky bottom-0 flex justify-end gap-2.5 border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5 sm:px-6">
                                 <button
                                     type="button"
                                     onClick={closeModal}
-                                    className="rounded-md border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                                    className="rounded-full border border-gray-300 bg-white px-5 py-2 text-xs sm:text-sm font-semibold text-[#242424] hover:bg-[#F5F5F7] transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="inline-flex items-center gap-2 rounded-md bg-[#06b6d4] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0078D4] px-5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-[#106ebe] disabled:opacity-60 transition-colors"
                                 >
                                     {isSubmitting ? (
                                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

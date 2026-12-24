@@ -90,7 +90,10 @@ export default function RejectExpensePage() {
     }, [month]);
 
     useEffect(() => {
-        void loadRejected();
+        const timer = window.setTimeout(() => {
+            void loadRejected();
+        }, 0);
+        return () => window.clearTimeout(timer);
     }, [loadRejected]);
 
     const monthLabel = useMemo(() => formatMonthLabel(month), [month]);
@@ -100,26 +103,45 @@ export default function RejectExpensePage() {
         {
             label: "Rejected total",
             value: formatCurrencyWhole(summary.totalAmount),
-            tone: "text-red-700",
-            ring: "ring-red-200",
+            tone: "text-red-600",
+            dot: "bg-red-500",
         },
         {
             label: "Rejected entries",
             value: String(summary.expenseCount),
-            tone: "text-[#0a2a5e]",
-            ring: "ring-[#0a2a5e]/15",
+            tone: "text-[#0078D4]",
+            dot: "bg-[#0078D4]",
         },
     ];
 
     return (
-        <div className="mx-auto w-full min-w-0 max-w-6xl space-y-3 pb-2 sm:space-y-6 sm:pb-6">
+        <div className="w-full space-y-2.5 sm:space-y-3">
+            {/* Fluent Dark Navy Hero */}
+            <div className="relative overflow-hidden rounded-[10px] bg-[#04163b] px-3.5 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(0,120,212,0.34),transparent_55%)]"
+                    aria-hidden
+                />
+                <div className="relative z-10 min-w-0">
+                    <span className="inline-flex items-center rounded-full border border-[#38bdf8]/30 bg-[#0078D4]/25 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                        Rejected Claims
+                    </span>
+                    <h2 className="mt-1.5 text-lg sm:text-xl font-semibold tracking-tight text-white">
+                        Rejected Expenses
+                    </h2>
+                    <p className="mt-0.5 text-xs sm:text-sm text-white/75">
+                        Review declined expense items and rejection remarks for each month.
+                    </p>
+                </div>
+            </div>
+
             {loadError ? (
-                <div className="flex flex-col gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
                     <span>{loadError}</span>
                     <button
                         type="button"
                         onClick={() => void loadRejected()}
-                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-red-100 px-4 py-2 text-xs font-semibold text-red-800 touch-manipulation active:scale-[0.98]"
+                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[6px] bg-red-100 px-4 py-2 text-xs font-semibold text-red-800 touch-manipulation cursor-pointer"
                     >
                         <RefreshCw className="h-3.5 w-3.5" aria-hidden />
                         Retry
@@ -127,17 +149,20 @@ export default function RejectExpensePage() {
                 </div>
             ) : null}
 
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                 {stats.map((item) => (
                     <div
                         key={item.label}
-                        className={`min-w-0 rounded-md border bg-white p-2 shadow-sm ring-1 sm:p-4 ${item.ring}`}
+                        className="min-w-0 rounded-[8px] border border-gray-200/80 bg-white p-2.5 shadow-xs sm:p-3.5"
                     >
-                        <p className="text-[10px] font-bold uppercase leading-tight tracking-wide text-gray-500 sm:text-xs">
-                            {item.label}
-                        </p>
+                        <div className="flex items-center justify-between gap-1.5">
+                            <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-[#616161] sm:text-[11px]">
+                                {item.label}
+                            </p>
+                            <span className={`h-2 w-2 shrink-0 rounded-full ${item.dot}`} />
+                        </div>
                         <p
-                            className={`mt-1 max-w-full text-[clamp(0.6875rem,2.75vw,1.875rem)] font-black leading-tight tabular-nums sm:mt-2 sm:text-2xl ${item.tone}`}
+                            className={`mt-1.5 max-w-full text-[clamp(1rem,3.5vw,1.5rem)] font-bold leading-tight tabular-nums sm:text-2xl ${item.tone}`}
                         >
                             {item.value}
                         </p>
@@ -145,106 +170,103 @@ export default function RejectExpensePage() {
                 ))}
             </div>
 
-            <section className="overflow-hidden rounded-md border border-[#0a2a5e]/10 bg-white shadow-sm">
-                <div className="border-b border-gray-100 px-3 py-3 sm:px-6 sm:py-4">
-                    <div className="flex flex-col gap-3">
-                        <div className="flex items-start justify-between gap-3">
-                            <div className="flex min-w-0 items-center gap-2">
-                                <XCircle className="h-5 w-5 shrink-0 text-red-600" aria-hidden />
-                                <div className="min-w-0">
-                                    <h2 className="text-sm font-bold text-gray-900 sm:text-base">
-                                        Reject expense
-                                    </h2>
-                                    <p className="truncate text-[11px] text-gray-500 sm:text-xs">
-                                        Rejected expenses for each month
-                                    </p>
-                                </div>
+            <section className="overflow-hidden rounded-[8px] border border-gray-200/80 bg-white shadow-xs">
+                <div className="border-b border-gray-100 px-3 py-2.5 sm:px-4 sm:py-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-2.5">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-red-50 text-red-600">
+                                <XCircle className="h-4 w-4" aria-hidden />
+                            </span>
+                            <div className="min-w-0">
+                                <h2 className="text-sm font-semibold text-[#1a1a1a] sm:text-base">
+                                    Rejected records ({expenses.length})
+                                </h2>
+                                <p className="truncate text-xs text-[#616161]">
+                                    Declined expenses for the selected month
+                                </p>
                             </div>
-                            <p className="shrink-0 rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-600">
-                                {expenses.length}
-                            </p>
                         </div>
 
-                        <div className="flex w-full items-center gap-1 rounded-md border border-gray-200 bg-gray-50 p-1">
+                        <div className="flex w-full items-center gap-1 rounded-[6px] border border-gray-200/80 bg-[#F5F5F7] p-1 sm:w-auto sm:min-w-[260px]">
                             <button
                                 type="button"
                                 onClick={() => setMonth((m) => shiftMonth(m, -1))}
-                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-gray-600 touch-manipulation transition active:scale-95 hover:bg-white"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[#262626] touch-manipulation transition hover:bg-white cursor-pointer"
                                 aria-label="Previous month"
                             >
-                                <ChevronLeft className="h-5 w-5" />
+                                <ChevronLeft className="h-4 w-4" />
                             </button>
-                            <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 px-1 text-xs font-semibold text-gray-800 sm:text-sm">
-                                <Calendar className="h-4 w-4 shrink-0 text-[#0a2a5e]" aria-hidden />
+                            <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 px-2 text-xs font-semibold text-[#1a1a1a] sm:text-sm">
+                                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#0078D4]" aria-hidden />
                                 <span className="truncate sm:hidden">{monthShortLabel}</span>
                                 <span className="hidden truncate sm:inline">{monthLabel}</span>
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setMonth((m) => shiftMonth(m, 1))}
-                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-gray-600 touch-manipulation transition active:scale-95 hover:bg-white"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[#262626] touch-manipulation transition hover:bg-white cursor-pointer"
                                 aria-label="Next month"
                             >
-                                <ChevronRight className="h-5 w-5" />
+                                <ChevronRight className="h-4 w-4" />
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div className="px-3 py-3 sm:p-6">
+                <div className="p-3 sm:p-4">
                     {isLoading ? (
-                        <div className="flex min-h-[12rem] flex-col items-center justify-center gap-2 py-10 text-sm text-gray-500">
-                            <Loader2 className="h-8 w-8 animate-spin text-[#0a2a5e]" aria-hidden />
+                        <div className="flex min-h-[12rem] flex-col items-center justify-center gap-2 py-10 text-sm text-[#616161]">
+                            <Loader2 className="h-7 w-7 animate-spin text-[#0078D4]" aria-hidden />
                             Loading rejected expenses…
                         </div>
                     ) : expenses.length === 0 ? (
                         <div className="flex flex-col items-center justify-center gap-3 px-2 py-12 text-center">
                             <Wallet className="h-10 w-10 text-gray-300" aria-hidden />
-                            <p className="text-sm font-medium text-gray-600">
+                            <p className="text-sm font-medium text-[#1a1a1a]">
                                 No rejected expenses for {monthLabel}
                             </p>
-                            <p className="max-w-sm text-xs text-gray-500">
+                            <p className="max-w-sm text-xs text-[#616161]">
                                 Expenses declined by admin will appear here.
                             </p>
                         </div>
                     ) : (
                         <>
-                            <div className="space-y-3 lg:hidden">
+                            <div className="space-y-2.5 lg:hidden">
                                 {expenses.map((exp) => (
                                     <div
                                         key={exp.id}
-                                        className="flex flex-col rounded-md border border-[#0a2a5e]/10 bg-white shadow-sm"
+                                        className="flex flex-col rounded-[8px] border border-gray-200/80 bg-white shadow-2xs"
                                     >
                                         <button
                                             type="button"
                                             onClick={() => setViewExpense(exp)}
-                                            className="flex w-full cursor-pointer flex-col gap-3 p-4 pb-3 text-left touch-manipulation active:scale-[0.99]"
+                                            className="flex w-full cursor-pointer flex-col gap-2 p-3.5 pb-2.5 text-left touch-manipulation active:scale-[0.99]"
                                         >
-                                            <div className="flex items-start justify-between gap-3">
+                                            <div className="flex items-start justify-between gap-2.5">
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="truncate text-xs font-semibold uppercase tracking-wide text-[#0a2a5e]">
+                                                    <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#0078D4]">
                                                         {exp.expense_id}
                                                     </p>
-                                                    <p className="mt-0.5 text-[11px] text-gray-500">
+                                                    <p className="mt-0.5 text-[11px] text-[#616161]">
                                                         {formatExpenseDate(exp.expense_date)} · {exp.payment_mode}
                                                     </p>
-                                                    <p className="mt-2 line-clamp-2 text-base font-bold leading-snug text-gray-900">
+                                                    <p className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug text-[#1a1a1a]">
                                                         {exp.title}
                                                     </p>
-                                                    <p className="mt-1 truncate text-sm font-medium text-[#0a2a5e]">
+                                                    <p className="mt-0.5 truncate text-xs font-medium text-[#0078D4]">
                                                         {exp.category}
                                                     </p>
                                                 </div>
-                                                <ChevronRight className="mt-1 h-5 w-5 shrink-0 text-gray-400" aria-hidden />
+                                                <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-[#616161]" aria-hidden />
                                             </div>
                                         </button>
-                                        <div className="flex items-center justify-between gap-2 border-t border-gray-100 px-4 pb-4 pt-3">
+                                        <div className="flex items-center justify-between gap-2 border-t border-gray-100 px-3.5 pb-3 pt-2.5">
                                             <span
-                                                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getExpenseStatusStyles(exp.status)}`}
+                                                className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${getExpenseStatusStyles(exp.status)}`}
                                             >
                                                 {getExpenseStatusLabel(exp.status)}
                                             </span>
-                                            <p className="text-sm font-bold tabular-nums text-gray-900">
+                                            <p className="text-sm font-bold tabular-nums text-[#1a1a1a]">
                                                 {formatCurrencyWhole(exp.amount)}
                                             </p>
                                         </div>
@@ -252,47 +274,47 @@ export default function RejectExpensePage() {
                                 ))}
                             </div>
 
-                            <div className="-mx-1 hidden overflow-x-auto lg:block">
+                            <div className="-mx-5 -my-5 hidden overflow-x-auto lg:block">
                                 <table className="min-w-full text-sm">
                                     <thead>
-                                        <tr className="border-b border-gray-100 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                                            <th className="px-3 py-2">Expense ID</th>
-                                            <th className="px-3 py-2">Date</th>
-                                            <th className="px-3 py-2">Category</th>
-                                            <th className="px-3 py-2">Description</th>
-                                            <th className="px-3 py-2">Amount</th>
-                                            <th className="px-3 py-2">Status</th>
-                                            <th className="px-3 py-2 text-right">Action</th>
+                                        <tr className="border-b border-gray-200 bg-[#F5F5F7] text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                            <th className="px-5 py-3">Expense ID</th>
+                                            <th className="px-4 py-3">Date</th>
+                                            <th className="px-4 py-3">Category</th>
+                                            <th className="px-4 py-3">Description</th>
+                                            <th className="px-4 py-3">Amount</th>
+                                            <th className="px-4 py-3">Status</th>
+                                            <th className="px-5 py-3 text-right">Action</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-gray-50">
+                                    <tbody className="divide-y divide-gray-100">
                                         {expenses.map((exp) => (
-                                            <tr key={exp.id} className="hover:bg-gray-50/80">
-                                                <td className="whitespace-nowrap px-3 py-3 font-mono text-xs font-semibold text-[#0a2a5e]">
+                                            <tr key={exp.id} className="transition-colors hover:bg-[#0078D4]/[0.04]">
+                                                <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-semibold text-[#0078D4]">
                                                     {exp.expense_id}
                                                 </td>
-                                                <td className="whitespace-nowrap px-3 py-3 text-gray-700">
+                                                <td className="whitespace-nowrap px-4 py-3.5 text-[#262626]">
                                                     {formatExpenseDate(exp.expense_date)}
                                                 </td>
-                                                <td className="px-3 py-3 text-gray-700">{exp.category}</td>
-                                                <td className="max-w-[240px] truncate px-3 py-3 font-medium text-gray-900">
+                                                <td className="px-4 py-3.5 text-[#262626]">{exp.category}</td>
+                                                <td className="max-w-[240px] truncate px-4 py-3.5 font-medium text-[#1a1a1a]">
                                                     {exp.title}
                                                 </td>
-                                                <td className="whitespace-nowrap px-3 py-3 font-semibold tabular-nums text-gray-900">
+                                                <td className="whitespace-nowrap px-4 py-3.5 font-semibold tabular-nums text-[#1a1a1a]">
                                                     {formatCurrencyWhole(exp.amount)}
                                                 </td>
-                                                <td className="px-3 py-3">
+                                                <td className="px-4 py-3.5">
                                                     <span
-                                                        className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${getExpenseStatusStyles(exp.status)}`}
+                                                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${getExpenseStatusStyles(exp.status)}`}
                                                     >
                                                         {getExpenseStatusLabel(exp.status)}
                                                     </span>
                                                 </td>
-                                                <td className="px-3 py-3 text-right">
+                                                <td className="px-5 py-3.5 text-right">
                                                     <button
                                                         type="button"
                                                         onClick={() => setViewExpense(exp)}
-                                                        className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[#0a2a5e]/15 bg-white text-[#0a2a5e] shadow-sm transition touch-manipulation hover:bg-[#06b6d4]/5 active:scale-95"
+                                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border border-gray-200 bg-white text-[#262626] transition hover:border-[#0078D4]/40 hover:text-[#0078D4]"
                                                         title="View expense"
                                                         aria-label="View expense"
                                                     >

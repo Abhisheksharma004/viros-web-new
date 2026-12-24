@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { IndianRupee, Loader2, Plus, Send, X } from "lucide-react";
-import {
-    expenseInputClass,
-    expenseLabelClass,
-    expensePrimaryButtonClass,
-    expenseSecondaryButtonClass,
-} from "@/lib/employeeExpenseUi";
 import { todayDateOnly } from "@/lib/dateOnly";
+
+const modalInputClass =
+    "h-10 w-full rounded-[6px] border border-gray-200 bg-white px-3 text-sm font-medium text-[#1a1a1a] outline-none placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/20 transition-colors";
+const modalLabelClass = "mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#616161]";
 
 export type AddExpenseFormValues = {
     expense_date: string;
@@ -88,7 +86,7 @@ export default function AddExpenseFormModal({
     month,
 }: AddExpenseFormModalProps) {
     const isEdit = Boolean(initialValues);
-    const dateBounds = month ? getMonthDateBounds(month) : null;
+    const dateBounds = useMemo(() => (month ? getMonthDateBounds(month) : null), [month]);
 
     const [form, setForm] = useState<AddExpenseFormValues>(() =>
         emptyExpenseForm(todayDateOnly()),
@@ -97,7 +95,8 @@ export default function AddExpenseFormModal({
     const [error, setError] = useState("");
 
     useEffect(() => {
-        if (open) {
+        if (!open) return;
+        const timer = window.setTimeout(() => {
             if (initialValues) {
                 setForm(initialValues);
             } else {
@@ -111,8 +110,9 @@ export default function AddExpenseFormModal({
             }
             setError("");
             setIsSubmitting(false);
-        }
-    }, [open, initialValues, dateBounds?.min, dateBounds?.max]);
+        }, 0);
+        return () => window.clearTimeout(timer);
+    }, [open, initialValues, dateBounds]);
 
     if (!open) return null;
 
@@ -141,7 +141,7 @@ export default function AddExpenseFormModal({
     return (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:px-4 sm:py-6">
             <div
-                className="absolute inset-0 bg-black/40"
+                className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                 aria-hidden
                 onClick={() => {
                     if (!isSubmitting) onClose();
@@ -151,28 +151,26 @@ export default function AddExpenseFormModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="add-expense-title"
-                className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-lg border border-gray-200 bg-white shadow-2xl sm:max-h-[min(90vh,720px)] sm:rounded-md"
+                className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[12px] border border-gray-200/80 bg-white shadow-2xl sm:max-h-[min(90vh,720px)] sm:rounded-[10px]"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="flex shrink-0 flex-col items-center pt-2 sm:hidden">
-                    <span className="h-1 w-10 rounded-full bg-gray-300" aria-hidden />
-                </div>
-                <div
-                    className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-4 py-4 sm:px-6"
-                    style={{
-                        background:
-                            "linear-gradient(135deg, #06124f 0%, #0a2a5e 55%, #0d3a7a 100%)",
-                    }}
-                >
-                    <div className="min-w-0">
+                <div className="relative flex shrink-0 items-start justify-between gap-4 overflow-hidden border-b border-white/10 bg-[#04163b] px-4 py-4 sm:px-6">
+                    <div
+                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(0,120,212,0.34),transparent_55%)]"
+                        aria-hidden
+                    />
+                    <div className="relative z-10 min-w-0">
+                        <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8]">
+                            Expense Entry
+                        </span>
                         <h3
                             id="add-expense-title"
-                            className="flex items-center gap-2 text-lg font-bold text-white"
+                            className="mt-0.5 flex items-center gap-2 text-base sm:text-lg font-semibold text-white"
                         >
-                            <Plus className="h-5 w-5 shrink-0" aria-hidden />
+                            <Plus className="h-4 w-4 shrink-0 text-[#38bdf8]" aria-hidden />
                             {isEdit ? "Edit expense" : "Add expense"}
                         </h3>
-                        <p className="mt-0.5 text-xs text-cyan-100/90">
+                        <p className="mt-0.5 text-xs text-white/75">
                             {isEdit
                                 ? "Update this entry, then submit for admin approval when ready"
                                 : "Save as draft — submit the full month when ready"}
@@ -184,24 +182,24 @@ export default function AddExpenseFormModal({
                             if (!isSubmitting) onClose();
                         }}
                         disabled={isSubmitting}
-                        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-white/80 transition touch-manipulation hover:bg-white/10 hover:text-white disabled:opacity-50"
+                        className="relative z-10 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-50"
                         aria-label="Close"
                     >
-                        <X className="h-5 w-5" />
+                        <X className="h-4 w-4" />
                     </button>
                 </div>
 
                 <form onSubmit={(e) => void handleSubmit(e)} className="flex min-h-0 flex-1 flex-col">
-                    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-6">
+                    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
                         {error ? (
-                            <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+                            <p className="rounded-[6px] border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
                                 {error}
                             </p>
                         ) : null}
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                             <div>
-                                <label htmlFor="modal_expense_date" className={expenseLabelClass}>
+                                <label htmlFor="modal_expense_date" className={modalLabelClass}>
                                     Expense date *
                                 </label>
                                 <input
@@ -213,11 +211,11 @@ export default function AddExpenseFormModal({
                                     max={dateBounds?.max}
                                     value={form.expense_date}
                                     onChange={handleChange}
-                                    className={`${expenseInputClass} !rounded-md`}
+                                    className={modalInputClass}
                                 />
                             </div>
                             <div>
-                                <label htmlFor="modal_category" className={expenseLabelClass}>
+                                <label htmlFor="modal_category" className={modalLabelClass}>
                                     Category *
                                 </label>
                                 <select
@@ -226,7 +224,7 @@ export default function AddExpenseFormModal({
                                     required
                                     value={form.category}
                                     onChange={handleChange}
-                                    className={`${expenseInputClass} !rounded-md`}
+                                    className={modalInputClass}
                                 >
                                     <option value="">Select category</option>
                                     {categories.map((c) => (
@@ -238,9 +236,9 @@ export default function AddExpenseFormModal({
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                             <div>
-                                <label htmlFor="modal_from_address" className={expenseLabelClass}>
+                                <label htmlFor="modal_from_address" className={modalLabelClass}>
                                     From address
                                 </label>
                                 <input
@@ -250,11 +248,11 @@ export default function AddExpenseFormModal({
                                     placeholder="Starting location"
                                     value={form.from_address}
                                     onChange={handleChange}
-                                    className={`${expenseInputClass} !rounded-md`}
+                                    className={modalInputClass}
                                 />
                             </div>
                             <div>
-                                <label htmlFor="modal_to_address" className={expenseLabelClass}>
+                                <label htmlFor="modal_to_address" className={modalLabelClass}>
                                     To address
                                 </label>
                                 <input
@@ -264,13 +262,13 @@ export default function AddExpenseFormModal({
                                     placeholder="Destination"
                                     value={form.to_address}
                                     onChange={handleChange}
-                                    className={`${expenseInputClass} !rounded-md`}
+                                    className={modalInputClass}
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label htmlFor="modal_title" className={expenseLabelClass}>
+                            <label htmlFor="modal_title" className={modalLabelClass}>
                                 Title / description *
                             </label>
                             <input
@@ -281,18 +279,18 @@ export default function AddExpenseFormModal({
                                 placeholder="e.g. Client visit cab fare"
                                 value={form.title}
                                 onChange={handleChange}
-                                className={`${expenseInputClass} !rounded-md`}
+                                className={modalInputClass}
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                             <div>
-                                <label htmlFor="modal_amount" className={expenseLabelClass}>
+                                <label htmlFor="modal_amount" className={modalLabelClass}>
                                     Amount (₹) *
                                 </label>
                                 <div className="relative">
                                     <IndianRupee
-                                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]"
                                         aria-hidden
                                     />
                                     <input
@@ -305,12 +303,12 @@ export default function AddExpenseFormModal({
                                         placeholder="0.00"
                                         value={form.amount}
                                         onChange={handleChange}
-                                        className={`${expenseInputClass} !rounded-md pl-9`}
+                                        className={`${modalInputClass} pl-9`}
                                     />
                                 </div>
                             </div>
                             <div>
-                                <label htmlFor="modal_payment_mode" className={expenseLabelClass}>
+                                <label htmlFor="modal_payment_mode" className={modalLabelClass}>
                                     Payment mode *
                                 </label>
                                 <select
@@ -319,7 +317,7 @@ export default function AddExpenseFormModal({
                                     required
                                     value={form.payment_mode}
                                     onChange={handleChange}
-                                    className={`${expenseInputClass} !rounded-md`}
+                                    className={modalInputClass}
                                 >
                                     <option value="">Select mode</option>
                                     {paymentModes.map((m) => (
@@ -332,7 +330,7 @@ export default function AddExpenseFormModal({
                         </div>
 
                         <div>
-                            <label htmlFor="modal_receipt_reference" className={expenseLabelClass}>
+                            <label htmlFor="modal_receipt_reference" className={modalLabelClass}>
                                 Receipt / bill no.
                             </label>
                             <input
@@ -342,24 +340,24 @@ export default function AddExpenseFormModal({
                                 placeholder="Optional reference number"
                                 value={form.receipt_reference}
                                 onChange={handleChange}
-                                className={`${expenseInputClass} !rounded-md`}
+                                className={modalInputClass}
                             />
                         </div>
                     </div>
 
-                    <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-gray-100 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6">
+                    <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-gray-100 bg-[#F5F5F7]/70 px-4 py-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6">
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={isSubmitting}
-                            className={`${expenseSecondaryButtonClass} !rounded-md`}
+                            className="inline-flex h-10 items-center justify-center rounded-[6px] border border-gray-200 bg-white px-4 text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] disabled:opacity-50 cursor-pointer"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className={`${expensePrimaryButtonClass} !rounded-md`}
+                            className="inline-flex h-10 items-center justify-center gap-2 rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] px-5 text-sm font-semibold text-white shadow-xs transition disabled:opacity-60 cursor-pointer"
                         >
                             {isSubmitting ? (
                                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

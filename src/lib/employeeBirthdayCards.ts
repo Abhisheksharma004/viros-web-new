@@ -9,6 +9,7 @@ export type BirthdayWishCardData = {
     badgeText: string;
     hint?: string;
     initials: string;
+    profilePhotoUrl?: string;
 };
 
 function firstName(fullName: string) {
@@ -49,6 +50,7 @@ export function buildBirthdayWishCards(alerts: EmployeeBirthdayAlert[]): Birthda
                 badgeText: "Today",
                 hint: "Celebrate with the team today",
                 initials,
+                profilePhotoUrl: a.profilePhotoUrl,
             };
         }
 
@@ -63,6 +65,7 @@ export function buildBirthdayWishCards(alerts: EmployeeBirthdayAlert[]): Birthda
             badgeText: when,
             hint: "Plan a wish or surprise for your colleague",
             initials,
+            profilePhotoUrl: a.profilePhotoUrl,
         };
     });
 }

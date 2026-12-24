@@ -32,10 +32,10 @@ function ViewField({
     multiline?: boolean;
 }) {
     return (
-        <div className={className}>
-            <p className="text-xs font-medium text-gray-500">{label}</p>
+        <div className={`rounded-[6px] border border-gray-100 bg-[#F5F5F7]/70 px-3 py-2.5 ${className}`}>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#616161]">{label}</p>
             <p
-                className={`mt-1 text-sm font-semibold text-gray-900 ${multiline ? "whitespace-pre-wrap break-words" : "break-words"}`}
+                className={`mt-0.5 text-sm font-medium text-[#1a1a1a] ${multiline ? "whitespace-pre-wrap break-words" : "break-words"}`}
             >
                 {value}
             </p>
@@ -73,51 +73,51 @@ export default function ExpenseViewModal({ expense, onClose, onEdit, onDelete }:
 
     return (
         <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:px-4 sm:py-6">
-            <div className="absolute inset-0 bg-black/40" aria-hidden onClick={onClose} />
+            <div className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs" aria-hidden onClick={onClose} />
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="expense-view-title"
-                className="relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-lg border border-gray-200 bg-white shadow-2xl sm:max-h-[min(90vh,640px)] sm:rounded-md"
+                className="relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[12px] border border-gray-200/80 bg-white shadow-2xl sm:max-h-[min(90vh,660px)] sm:rounded-[10px]"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="flex shrink-0 flex-col items-center pt-2 sm:hidden">
-                    <span className="h-1 w-10 rounded-full bg-gray-300" aria-hidden />
-                </div>
-                <div
-                    className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 px-4 py-4 sm:px-6"
-                    style={{
-                        background:
-                            "linear-gradient(135deg, #06124f 0%, #0a2a5e 55%, #0d3a7a 100%)",
-                    }}
-                >
-                    <h3 id="expense-view-title" className="text-lg font-bold text-white">
-                        Expense details
-                    </h3>
+                <div className="relative flex shrink-0 items-center justify-between gap-4 overflow-hidden border-b border-white/10 bg-[#04163b] px-4 py-4 sm:px-6">
+                    <div
+                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(0,120,212,0.34),transparent_55%)]"
+                        aria-hidden
+                    />
+                    <div className="relative z-10 min-w-0">
+                        <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8]">
+                            Expense Claim
+                        </span>
+                        <h3 id="expense-view-title" className="text-base sm:text-lg font-semibold text-white">
+                            Expense details
+                        </h3>
+                    </div>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-white/80 transition hover:bg-white/10 hover:text-white"
+                        className="relative z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] bg-white/10 text-white transition hover:bg-white/20"
                         aria-label="Close"
                     >
-                        <X className="h-5 w-5" />
+                        <X className="h-4 w-4" />
                     </button>
                 </div>
 
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-6">
-                    <div className="mb-5 flex items-center justify-between gap-3 rounded-md border border-[#0a2a5e]/10 bg-[#0a2a5e]/5 px-4 py-3">
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+                    <div className="mb-4 flex items-center justify-between gap-3 rounded-[8px] border border-[#0078D4]/20 bg-[#0078D4]/[0.06] px-4 py-3">
                         <span
-                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getExpenseStatusStyles(expense.status)}`}
+                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${getExpenseStatusStyles(expense.status)}`}
                         >
                             {getExpenseStatusLabel(expense.status)}
                         </span>
-                        <p className="text-xl font-bold text-[#0a2a5e]">{formatCurrency(expense.amount)}</p>
+                        <p className="text-xl font-bold tabular-nums text-[#04163b]">{formatCurrency(expense.amount)}</p>
                     </div>
 
                     {expense.status === "approved" ? (
-                        <div className="mb-5 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3">
+                        <div className="mb-4 rounded-[8px] border border-emerald-200 bg-emerald-50 px-4 py-3">
                             <p className="text-xs font-medium text-emerald-800">Approved amount</p>
-                            <p className="mt-1 text-lg font-bold text-emerald-900">
+                            <p className="mt-1 text-lg font-bold tabular-nums text-emerald-900">
                                 {formatCurrency(resolveExpenseApprovedAmount(expense) ?? expense.amount)}
                             </p>
                             {(resolveExpenseApprovedAmount(expense) ?? expense.amount) < expense.amount ? (
@@ -128,7 +128,7 @@ export default function ExpenseViewModal({ expense, onClose, onEdit, onDelete }:
                         </div>
                     ) : null}
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
                         <ViewField
                             label="Expense ID"
                             value={expense.expense_id}
@@ -169,17 +169,17 @@ export default function ExpenseViewModal({ expense, onClose, onEdit, onDelete }:
                             className="sm:col-span-2"
                         />
                         {expense.status === "rejected" && expense.reject_reason?.trim() ? (
-                            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2.5 sm:col-span-2">
-                                <p className="text-xs font-medium text-red-800">Rejection reason</p>
-                                <p className="mt-1 text-sm font-semibold text-red-900 whitespace-pre-wrap break-words">
+                            <div className="rounded-[6px] border border-red-200 bg-red-50 px-3 py-2.5 sm:col-span-2">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-red-800">Rejection reason</p>
+                                <p className="mt-1 text-sm font-medium text-red-900 whitespace-pre-wrap break-words">
                                     {expense.reject_reason}
                                 </p>
                             </div>
                         ) : null}
                         {expense.status === "rework" ? (
-                            <div className="rounded-md border border-orange-200 bg-orange-50 px-3 py-2.5 sm:col-span-2">
-                                <p className="text-xs font-medium text-orange-800">Rework note</p>
-                                <p className="mt-1 text-sm font-semibold text-orange-900 whitespace-pre-wrap break-words">
+                            <div className="rounded-[6px] border border-orange-200 bg-orange-50 px-3 py-2.5 sm:col-span-2">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-orange-800">Rework note</p>
+                                <p className="mt-1 text-sm font-medium text-orange-900 whitespace-pre-wrap break-words">
                                     {expense.reject_reason?.trim() || "Admin sent this expense back for corrections."}
                                 </p>
                             </div>
@@ -187,14 +187,14 @@ export default function ExpenseViewModal({ expense, onClose, onEdit, onDelete }:
                     </div>
                 </div>
 
-                <div className="flex shrink-0 flex-col gap-2 border-t border-gray-100 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6">
+                <div className="flex shrink-0 flex-col gap-2 border-t border-gray-100 bg-[#F5F5F7]/70 px-4 py-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6">
                     {canModify ? (
                         <>
                             <button
                                 type="button"
                                 onClick={() => void handleDelete()}
                                 disabled={isDeleting}
-                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 transition touch-manipulation hover:bg-red-100 disabled:opacity-60 sm:w-auto"
+                                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[6px] border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-60 sm:w-auto cursor-pointer"
                             >
                                 {isDeleting ? (
                                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -210,7 +210,7 @@ export default function ExpenseViewModal({ expense, onClose, onEdit, onDelete }:
                                     onClose();
                                 }}
                                 disabled={isDeleting}
-                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-[#0a2a5e]/20 bg-[#0a2a5e]/5 px-4 py-2.5 text-sm font-semibold text-[#0a2a5e] transition touch-manipulation hover:bg-[#0a2a5e]/10 disabled:opacity-60 sm:w-auto"
+                                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[6px] border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-[#262626] transition hover:bg-[#F5F5F7] disabled:opacity-60 sm:w-auto cursor-pointer"
                             >
                                 <Pencil className="h-4 w-4" aria-hidden />
                                 Edit
@@ -221,7 +221,7 @@ export default function ExpenseViewModal({ expense, onClose, onEdit, onDelete }:
                         type="button"
                         onClick={onClose}
                         disabled={isDeleting}
-                        className="min-h-11 w-full cursor-pointer rounded-md bg-[#06b6d4] px-6 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#05a8b8] disabled:opacity-60 sm:w-auto"
+                        className="min-h-10 w-full cursor-pointer rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] px-5 py-2 text-sm font-semibold text-white shadow-xs transition disabled:opacity-60 sm:w-auto"
                     >
                         Close
                     </button>

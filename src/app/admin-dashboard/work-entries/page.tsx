@@ -5,13 +5,16 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
     Calendar,
+    CheckCircle2,
     ChevronLeft,
     ChevronRight,
     ClipboardList,
+    Clock,
     Eye,
     Loader2,
     RefreshCw,
     Search,
+    Users,
     X,
 } from "lucide-react";
 import type { AdminWorkEntrySummary, EmployeeWorkEntryRow, WorkStatus } from "@/lib/employeeWorkShared";
@@ -29,10 +32,10 @@ type WorkEntriesPayload = {
 };
 
 const TH =
-    "whitespace-nowrap px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-[#0a2a5e] bg-[#0a2a5e]/10 border-b border-[#0a2a5e]/15";
+    "whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161] bg-[#F5F5F7]/80 border-b border-gray-200/80";
 const TH_CENTER = `${TH} text-center`;
-const TD = "px-4 py-4 align-top text-sm text-gray-800";
-const TD_MUTED = "text-gray-500";
+const TD = "px-4 py-3 align-top text-sm text-[#242424]";
+const TD_MUTED = "text-[#616161]";
 
 function formatDateTime(iso: string) {
     const d = new Date(iso);
@@ -55,90 +58,93 @@ function WorkEntryViewModal({
 }) {
     return (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:px-4 sm:py-6">
-            <div className="absolute inset-0 bg-black/40" aria-hidden onClick={onClose} />
+            <div className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs" aria-hidden onClick={onClose} />
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="work-entry-view-title"
-                className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-lg border border-gray-200 bg-white shadow-2xl sm:max-h-[min(90vh,720px)] sm:rounded-md"
+                className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[16px] border border-gray-200/80 bg-white shadow-2xl sm:max-h-[min(90vh,720px)] sm:rounded-[16px]"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="flex items-start justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-[#06124f] to-[#0a2a5e] px-5 py-4 sm:px-6">
+                <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
                     <div className="min-w-0">
-                        <h3 id="work-entry-view-title" className="text-lg font-bold text-white">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            Work Entry
+                        </p>
+                        <h3 id="work-entry-view-title" className="mt-0.5 text-lg font-light tracking-tight text-white">
                             Work entry details
                         </h3>
-                        <p className="mt-0.5 text-xs text-cyan-100/90">
+                        <p className="mt-0.5 text-xs text-slate-300">
                             {formatDisplayDate(entry.work_date)} · #{entry.id}
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex h-10 w-10 items-center justify-center rounded-md text-white/80 transition hover:bg-white/10 hover:text-white"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
                         aria-label="Close"
                     >
-                        <X className="h-5 w-5" />
+                        <X className="h-4 w-4" />
                     </button>
                 </div>
-                <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="rounded-md border border-gray-100 bg-gray-50 px-3 py-2.5">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Employee</p>
-                            <p className="mt-1 text-sm font-semibold text-gray-900">
+                <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 px-3.5 py-2.5">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Employee</p>
+                            <p className="mt-1 text-sm font-semibold text-[#242424]">
                                 {entry.employee_name || "—"}
                             </p>
-                            <p className="text-xs text-gray-500">{entry.employee_id}</p>
+                            <p className="text-xs text-[#616161]">{entry.employee_id}</p>
                         </div>
-                        <div className="rounded-md border border-gray-100 bg-gray-50 px-3 py-2.5">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Status</p>
+                        <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 px-3.5 py-2.5">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Status</p>
                             <p className="mt-1">
                                 <span
-                                    className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${statusBadgeClass(entry.status)}`}
+                                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${statusBadgeClass(entry.status)}`}
                                 >
                                     {entry.status}
                                 </span>
                             </p>
                         </div>
-                        <div className="rounded-md border border-gray-100 bg-gray-50 px-3 py-2.5">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Date</p>
-                            <p className="mt-1 text-sm font-semibold text-gray-900">
+                        <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 px-3.5 py-2.5">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Date</p>
+                            <p className="mt-1 text-sm font-semibold text-[#242424]">
                                 {formatDisplayDate(entry.work_date)}
                             </p>
                         </div>
-                        <div className="rounded-md border border-gray-100 bg-gray-50 px-3 py-2.5">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Duration</p>
-                            <p className="mt-1 text-sm font-semibold text-gray-900">{entry.duration || "—"}</p>
+                        <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 px-3.5 py-2.5">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Duration</p>
+                            <p className="mt-1 text-sm font-semibold text-[#242424]">{entry.duration || "—"}</p>
                         </div>
-                        <div className="rounded-md border border-gray-100 bg-gray-50 px-3 py-2.5 sm:col-span-2">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Task</p>
-                            <p className="mt-1 text-sm font-semibold text-gray-900">{entry.task}</p>
+                        <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 px-3.5 py-2.5 sm:col-span-2">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Task</p>
+                            <p className="mt-1 text-sm font-semibold text-[#242424]">{entry.task}</p>
                         </div>
-                        <div className="rounded-md border border-gray-100 bg-gray-50 px-3 py-2.5 sm:col-span-2">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Activity</p>
-                            <p className="mt-1 whitespace-pre-wrap text-sm font-medium text-gray-900">
+                        <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 px-3.5 py-2.5 sm:col-span-2">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Activity</p>
+                            <p className="mt-1 whitespace-pre-wrap text-sm font-medium text-[#242424]">
                                 {entry.activity}
                             </p>
                         </div>
-                        <div className="rounded-md border border-gray-100 bg-gray-50 px-3 py-2.5 sm:col-span-2">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Remark</p>
-                            <p className="mt-1 whitespace-pre-wrap text-sm font-medium text-gray-900">
+                        <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 px-3.5 py-2.5 sm:col-span-2">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Remark</p>
+                            <p className="mt-1 whitespace-pre-wrap text-sm font-medium text-[#242424]">
                                 {entry.remark || "—"}
                             </p>
                         </div>
-                        <div className="rounded-md border border-gray-100 bg-gray-50 px-3 py-2.5 sm:col-span-2">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Submitted</p>
-                            <p className="mt-1 text-sm font-semibold text-gray-900">
+                        <div className="rounded-[10px] border border-gray-200/80 bg-[#F5F5F7]/70 px-3.5 py-2.5 sm:col-span-2">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">Submitted</p>
+                            <p className="mt-1 text-sm font-semibold text-[#242424]">
                                 {formatDateTime(entry.created_at)}
                             </p>
                         </div>
                     </div>
                 </div>
-                <div className="border-t border-gray-100 bg-gray-50 px-5 py-4 sm:px-6">
+                <div className="flex shrink-0 justify-end border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="inline-flex min-h-10 w-full items-center justify-center rounded-md bg-[#0a2a5e] px-4 text-sm font-semibold text-white hover:opacity-90 sm:w-auto"
+                        className="inline-flex w-full items-center justify-center rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] sm:w-auto sm:text-sm"
                     >
                         Close
                     </button>
@@ -251,39 +257,109 @@ function AdminWorkEntriesPageInner() {
     }, [month, employeeFilter, query]);
 
     useEffect(() => {
-        void loadEntries();
+        const timer = setTimeout(() => {
+            void loadEntries();
+        }, 0);
+        return () => clearTimeout(timer);
     }, [loadEntries]);
 
     const stats = [
-        { label: "Total entries", value: summary.total, tone: "text-[#0a2a5e]", ring: "ring-[#0a2a5e]/15" },
-        { label: "Employees", value: summary.employeeCount, tone: "text-indigo-700", ring: "ring-indigo-200" },
-        { label: "In progress", value: summary.inProgress, tone: "text-blue-700", ring: "ring-blue-200" },
-        { label: "Completed", value: summary.completed, tone: "text-emerald-700", ring: "ring-emerald-200" },
+        {
+            label: "Total entries",
+            value: summary.total,
+            tone: "text-[#242424]",
+            iconBg: "bg-[#0078D4]/10 text-[#0078D4]",
+            Icon: ClipboardList,
+        },
+        {
+            label: "Employees",
+            value: summary.employeeCount,
+            tone: "text-indigo-700",
+            iconBg: "bg-indigo-500/10 text-indigo-600",
+            Icon: Users,
+        },
+        {
+            label: "In progress",
+            value: summary.inProgress,
+            tone: "text-[#0078D4]",
+            iconBg: "bg-[#0078D4]/10 text-[#0078D4]",
+            Icon: Clock,
+        },
+        {
+            label: "Completed",
+            value: summary.completed,
+            tone: "text-emerald-700",
+            iconBg: "bg-emerald-500/10 text-emerald-600",
+            Icon: CheckCircle2,
+        },
     ];
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-3.5 sm:space-y-4">
+            <section className="relative overflow-hidden rounded-[14px] border border-[#0078D4]/20 bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full blur-2xl"
+                    style={{
+                        background:
+                            "radial-gradient(circle, rgba(0,120,212,0.34) 0%, rgba(0,120,212,0) 72%)",
+                    }}
+                    aria-hidden
+                />
+                <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            <ClipboardList className="h-3 w-3" aria-hidden />
+                            Work Management
+                        </div>
+                        <h1 className="mt-1.5 text-lg font-light tracking-tight text-white sm:text-xl">
+                            Employee Work Reports
+                        </h1>
+                        <p className="mt-0.5 text-xs text-slate-300">
+                            Review daily work logs, task durations, statuses, and remarks submitted by employees.
+                        </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => void loadEntries()}
+                            disabled={loading}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-60 sm:text-sm"
+                        >
+                            <RefreshCw className={`h-3.5 w-3.5 text-[#38bdf8] ${loading ? "animate-spin" : ""}`} />
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+            </section>
+
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {stats.map((item) => (
+                {stats.map(({ label, value, tone, iconBg, Icon }) => (
                     <div
-                        key={item.label}
-                        className={`rounded-md border bg-white p-4 shadow-sm ring-1 ${item.ring}`}
+                        key={label}
+                        className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4"
                     >
-                        <p className="text-xs font-bold uppercase tracking-wide text-gray-500">{item.label}</p>
-                        <p className={`mt-2 text-2xl font-black tabular-nums ${item.tone}`}>
-                            {loading ? "—" : item.value}
+                        <div className="flex items-center justify-between">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                {label}
+                            </p>
+                            <span className={`inline-flex h-8 w-8 items-center justify-center rounded-[10px] ${iconBg}`}>
+                                <Icon className="h-4 w-4" aria-hidden />
+                            </span>
+                        </div>
+                        <p className={`mt-2 text-2xl font-semibold tracking-tight tabular-nums ${tone}`}>
+                            {loading ? "—" : value}
                         </p>
                     </div>
                 ))}
             </div>
 
             {error ? (
-                <div className="flex flex-col gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-[12px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
                     <span>{error}</span>
                     <button
                         type="button"
                         onClick={() => void loadEntries()}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-red-100 px-4 py-2 text-xs font-semibold text-red-800"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-4 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-200"
                     >
                         <RefreshCw className="h-3.5 w-3.5" />
                         Retry
@@ -291,68 +367,64 @@ function AdminWorkEntriesPageInner() {
                 </div>
             ) : null}
 
-            <section className="overflow-hidden rounded-md border border-[#0a2a5e]/10 bg-white shadow-sm">
-                <div
-                    className="border-b border-white/10 px-4 py-5 sm:px-6"
-                    style={{
-                        background: "linear-gradient(135deg, #06124f 0%, #0a2a5e 55%, #0d3a7a 100%)",
-                    }}
-                >
-                    <div className="flex items-center gap-2">
-                        <ClipboardList className="h-5 w-5 text-white" aria-hidden />
+            <section className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-sm">
+                <div className="border-b border-gray-200/80 px-4 py-3.5">
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <h2 className="text-lg font-bold text-white">Employee work entries</h2>
-                            <p className="text-sm text-white/70">Daily work logs submitted by employees</p>
-                        </div>
-                    </div>
-
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="flex items-center gap-1 rounded-md border border-white/20 bg-white/10 p-1 sm:col-span-2 lg:col-span-1">
-                            <button
-                                type="button"
-                                onClick={() => setMonth((m) => shiftMonth(m, -1))}
-                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-white hover:bg-white/10"
-                                aria-label="Previous month"
-                            >
-                                <ChevronLeft className="h-5 w-5" />
-                            </button>
-                            <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 text-sm font-semibold text-white">
-                                <Calendar className="h-4 w-4 shrink-0" aria-hidden />
-                                <span className="truncate">{monthLabel}</span>
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() => setMonth((m) => shiftMonth(m, 1))}
-                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-white hover:bg-white/10"
-                                aria-label="Next month"
-                            >
-                                <ChevronRight className="h-5 w-5" />
-                            </button>
+                            <h2 className="text-sm font-semibold text-[#242424]">Employee work entries</h2>
+                            <p className="mt-0.5 text-xs text-[#616161]">
+                                Daily work logs submitted by employees for {monthLabel}
+                            </p>
                         </div>
 
-                        <select
-                            value={employeeFilter}
-                            onChange={(e) => setEmployeeFilter(e.target.value)}
-                            className="h-10 min-w-0 rounded-md border border-white/25 bg-white/95 px-3 text-sm font-medium text-gray-900"
-                            aria-label="Filter by employee"
-                        >
-                            <option value="">All employees</option>
-                            {employees.map((emp) => (
-                                <option key={emp.employee_id} value={emp.employee_id}>
-                                    {emp.full_name} ({emp.employee_id})
-                                </option>
-                            ))}
-                        </select>
+                        <div className="grid gap-2.5 sm:grid-cols-3">
+                            <div className="flex items-center gap-1 rounded-[10px] border border-gray-300 bg-[#F5F5F7]/70 p-0.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setMonth((m) => shiftMonth(m, -1))}
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-white hover:text-[#242424]"
+                                    aria-label="Previous month"
+                                >
+                                    <ChevronLeft className="h-4 w-4" />
+                                </button>
+                                <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 text-xs font-semibold text-[#242424] sm:text-sm">
+                                    <Calendar className="h-3.5 w-3.5 shrink-0 text-[#0078D4]" aria-hidden />
+                                    <span className="truncate">{monthLabel}</span>
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setMonth((m) => shiftMonth(m, 1))}
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-white hover:text-[#242424]"
+                                    aria-label="Next month"
+                                >
+                                    <ChevronRight className="h-4 w-4" />
+                                </button>
+                            </div>
 
-                        <div className="relative sm:col-span-2 lg:col-span-1">
-                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                            <input
-                                type="search"
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Search task, activity…"
-                                className="h-10 w-full rounded-md border border-white/25 bg-white/95 pl-9 pr-3 text-sm font-medium text-gray-900"
-                            />
+                            <select
+                                value={employeeFilter}
+                                onChange={(e) => setEmployeeFilter(e.target.value)}
+                                className="h-9 min-w-0 rounded-[10px] border border-gray-300 bg-white px-3 text-xs font-medium text-[#242424] outline-none transition focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 sm:text-sm"
+                                aria-label="Filter by employee"
+                            >
+                                <option value="">All employees</option>
+                                {employees.map((emp) => (
+                                    <option key={emp.employee_id} value={emp.employee_id}>
+                                        {emp.full_name} ({emp.employee_id})
+                                    </option>
+                                ))}
+                            </select>
+
+                            <div className="relative">
+                                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]" />
+                                <input
+                                    type="search"
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder="Search task, activity…"
+                                    className="h-9 w-full rounded-[10px] border border-gray-300 bg-white pl-9 pr-3 text-xs text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 sm:text-sm"
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -374,22 +446,22 @@ function AdminWorkEntriesPageInner() {
                         <tbody className="divide-y divide-gray-100">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={8} className={`${TD} py-14 text-center ${TD_MUTED}`}>
-                                        <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#0a2a5e]" />
+                                    <td colSpan={8} className={`${TD} py-12 text-center ${TD_MUTED}`}>
+                                        <Loader2 className="mx-auto h-5 w-5 animate-spin text-[#0078D4]" />
                                     </td>
                                 </tr>
                             ) : entries.length === 0 ? (
                                 <tr>
-                                    <td colSpan={8} className={`${TD} py-14 text-center ${TD_MUTED}`}>
+                                    <td colSpan={8} className={`${TD} py-12 text-center ${TD_MUTED}`}>
                                         No work entries for {monthLabel}
                                         {employeeFilter ? " for this employee" : ""}.
                                     </td>
                                 </tr>
                             ) : (
-                                entries.map((row, idx) => (
+                                entries.map((row) => (
                                     <tr
                                         key={row.id}
-                                        className={idx % 2 === 1 ? "bg-gray-50/70" : "bg-white"}
+                                        className="transition-colors hover:bg-[#F5F5F7]/60"
                                     >
                                         <td className={`${TD} whitespace-nowrap font-medium`}>
                                             {formatDisplayDate(row.work_date)}
@@ -397,30 +469,30 @@ function AdminWorkEntriesPageInner() {
                                         <td className={TD}>
                                             <Link
                                                 href={`/admin-dashboard/attendance?tab=employee&employeeId=${encodeURIComponent(row.employee_id)}&month=${month}`}
-                                                className="font-semibold text-[#0a2a5e] hover:underline"
+                                                className="font-semibold text-[#0078D4] hover:underline"
                                             >
                                                 {row.employee_name || row.employee_id}
                                             </Link>
-                                            <p className="text-xs text-gray-500">{row.employee_id}</p>
+                                            <p className="text-xs text-[#616161]">{row.employee_id}</p>
                                         </td>
-                                        <td className={`${TD} font-semibold text-gray-900`}>{row.task}</td>
+                                        <td className={`${TD} font-semibold text-[#242424]`}>{row.task}</td>
                                         <td className={`${TD} max-w-xs`}>
-                                            <p className="line-clamp-2">{row.activity}</p>
+                                            <p className="line-clamp-2 text-[#616161]">{row.activity}</p>
                                         </td>
-                                        <td className={`${TD} whitespace-nowrap`}>{row.duration || "—"}</td>
+                                        <td className={`${TD} whitespace-nowrap text-[#616161]`}>{row.duration || "—"}</td>
                                         <td className={TD}>
                                             <span
-                                                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${statusBadgeClass(row.status)}`}
+                                                className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${statusBadgeClass(row.status)}`}
                                             >
                                                 {row.status}
                                             </span>
                                         </td>
-                                        <td className={`${TD} max-w-[160px] truncate`}>{row.remark || "—"}</td>
+                                        <td className={`${TD} max-w-[160px] truncate text-[#616161]`}>{row.remark || "—"}</td>
                                         <td className={`${TD} text-center`}>
                                             <button
                                                 type="button"
                                                 onClick={() => setViewEntry(row)}
-                                                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#0a2a5e]/15 bg-white text-[#0a2a5e] shadow-sm transition hover:bg-[#06b6d4]/5"
+                                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4]"
                                                 title="View"
                                                 aria-label="View work entry"
                                             >
@@ -437,45 +509,45 @@ function AdminWorkEntriesPageInner() {
                 <div className="divide-y divide-gray-100 md:hidden">
                     {loading ? (
                         <div className="flex justify-center py-12">
-                            <Loader2 className="h-6 w-6 animate-spin text-[#0a2a5e]" />
+                            <Loader2 className="h-5 w-5 animate-spin text-[#0078D4]" />
                         </div>
                     ) : entries.length === 0 ? (
-                        <p className="px-4 py-12 text-center text-sm text-gray-500">
+                        <p className="px-4 py-12 text-center text-sm text-[#616161]">
                             No work entries for {monthLabel}.
                         </p>
                     ) : (
                         entries.map((row) => (
-                            <article key={row.id} className="space-y-2 px-4 py-4">
+                            <article key={row.id} className="space-y-2 px-4 py-3.5">
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
-                                        <p className="text-xs font-semibold uppercase text-[#0a2a5e]">
+                                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0078D4]">
                                             {formatDisplayDate(row.work_date)}
                                         </p>
                                         <Link
                                             href={`/admin-dashboard/attendance?tab=employee&employeeId=${encodeURIComponent(row.employee_id)}&month=${month}`}
-                                            className="text-sm font-bold text-gray-900 hover:underline"
+                                            className="text-sm font-semibold text-[#242424] hover:text-[#0078D4] hover:underline"
                                         >
                                             {row.employee_name || row.employee_id}
                                         </Link>
                                     </div>
                                     <span
-                                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${statusBadgeClass(row.status)}`}
+                                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${statusBadgeClass(row.status)}`}
                                     >
                                         {row.status}
                                     </span>
                                 </div>
-                                <p className="font-semibold text-gray-900">{row.task}</p>
-                                <p className="text-sm text-gray-700">{row.activity}</p>
-                                <p className="text-xs text-gray-500">
+                                <p className="text-sm font-semibold text-[#242424]">{row.task}</p>
+                                <p className="text-xs text-[#616161]">{row.activity}</p>
+                                <p className="text-xs text-[#616161]">
                                     {row.duration || "—"}
                                     {row.remark ? ` · ${row.remark}` : ""}
                                 </p>
                                 <button
                                     type="button"
                                     onClick={() => setViewEntry(row)}
-                                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md border border-[#0a2a5e]/15 px-3 text-xs font-semibold text-[#0a2a5e]"
+                                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0078D4]/25 bg-[#0078D4]/5 px-3 py-1.5 text-xs font-semibold text-[#0078D4] transition hover:bg-[#0078D4]/10"
                                 >
-                                    <Eye className="h-4 w-4" aria-hidden />
+                                    <Eye className="h-3.5 w-3.5" aria-hidden />
                                     View
                                 </button>
                             </article>
@@ -483,7 +555,7 @@ function AdminWorkEntriesPageInner() {
                     )}
                 </div>
 
-                <p className="border-t border-gray-100 bg-[#f8fafc] px-4 py-3 text-xs text-gray-600 sm:px-6">
+                <p className="border-t border-gray-200/80 bg-[#F5F5F7]/70 px-4 py-2.5 text-xs text-[#616161]">
                     {entries.length} entr{entries.length === 1 ? "y" : "ies"} for {monthLabel}
                 </p>
             </section>

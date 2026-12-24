@@ -136,7 +136,7 @@ export default function GeneralApplyPage() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
+        <div className="min-h-screen bg-[#F9F7F1] text-black pb-16 antialiased overflow-x-clip">
             {toast && (
                 <Toast
                     message={toast.message}
@@ -145,23 +145,24 @@ export default function GeneralApplyPage() {
                 />
             )}
 
-            {/* FULL WIDTH TOP BAR */}
-            <div className="bg-white border-b border-slate-200 py-6">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Deep Blue Surface Header Bar */}
+            <div className="bg-[#04163b] text-white py-8 sm:py-12 relative overflow-hidden">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(0,120,212,0.28),transparent_55%)] pointer-events-none" />
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 relative z-10">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <Link
                                 href="/careers"
-                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-[#06124f] transition-colors mb-2"
+                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-normal text-white/75 hover:text-white transition-colors mb-3"
                             >
                                 <ArrowLeft className="w-4 h-4" /> Back to Careers
                             </Link>
-                            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#06124f]">
+                            <h1 className="text-2xl sm:text-4xl font-light text-white tracking-tight">
                                 General Talent Pool Application
                             </h1>
                         </div>
-                        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#06b6d4]/10 text-[#06124f] border border-[#06b6d4]/20 text-xs font-semibold">
-                            <Sparkles className="w-4 h-4 text-[#06b6d4]" />
+                        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0078D4]/25 text-[#38bdf8] border border-[#0078D4]/40 text-xs font-medium self-start sm:self-auto">
+                            <Sparkles className="w-4 h-4 text-[#38bdf8]" />
                             Join Viros Future Team
                         </div>
                     </div>
@@ -169,12 +170,12 @@ export default function GeneralApplyPage() {
             </div>
 
             {/* TWO COLUMN FULL PAGE LAYOUT */}
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <main className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-8 sm:py-12">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
                     {/* LEFT COLUMN: ABOUT VIROS & INSTRUCTIONS (4 COLS) */}
                     <div className="lg:col-span-4 space-y-6">
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-                            <h2 className="text-base font-bold text-[#06124f] mb-3">
+                        <div className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-6">
+                            <h2 className="text-base font-medium text-black mb-3">
                                 Why Join Our Talent Pool?
                             </h2>
                             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
@@ -197,11 +198,11 @@ export default function GeneralApplyPage() {
                         </div>
 
                         {/* Location details */}
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-                            <h3 className="text-sm font-bold text-[#06124f] mb-2 flex items-center gap-1.5">
-                                <Building2 className="w-4 h-4 text-[#06b6d4]" /> Corporate Office
+                        <div className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-6">
+                            <h3 className="text-sm font-medium text-black mb-2 flex items-center gap-1.5">
+                                <Building2 className="w-4 h-4 text-[#0078D4]" /> Corporate Office
                             </h3>
-                            <p className="text-xs text-slate-600 leading-relaxed">
+                            <p className="text-xs text-[#424242] font-light leading-relaxed">
                                 Viros Entrepreneurs IT Solutions Pvt. Ltd.<br />
                                 Noida, Delhi NCR, India
                             </p>
@@ -210,9 +211,9 @@ export default function GeneralApplyPage() {
 
                     {/* RIGHT COLUMN: FULL APPLICATION FORM (8 COLS) */}
                     <div className="lg:col-span-8">
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-10 shadow-xs">
-                            <div className="mb-6 pb-4 border-b border-slate-100">
-                                <h2 className="text-xl font-bold text-[#06124f]">
+                        <div className="bg-white rounded-[16px] sm:rounded-[20px] border border-gray-200/80 p-5 sm:p-10">
+                            <div className="mb-6 pb-4 border-b border-gray-100">
+                                <h2 className="text-xl font-medium text-black">
                                     Candidate Registration Form
                                 </h2>
                                 <p className="text-xs text-slate-500 mt-1">
@@ -223,8 +224,8 @@ export default function GeneralApplyPage() {
                             <form onSubmit={handleFormSubmit} className="space-y-8 text-sm">
                                 {/* 1. PERSONAL INFORMATION */}
                                 <div>
-                                    <h3 className="text-sm font-bold text-[#06124f] uppercase tracking-wider mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                        <User className="w-4 h-4 text-[#06b6d4]" />
+                                    <h3 className="text-sm font-semibold text-black uppercase tracking-wider mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">
+                                        <User className="w-4 h-4 text-[#0078D4]" />
                                         1. Personal & Contact Information
                                     </h3>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -235,7 +236,7 @@ export default function GeneralApplyPage() {
                                             <input
                                                 type="text"
                                                 required
-                                                placeholder="e.g. Rahul Sharma"
+                                                placeholder="Enter your full name"
                                                 value={formData.fullName}
                                                 onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -266,7 +267,7 @@ export default function GeneralApplyPage() {
                                             <input
                                                 type="email"
                                                 required
-                                                placeholder="e.g. rahul@example.com"
+                                                placeholder="Enter your email address"
                                                 value={formData.email}
                                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -280,7 +281,7 @@ export default function GeneralApplyPage() {
                                             <input
                                                 type="tel"
                                                 required
-                                                placeholder="+91 98765 43210"
+                                                placeholder="Enter your phone number"
                                                 value={formData.phone}
                                                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -294,7 +295,7 @@ export default function GeneralApplyPage() {
                                             <input
                                                 type="text"
                                                 required
-                                                placeholder="e.g. Noida, UP / Delhi"
+                                                placeholder="Enter city & state"
                                                 value={formData.currentCity}
                                                 onChange={(e) => setFormData({ ...formData, currentCity: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -307,7 +308,7 @@ export default function GeneralApplyPage() {
                                             </label>
                                             <input
                                                 type="text"
-                                                placeholder="e.g. Living in Delhi NCR / Willing to relocate to Noida / Remote"
+                                                placeholder="Yes / No or preferred location"
                                                 value={formData.readyToRelocate}
                                                 onChange={(e) => setFormData({ ...formData, readyToRelocate: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -318,8 +319,8 @@ export default function GeneralApplyPage() {
 
                                 {/* 2. PROFESSIONAL BACKGROUND */}
                                 <div>
-                                    <h3 className="text-sm font-bold text-[#06124f] uppercase tracking-wider mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                        <Briefcase className="w-4 h-4 text-[#06b6d4]" />
+                                    <h3 className="text-sm font-semibold text-black uppercase tracking-wider mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">
+                                        <Briefcase className="w-4 h-4 text-[#0078D4]" />
                                         2. Experience & Qualifications
                                     </h3>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -349,7 +350,7 @@ export default function GeneralApplyPage() {
                                             <input
                                                 type="text"
                                                 required
-                                                placeholder="e.g. 2.5 Years / Fresher"
+                                                placeholder="e.g. 2 years or Fresher"
                                                 value={formData.totalExperience}
                                                 onChange={(e) => setFormData({ ...formData, totalExperience: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -362,7 +363,7 @@ export default function GeneralApplyPage() {
                                             </label>
                                             <input
                                                 type="text"
-                                                placeholder="e.g. Company Name or College"
+                                                placeholder="Current or last company name"
                                                 value={formData.currentCompany}
                                                 onChange={(e) => setFormData({ ...formData, currentCompany: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -375,7 +376,7 @@ export default function GeneralApplyPage() {
                                             </label>
                                             <input
                                                 type="text"
-                                                placeholder="e.g. Engineer / Sales / Fresher"
+                                                placeholder="Current or last job title"
                                                 value={formData.currentDesignation}
                                                 onChange={(e) => setFormData({ ...formData, currentDesignation: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -388,7 +389,7 @@ export default function GeneralApplyPage() {
                                             </label>
                                             <input
                                                 type="text"
-                                                placeholder="e.g. Barcode, Zebra, RFID, Next.js, Node.js, Hardware Maintenance, B2B Sales"
+                                                placeholder="Enter your key skills"
                                                 value={formData.keySkills}
                                                 onChange={(e) => setFormData({ ...formData, keySkills: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -399,8 +400,8 @@ export default function GeneralApplyPage() {
 
                                 {/* 3. COMPENSATION & NOTICE PERIOD */}
                                 <div>
-                                    <h3 className="text-sm font-bold text-[#06124f] uppercase tracking-wider mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                        <DollarSign className="w-4 h-4 text-[#06b6d4]" />
+                                    <h3 className="text-sm font-semibold text-black uppercase tracking-wider mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">
+                                        <DollarSign className="w-4 h-4 text-[#0078D4]" />
                                         3. Compensation & Availability
                                     </h3>
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -410,7 +411,7 @@ export default function GeneralApplyPage() {
                                             </label>
                                             <input
                                                 type="text"
-                                                placeholder="e.g. 4.5 LPA / NA"
+                                                placeholder="Current salary (or NA)"
                                                 value={formData.currentCtc}
                                                 onChange={(e) => setFormData({ ...formData, currentCtc: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -424,7 +425,7 @@ export default function GeneralApplyPage() {
                                             <input
                                                 type="text"
                                                 required
-                                                placeholder="e.g. 6.5 LPA"
+                                                placeholder="Expected salary"
                                                 value={formData.expectedCtc}
                                                 onChange={(e) => setFormData({ ...formData, expectedCtc: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -452,8 +453,8 @@ export default function GeneralApplyPage() {
 
                                 {/* 4. ONLINE PROFILES & RESUME */}
                                 <div>
-                                    <h3 className="text-sm font-bold text-[#06124f] uppercase tracking-wider mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                        <Link2 className="w-4 h-4 text-[#06b6d4]" />
+                                    <h3 className="text-sm font-semibold text-black uppercase tracking-wider mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">
+                                        <Link2 className="w-4 h-4 text-[#0078D4]" />
                                         4. Resume & Profile Links
                                     </h3>
                                     <div className="space-y-4">
@@ -464,7 +465,7 @@ export default function GeneralApplyPage() {
                                             <input
                                                 type="url"
                                                 required
-                                                placeholder="https://drive.google.com/file/d/... (Make sure view permission is public)"
+                                                placeholder="Paste your public resume link"
                                                 value={formData.resumeLink}
                                                 onChange={(e) => setFormData({ ...formData, resumeLink: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -478,7 +479,7 @@ export default function GeneralApplyPage() {
                                                 </label>
                                                 <input
                                                     type="url"
-                                                    placeholder="https://linkedin.com/in/username"
+                                                    placeholder="Paste LinkedIn profile URL"
                                                     value={formData.linkedinUrl}
                                                     onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
                                                     className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -491,7 +492,7 @@ export default function GeneralApplyPage() {
                                                 </label>
                                                 <input
                                                     type="url"
-                                                    placeholder="https://github.com/... or portfolio"
+                                                    placeholder="Paste portfolio or GitHub URL"
                                                     value={formData.portfolioUrl}
                                                     onChange={(e) => setFormData({ ...formData, portfolioUrl: e.target.value })}
                                                     className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -505,7 +506,7 @@ export default function GeneralApplyPage() {
                                             </label>
                                             <textarea
                                                 rows={4}
-                                                placeholder="Tell us about yourself, your career goals, and what areas you are most passionate about..."
+                                                placeholder="Write a brief introduction (optional)"
                                                 value={formData.coverNote}
                                                 onChange={(e) => setFormData({ ...formData, coverNote: e.target.value })}
                                                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#06124f]"
@@ -515,11 +516,11 @@ export default function GeneralApplyPage() {
                                 </div>
 
                                 {/* SUBMIT BUTTON */}
-                                <div className="pt-4 border-t border-slate-100">
+                                <div className="pt-4 border-t border-gray-100">
                                     <button
                                         type="submit"
                                         disabled={isSubmitting}
-                                        className="w-full py-4 rounded-xl text-base font-bold text-white bg-[#06124f] hover:bg-[#06b6d4] transition-all duration-200 shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 hover:scale-[1.01] active:scale-95"
+                                        className="w-full min-h-[48px] py-3.5 rounded-full text-sm sm:text-base font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                                     >
                                         <Send className="w-5 h-5" />
                                         {isSubmitting ? "Submitting Application..." : "Submit Profile to Talent Pool"}

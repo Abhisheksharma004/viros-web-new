@@ -107,85 +107,35 @@ export default function Footer() {
     };
 
     return (
-        <footer className="bg-[#06124f] text-white pt-16 pb-10 relative overflow-hidden">
-            {/* Top Accent Gradient Bar matching hlogo header wave */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#06124f] via-[#0077b6] to-[#06b6d4]" />
-
-            {/* Background Ambient Glows */}
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#06b6d4]/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[#0077b6]/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                {/* 3 Pillars Bar matching hlogo design (INNOVATE, RELIABLE, GROW) */}
-                <div className="mb-14 p-4 sm:p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-                    <div className="flex items-center space-x-4 px-2">
-                        <div className="w-12 h-12 rounded-full bg-[#06b6d4]/20 border border-[#06b6d4]/40 flex items-center justify-center text-[#06b6d4] shrink-0">
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h5 className="text-sm font-bold text-white tracking-wider uppercase">INNOVATE</h5>
-                            <p className="text-xs text-gray-400">Smart Solutions</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center space-x-4 px-2 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0">
-                        <div className="w-12 h-12 rounded-full bg-[#06b6d4]/20 border border-[#06b6d4]/40 flex items-center justify-center text-[#06b6d4] shrink-0">
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h5 className="text-sm font-bold text-white tracking-wider uppercase">RELIABLE</h5>
-                            <p className="text-xs text-gray-400">Secure & Scalable</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center space-x-4 px-2 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0">
-                        <div className="w-12 h-12 rounded-full bg-[#06b6d4]/20 border border-[#06b6d4]/40 flex items-center justify-center text-[#06b6d4] shrink-0">
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h5 className="text-sm font-bold text-white tracking-wider uppercase">GROW</h5>
-                            <p className="text-xs text-gray-400">Your Business</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+        <footer className="bg-[#f2f2f2] text-[#616161] pt-10 sm:pt-12 pb-24 sm:pb-24 lg:pb-10 border-t border-gray-200">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Main Directory Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8 sm:gap-10 pb-8 sm:pb-10 border-b border-gray-300">
                     {/* Brand Column */}
-                    <div>
-                        <Link href="/" className="inline-block mb-6 group">
-                            <div className="bg-white/95 backdrop-blur-xs px-4 py-2.5 rounded-xl shadow-md border border-white/20 transition-transform duration-200 group-hover:scale-105 inline-block">
-                                <Image
-                                    src="/newlogo.png"
-                                    alt={navbarContent.brand_title || "Viros Entrepreneurs IT Solutions Private Limited"}
-                                    width={280}
-                                    height={80}
-                                    className="h-11 sm:h-12 md:h-12 lg:h-12 w-auto object-contain"
-                                />
-                            </div>
+                    <div className="col-span-2 md:col-span-1">
+                        <Link href="/" className="inline-block mb-4">
+                            <Image
+                                src="/newlogo.png"
+                                alt={navbarContent.brand_title || "Viros Entrepreneurs IT Solutions Private Limited"}
+                                width={280}
+                                height={80}
+                                className="h-10 w-auto object-contain"
+                            />
                         </Link>
-                        <p className="text-gray-400 mb-8 leading-relaxed">
+                        <p className="text-xs text-[#616161] mb-5 leading-relaxed">
                             {footerContent.description}
                         </p>
-                        <div className="flex space-x-4">
-                            {/* Social Icons */}
+                        <div className="flex items-center space-x-2.5">
                             {socialLinks.map((social) => (
                                 <a
                                     key={social.name}
                                     href={social.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#06b6d4] transition-all duration-300 group/icon"
+                                    className="w-9 h-9 rounded-md bg-white border border-gray-200 flex items-center justify-center text-[#1a1a1a] hover:bg-[#0067B8] hover:text-white hover:border-[#0067B8] transition-colors"
                                     aria-label={social.name}
                                 >
-                                    <svg
-                                        className="w-5 h-5 text-gray-300 group-hover/icon:text-white transition-colors"
-                                        fill="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
+                                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                         <path d={social.icon} />
                                     </svg>
                                 </a>
@@ -194,21 +144,25 @@ export default function Footer() {
                     </div>
 
                     {/* Quick Links */}
-                    <div>
-                        <h4 className="text-lg font-bold text-white mb-2">Quick Links</h4>
-                        <div className="flex items-center mb-6">
-                            <div className="h-0.5 w-10 bg-gradient-to-r from-[#06b6d4] to-cyan-300 rounded-full" />
-                            <div className="w-1.5 h-1.5 rounded-full bg-[#06b6d4] ml-0.5" />
-                        </div>
-                        <ul className="space-y-3">
-                            {["Home", "About", "Products", "Services", "Certificates", "Warranty", "Contact"].map((link) => (
-                                <li key={link}>
+                    <div className="col-span-1">
+                        <h4 className="text-sm font-semibold text-[#1a1a1a] mb-4">Company &amp; Links</h4>
+                        <ul className="space-y-2.5 text-xs">
+                            {[
+                                { label: "Home", href: "/" },
+                                { label: "About", href: "/about" },
+                                { label: "Products", href: "/products" },
+                                { label: "Services", href: "/services" },
+                                { label: "Solution Partner", href: "/partner-solutions" },
+                                { label: "Certificates", href: "/certificates" },
+                                { label: "Warranty", href: "/warranty" },
+                                { label: "Contact", href: "/contact" },
+                            ].map((link) => (
+                                <li key={link.label}>
                                     <Link
-                                        href={link === "Home" ? "/" : `/${link.toLowerCase().replace(" ", "-")}`}
-                                        className="text-gray-400 hover:text-[#06b6d4] transition-colors flex items-center group/link"
+                                        href={link.href}
+                                        className="text-[#616161] hover:text-[#1a1a1a] hover:underline transition-colors"
                                     >
-                                        <span className="w-0 group-hover/link:w-2 h-0.5 bg-[#06b6d4] mr-0 group-hover/link:mr-2 transition-all duration-300" />
-                                        {link}
+                                        {link.label}
                                     </Link>
                                 </li>
                             ))}
@@ -216,13 +170,9 @@ export default function Footer() {
                     </div>
 
                     {/* Solutions */}
-                    <div>
-                        <h4 className="text-lg font-bold text-white mb-2">Our Solutions</h4>
-                        <div className="flex items-center mb-6">
-                            <div className="h-0.5 w-10 bg-gradient-to-r from-[#06b6d4] to-cyan-300 rounded-full" />
-                            <div className="w-1.5 h-1.5 rounded-full bg-[#06b6d4] ml-0.5" />
-                        </div>
-                        <ul className="space-y-3">
+                    <div className="col-span-1">
+                        <h4 className="text-sm font-semibold text-[#1a1a1a] mb-4">Our Solutions</h4>
+                        <ul className="space-y-2.5 text-xs">
                             {[
                                 "Industrial Printers",
                                 "Barcode Scanners",
@@ -232,10 +182,11 @@ export default function Footer() {
                                 "Consumables"
                             ].map((item) => (
                                 <li key={item}>
-                                    <Link href="/products" className="text-gray-400 hover:text-[#06b6d4] transition-colors flex items-center group/link"
+                                    <Link
+                                        href="/products"
+                                        className="text-[#616161] hover:text-[#1a1a1a] hover:underline transition-colors"
                                         aria-label={item}
                                     >
-                                        <span className="w-0 group-hover/link:w-2 h-0.5 bg-[#06b6d4] mr-0 group-hover/link:mr-2 transition-all duration-300" />
                                         {item}
                                     </Link>
                                 </li>
@@ -243,96 +194,103 @@ export default function Footer() {
                         </ul>
                     </div>
 
-                    {/* Contact Info */}
-                    <div>
-                        <h4 className="text-lg font-bold text-white mb-2">Contact Us</h4>
-                        <div className="flex items-center mb-6">
-                            <div className="h-0.5 w-10 bg-gradient-to-r from-[#06b6d4] to-cyan-300 rounded-full" />
-                            <div className="w-1.5 h-1.5 rounded-full bg-[#06b6d4] ml-0.5" />
-                        </div>
-                        <ul className="space-y-6">
-                            <li className="flex items-start">
-                                <svg className="w-6 h-6 text-[#06b6d4] mt-1 mr-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                                <span className="text-gray-400 leading-relaxed type-address whitespace-pre-line">
-                                    {contactInfo.address}
-                                </span>
-                            </li>
-                            <li className="flex items-start">
-                                <svg className="w-6 h-6 text-[#06b6d4] mt-1 mr-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                </svg>
-                                <div className="flex flex-col">
-                                    <a href={`tel:${(contactInfo.general_phone || '').replace(/[^+\d]/g, '')}`} className="text-gray-400 hover:text-[#06b6d4] transition-colors font-medium">
-                                        {(contactInfo.general_phone || '').replace(/\s+/g, '-')}
-                                    </a>
-                                </div>
-                            </li>
-                            <li className="flex items-start">
-                                <svg className="w-6 h-6 text-[#06b6d4] mt-1 mr-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                </svg>
-                                <div className="flex flex-col">
-                                    <a href={`mailto:${contactInfo.general_email_support}`} className="text-gray-400 hover:text-[#06b6d4] transition-colors break-words">{contactInfo.general_email_support}</a>
-                                    <a href={`mailto:${contactInfo.general_email_info}`} className="text-gray-400 hover:text-[#06b6d4] transition-colors break-words text-sm mt-1">{contactInfo.general_email_info}</a>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                {/* Newsletter & Bottom Bar */}
-                <div className="border-t border-white/10 pt-8 mt-8">
-                    <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-                        <div className="text-gray-500 text-sm text-center md:text-left">
-                            <p>&copy; {currentYear} {footerContent.copyright_text}</p>
-                            <p className="text-xs text-gray-500 mt-1">{footerContent.developer_text}</p>
-                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
-                                <Link href="/privacy-policy" className="hover:text-[#06b6d4] transition-colors">Privacy Policy</Link>
-                                <span className="text-gray-700">|</span>
-                                <Link href="/terms-of-service" className="hover:text-[#06b6d4] transition-colors">Terms of Service</Link>
-                                <span className="text-gray-700">|</span>
-                                <Link href="/cookie-policy" className="hover:text-[#06b6d4] transition-colors">Cookie Policy</Link>
-                                <span className="text-gray-700">|</span>
-                                <button
-                                    type="button"
-                                    onClick={openPreferencesModal}
-                                    className="hover:text-[#06b6d4] transition-colors cursor-pointer text-left"
-                                >
-                                    Cookie Preferences
-                                </button>
-                            </div>
+                    {/* Contact Info & Newsletter */}
+                    <div className="col-span-2 md:col-span-1 space-y-5">
+                        <div>
+                            <h4 className="text-sm font-semibold text-[#1a1a1a] mb-4">Contact Us</h4>
+                            <ul className="space-y-3 text-xs">
+                                {contactInfo.address && (
+                                    <li className="flex items-start gap-2.5">
+                                        <svg className="w-4 h-4 text-[#0067B8] mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                        <span className="text-[#616161] leading-relaxed whitespace-pre-line">
+                                            {contactInfo.address}
+                                        </span>
+                                    </li>
+                                )}
+                                {contactInfo.general_phone && (
+                                    <li className="flex items-center gap-2.5">
+                                        <svg className="w-4 h-4 text-[#0067B8] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                        </svg>
+                                        <a href={`tel:${(contactInfo.general_phone || '').replace(/[^+\d]/g, '')}`} className="text-[#616161] hover:text-[#1a1a1a] hover:underline font-medium">
+                                            {(contactInfo.general_phone || '').replace(/\s+/g, '-')}
+                                        </a>
+                                    </li>
+                                )}
+                                {(contactInfo.general_email_support || contactInfo.general_email_info) && (
+                                    <li className="flex items-start gap-2.5">
+                                        <svg className="w-4 h-4 text-[#0067B8] mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                        </svg>
+                                        <div className="flex flex-col space-y-1">
+                                            {contactInfo.general_email_support && (
+                                                <a href={`mailto:${contactInfo.general_email_support}`} className="text-[#616161] hover:text-[#1a1a1a] hover:underline break-words">
+                                                    {contactInfo.general_email_support}
+                                                </a>
+                                            )}
+                                            {contactInfo.general_email_info && (
+                                                <a href={`mailto:${contactInfo.general_email_info}`} className="text-[#616161] hover:text-[#1a1a1a] hover:underline break-words">
+                                                    {contactInfo.general_email_info}
+                                                </a>
+                                            )}
+                                        </div>
+                                    </li>
+                                )}
+                            </ul>
                         </div>
 
-                        {/* Newsletter Input */}
-                        <div className="w-full md:w-auto">
-                            <form onSubmit={handleNewsletterSubmit} className="relative max-w-sm mx-auto md:mx-0">
+                        {/* Newsletter */}
+                        <div>
+                            <h5 className="text-xs font-semibold text-[#1a1a1a] mb-2">Newsletter</h5>
+                            <form onSubmit={handleNewsletterSubmit} className="flex gap-1.5">
                                 <input
                                     type="email"
                                     value={newsletterEmail}
                                     onChange={(e) => setNewsletterEmail(e.target.value)}
                                     disabled={newsletterLoading}
-                                    placeholder="Subscribe to our newsletter"
-                                    className="w-full bg-white/5 border border-white/10 rounded-full py-2.5 pl-6 pr-32 text-gray-300 placeholder:text-gray-600 focus:outline-none focus:border-[#06b6d4] focus:ring-1 focus:ring-[#06b6d4] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                    placeholder="Your email address"
+                                    className="flex-1 min-w-0 bg-white border border-gray-300 rounded-md py-1.5 px-3 text-xs text-[#1a1a1a] focus:outline-none focus:border-[#0067B8] disabled:opacity-50"
                                 />
                                 <button
                                     type="submit"
                                     disabled={newsletterLoading}
-                                    className="absolute right-1 top-1 bottom-1 px-6 bg-[#06b6d4] hover:bg-cyan-500 text-white text-sm font-bold rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="px-3.5 py-1.5 bg-[#0067B8] hover:bg-[#005da6] text-white text-xs font-semibold rounded-md transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
                                 >
-                                    {newsletterLoading ? 'Sending...' : 'Subscribe'}
+                                    {newsletterLoading ? '...' : 'Subscribe'}
                                 </button>
                             </form>
                             {newsletterMessage && (
-                                <p className={`text-xs mt-2 text-center md:text-left ${
-                                    newsletterMessage.type === 'success' ? 'text-green-400' : 'text-red-400'
-                                }`}>
+                                <p className={`text-[11px] mt-1.5 ${newsletterMessage.type === 'success' ? 'text-[#107c10]' : 'text-red-600'}`}>
                                     {newsletterMessage.text}
                                 </p>
                             )}
                         </div>
+                    </div>
+                </div>
+
+                {/* Bottom Legal Bar */}
+                <div className="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-[#616161]">
+                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-1">
+                        <Link href="/privacy-policy" className="hover:text-[#1a1a1a] hover:underline">Privacy Policy</Link>
+                        <Link href="/terms-of-service" className="hover:text-[#1a1a1a] hover:underline">Terms of Service</Link>
+                        <Link href="/cookie-policy" className="hover:text-[#1a1a1a] hover:underline">Cookie Policy</Link>
+                        <button
+                            type="button"
+                            onClick={openPreferencesModal}
+                            className="hover:text-[#1a1a1a] hover:underline cursor-pointer"
+                        >
+                            Cookie Preferences
+                        </button>
+                    </div>
+
+                    <div className="text-center sm:text-right">
+                        <span>&copy; {currentYear} {footerContent.copyright_text}</span>
+                        {footerContent.developer_text && (
+                            <span className="ml-3 text-[#616161]">{footerContent.developer_text}</span>
+                        )}
                     </div>
                 </div>
             </div>

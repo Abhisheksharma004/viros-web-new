@@ -1,7 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Check, Eye, Loader2, Pencil, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+    Check,
+    CheckCircle2,
+    Clock,
+    Eye,
+    KeyRound,
+    Loader2,
+    PauseCircle,
+    Pencil,
+    Plus,
+    RefreshCw,
+    Trash2,
+    X,
+} from "lucide-react";
 import { useModulePermission } from "@/context/ModulePermissionContext";
 
 type RoleStatus = "Active" | "Growing" | "On Hold" | "Planned" | "Inactive";
@@ -93,57 +106,62 @@ export default function AdminRolesPage() {
         description: "",
     });
 
-    useEffect(() => {
-        const fetchRolesAndDepartments = async () => {
-            try {
-                setLoadError("");
-                const [rolesResponse, departmentsResponse] = await Promise.all([
-                    fetch("/api/admin/roles", { cache: "no-store" }),
-                    fetch("/api/admin/departments", { cache: "no-store" }),
-                ]);
+    const fetchRolesAndDepartments = useCallback(async () => {
+        try {
+            setIsLoading(true);
+            setIsDepartmentsLoading(true);
+            setLoadError("");
+            const [rolesResponse, departmentsResponse] = await Promise.all([
+                fetch("/api/admin/roles", { cache: "no-store" }),
+                fetch("/api/admin/departments", { cache: "no-store" }),
+            ]);
 
-                if (!rolesResponse.ok) {
-                    throw new Error("Failed to fetch roles");
-                }
+            if (!rolesResponse.ok) {
+                throw new Error("Failed to fetch roles");
+            }
 
-                const rows: RoleApiRow[] = await rolesResponse.json();
-                setRoles(rows.map(mapApiRowToRole));
+            const rows: RoleApiRow[] = await rolesResponse.json();
+            setRoles(rows.map(mapApiRowToRole));
 
-                if (departmentsResponse.ok) {
-                    const departmentRows: DepartmentApiRow[] = await departmentsResponse.json();
-                    const options = departmentRows.map((department) => ({
-                        id: department.id,
-                        name: department.name,
-                    }));
-                    setDepartments(options);
-                } else {
-                    const fallbackNames = Array.from(new Set(rows.map((role) => role.department).filter(Boolean)));
-                    setDepartments(
-                        fallbackNames.map((name, index) => ({
-                            id: index + 1,
-                            name,
-                        })),
-                    );
-                }
-            } catch (error) {
-                console.error("Error loading roles:", error);
-                setLoadError("Unable to load roles from database. Showing sample data.");
-                setRoles(initialRoles);
-                const fallbackNames = Array.from(new Set(initialRoles.map((role) => role.department)));
+            if (departmentsResponse.ok) {
+                const departmentRows: DepartmentApiRow[] = await departmentsResponse.json();
+                const options = departmentRows.map((department) => ({
+                    id: department.id,
+                    name: department.name,
+                }));
+                setDepartments(options);
+            } else {
+                const fallbackNames = Array.from(new Set(rows.map((role) => role.department).filter(Boolean)));
                 setDepartments(
                     fallbackNames.map((name, index) => ({
                         id: index + 1,
                         name,
                     })),
                 );
-            } finally {
-                setIsLoading(false);
-                setIsDepartmentsLoading(false);
             }
-        };
-
-        fetchRolesAndDepartments();
+        } catch (error) {
+            console.error("Error loading roles:", error);
+            setLoadError("Unable to load roles from database. Showing sample data.");
+            setRoles(initialRoles);
+            const fallbackNames = Array.from(new Set(initialRoles.map((role) => role.department)));
+            setDepartments(
+                fallbackNames.map((name, index) => ({
+                    id: index + 1,
+                    name,
+                })),
+            );
+        } finally {
+            setIsLoading(false);
+            setIsDepartmentsLoading(false);
+        }
     }, []);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            void fetchRolesAndDepartments();
+        }, 0);
+        return () => clearTimeout(timer);
+    }, [fetchRolesAndDepartments]);
 
     const roleStats = useMemo(() => {
         const total = roles.length;
@@ -152,10 +170,34 @@ export default function AdminRolesPage() {
         const plannedCount = roles.filter((role) => role.status === "Planned").length;
 
         return [
-            { label: "Total Roles", value: String(total), tone: "text-[#0a2a5e]" },
-            { label: "Active Roles", value: String(activeCount), tone: "text-green-600" },
-            { label: "On Hold Roles", value: String(holdCount), tone: "text-amber-600" },
-            { label: "Planned Roles", value: String(plannedCount), tone: "text-purple-600" },
+            {
+                label: "Total Roles",
+                value: String(total),
+                tone: "text-[#242424]",
+                iconBg: "bg-[#0078D4]/10 text-[#0078D4]",
+                Icon: KeyRound,
+            },
+            {
+                label: "Active Roles",
+                value: String(activeCount),
+                tone: "text-emerald-700",
+                iconBg: "bg-emerald-500/10 text-emerald-600",
+                Icon: CheckCircle2,
+            },
+            {
+                label: "On Hold Roles",
+                value: String(holdCount),
+                tone: "text-amber-700",
+                iconBg: "bg-amber-500/10 text-amber-600",
+                Icon: PauseCircle,
+            },
+            {
+                label: "Planned Roles",
+                value: String(plannedCount),
+                tone: "text-purple-700",
+                iconBg: "bg-purple-500/10 text-purple-600",
+                Icon: Clock,
+            },
         ];
     }, [roles]);
 
@@ -296,54 +338,107 @@ export default function AdminRolesPage() {
         return "bg-gray-100 text-gray-700";
     };
 
+    const inputClass =
+        "w-full rounded-[10px] border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 disabled:bg-[#F5F5F7] disabled:text-[#616161]";
+    const labelClass =
+        "mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#616161]";
+
     return (
-        <div className="space-y-8">
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-                {loadError ? <p className="text-xs text-amber-600">{loadError}</p> : <span className="hidden md:block" aria-hidden />}
+        <div className="relative space-y-3.5 sm:space-y-4">
+            <section className="relative overflow-hidden rounded-[14px] border border-[#0078D4]/20 bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full blur-2xl"
+                    style={{
+                        background:
+                            "radial-gradient(circle, rgba(0,120,212,0.34) 0%, rgba(0,120,212,0) 72%)",
+                    }}
+                    aria-hidden
+                />
+                <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            <KeyRound className="h-3 w-3" aria-hidden />
+                            Organization
+                        </div>
+                        <h1 className="mt-1.5 text-lg font-light tracking-tight text-white sm:text-xl">
+                            Roles & Positions
+                        </h1>
+                        <p className="mt-0.5 text-xs text-slate-300">
+                            Define roles within departments, track active positions, and manage hiring status.
+                        </p>
+                        {loadError && (
+                            <p className="mt-1.5 rounded-[8px] border border-amber-300/30 bg-amber-500/15 px-2.5 py-1 text-xs text-amber-200">
+                                {loadError}
+                            </p>
+                        )}
+                    </div>
 
-                {(canWrite || isAdmin) && (
-                    <button
-                        type="button"
-                        onClick={openAddModal}
-                        disabled={isLoading}
-                        className="inline-flex items-center justify-center rounded-md bg-[#0a2a5e] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => void fetchRolesAndDepartments()}
+                            disabled={isLoading}
+                            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-60 sm:text-sm"
+                        >
+                            <RefreshCw className={`h-3.5 w-3.5 text-[#38bdf8] ${isLoading ? "animate-spin" : ""}`} />
+                            Refresh
+                        </button>
+                        {(canWrite || isAdmin) && (
+                            <button
+                                type="button"
+                                onClick={openAddModal}
+                                disabled={isLoading}
+                                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0078D4] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+                            >
+                                <Plus className="h-4 w-4" aria-hidden />
+                                Add Role
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </section>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {roleStats.map(({ label, value, tone, iconBg, Icon }) => (
+                    <div
+                        key={label}
+                        className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4"
                     >
-                        Add Role
-                    </button>
-                )}
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                {roleStats.map((item) => (
-                    <div key={item.label} className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                        <p className="text-sm text-gray-500">{item.label}</p>
-                        <p className={`mt-3 text-3xl font-semibold ${item.tone}`}>{item.value}</p>
+                        <div className="flex items-center justify-between">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                {label}
+                            </p>
+                            <span className={`inline-flex h-8 w-8 items-center justify-center rounded-[10px] ${iconBg}`}>
+                                <Icon className="h-4 w-4" aria-hidden />
+                            </span>
+                        </div>
+                        <p className={`mt-2 text-2xl font-semibold tracking-tight ${tone}`}>{value}</p>
                     </div>
                 ))}
             </div>
 
-            <div className="overflow-hidden rounded-md border border-gray-100 bg-white shadow-sm">
-                <div className="border-b border-gray-100 p-6">
-                    <p className="text-sm font-semibold text-gray-900">Role roster</p>
-                    <p className="mt-1 text-sm text-gray-500">
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-sm">
+                <div className="border-b border-gray-200/80 px-4 py-3.5">
+                    <p className="text-sm font-semibold text-[#242424]">Role roster</p>
+                    <p className="mt-0.5 text-xs text-[#616161]">
                         {isLoading ? "Loading…" : `Showing ${roles.length} role(s).`}
                     </p>
                 </div>
 
-                <div className="overflow-x-auto p-6">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
+                <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-gray-200/80">
+                        <thead className="bg-[#F5F5F7]/80">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Department
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Role
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Status
                                 </th>
-                                <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Actions
                                 </th>
                             </tr>
@@ -352,37 +447,40 @@ export default function AdminRolesPage() {
                         <tbody className="divide-y divide-gray-100">
                             {isLoading && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={4}>
-                                        Loading roles…
+                                    <td className="px-4 py-10 text-center text-sm text-[#616161]" colSpan={4}>
+                                        <span className="inline-flex items-center gap-2">
+                                            <Loader2 className="h-4 w-4 animate-spin text-[#0078D4]" />
+                                            Loading roles…
+                                        </span>
                                     </td>
                                 </tr>
                             )}
                             {!isLoading && roles.length === 0 && (
                                 <tr>
-                                    <td className="px-6 py-8 text-sm text-gray-500" colSpan={4}>
+                                    <td className="px-4 py-10 text-center text-sm text-[#616161]" colSpan={4}>
                                         No roles yet. Add one with the button above.
                                     </td>
                                 </tr>
                             )}
                             {!isLoading &&
                                 roles.map((role) => (
-                                    <tr key={role.id} className="transition-colors hover:bg-gray-50">
-                                        <td className="px-6 py-4 text-sm text-gray-700">{role.department}</td>
-                                        <td className="px-6 py-4 text-sm font-semibold text-gray-900">{role.name}</td>
-                                        <td className="px-6 py-4">
+                                    <tr key={role.id} className="transition-colors hover:bg-[#F5F5F7]/60">
+                                        <td className="px-4 py-3 text-sm text-[#616161]">{role.department}</td>
+                                        <td className="px-4 py-3 text-sm font-semibold text-[#242424]">{role.name}</td>
+                                        <td className="px-4 py-3">
                                             <span
-                                                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusStyles(role.status)}`}
+                                                className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusStyles(role.status)}`}
                                             >
                                                 {role.status}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                                        <td className="px-4 py-3 text-right">
+                                            <div className="inline-flex flex-wrap items-center justify-end gap-1">
                                                 <button
                                                     type="button"
                                                     onClick={() => openViewRole(role)}
                                                     disabled={actionBusy !== null || isSubmitting}
-                                                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-50"
                                                     title="View role"
                                                     aria-label="View role"
                                                 >
@@ -397,7 +495,7 @@ export default function AdminRolesPage() {
                                                         type="button"
                                                         onClick={() => openEditRole(role)}
                                                         disabled={actionBusy !== null || isSubmitting}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-[#0a2a5e] shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-50"
                                                         title="Edit role"
                                                         aria-label="Edit role"
                                                     >
@@ -413,7 +511,7 @@ export default function AdminRolesPage() {
                                                         type="button"
                                                         onClick={() => void handleDeleteRole(role)}
                                                         disabled={actionBusy !== null || isSubmitting}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-700 shadow-sm transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                                                         title="Delete role"
                                                         aria-label="Delete role"
                                                     >
@@ -435,55 +533,72 @@ export default function AdminRolesPage() {
 
             {roleModalMode === "view" && viewDetail && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
-                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]" aria-hidden onClick={closeRoleModal} />
+                    <div className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs" aria-hidden onClick={closeRoleModal} />
                     <div
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="role-view-title"
-                        className="relative flex max-h-[min(90vh,560px)] w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-200 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,560px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-6 py-5">
-                            <h3 id="role-view-title" className="text-lg font-bold tracking-tight text-[#001540]">
-                                Role details
-                            </h3>
+                        <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                    Role Overview
+                                </p>
+                                <h3 id="role-view-title" className="mt-0.5 text-lg font-light tracking-tight text-white">
+                                    Role details
+                                </h3>
+                            </div>
                             <button
                                 type="button"
                                 onClick={closeRoleModal}
-                                className="shrink-0 rounded-md p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
                                 aria-label="Close"
                             >
-                                <X className="h-5 w-5" strokeWidth={2} />
+                                <X className="h-4 w-4" strokeWidth={2} />
                             </button>
                         </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Department</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">{viewDetail.department}</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Department
+                                    </p>
+                                    <p className="mt-1 break-words text-sm font-semibold text-[#242424]">
+                                        {viewDetail.department}
+                                    </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Status</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Status
+                                    </p>
                                     <div className="mt-1">
                                         <RoleStatusViewBadge status={viewDetail.status} />
                                     </div>
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Role name</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900 break-words">{viewDetail.name}</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Role name
+                                    </p>
+                                    <p className="mt-1 break-words text-sm font-semibold text-[#242424]">
+                                        {viewDetail.name}
+                                    </p>
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Notes</p>
-                                    <p className="mt-1 whitespace-pre-wrap break-words text-sm font-semibold text-gray-900">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Notes
+                                    </p>
+                                    <p className="mt-1 whitespace-pre-wrap break-words text-sm font-medium text-[#242424]">
                                         {viewDetail.notes.trim() || "—"}
                                     </p>
                                 </div>
                             </div>
                         </div>
-                        <div className="flex shrink-0 justify-end border-t border-gray-100 px-6 py-4">
+                        <div className="flex shrink-0 justify-end border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
                             <button
                                 type="button"
                                 onClick={closeRoleModal}
-                                className="rounded-md bg-[#001540] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                                className="cursor-pointer rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] sm:text-sm"
                             >
                                 Close
                             </button>
@@ -495,7 +610,7 @@ export default function AdminRolesPage() {
             {(roleModalMode === "add" || roleModalMode === "edit") && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={() => {
                             if (!isSubmitting) closeRoleModal();
@@ -505,14 +620,17 @@ export default function AdminRolesPage() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="add-role-title"
-                        className="relative w-full max-w-lg bg-white rounded-md shadow-2xl border border-gray-100 overflow-hidden max-h-[min(90vh,720px)] flex flex-col"
+                        className="relative flex max-h-[min(90vh,720px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-[#06124f] to-[#0a2a5e] flex items-start justify-between gap-4 shrink-0">
+                        <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
                             <div className="min-w-0">
-                                <h3 id="add-role-title" className="text-lg font-bold text-white">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                    Role Setup
+                                </p>
+                                <h3 id="add-role-title" className="mt-0.5 text-lg font-light tracking-tight text-white">
                                     {roleModalMode === "edit" ? "Edit role" : "Add Role"}
                                 </h3>
-                                <p className="text-xs text-cyan-100/90 mt-0.5">
+                                <p className="mt-0.5 text-xs text-slate-300">
                                     {roleModalMode === "edit"
                                         ? "Update role details and save changes."
                                         : "First select department, then enter role name and status."}
@@ -523,105 +641,106 @@ export default function AdminRolesPage() {
                                 onClick={() => {
                                     if (!isSubmitting) closeRoleModal();
                                 }}
-                                className="shrink-0 text-white/70 hover:text-white rounded-md p-1.5 hover:bg-white/10 transition-colors"
+                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
                                 aria-label="Close"
                             >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+                                <X className="h-4 w-4" />
                             </button>
                         </div>
 
-                        <form onSubmit={handleSaveRole} className="p-6 overflow-y-auto flex-1 flex flex-col gap-4">
-                            <div>
-                                <label htmlFor="role-department" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                                    Department
-                                </label>
-                                <select
-                                    id="role-department"
-                                    name="department"
-                                    value={formValues.department}
-                                    onChange={handleInputChange}
-                                    required
-                                    disabled={isDepartmentsLoading || isSubmitting}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] bg-white"
-                                >
-                                    <option value="">
-                                        {isDepartmentsLoading ? "Loading departments..." : "Select department"}
-                                    </option>
-                                    {departments.map((department) => (
-                                        <option key={department.id} value={department.name}>
-                                            {department.name}
+                        <form onSubmit={handleSaveRole} className="flex min-h-0 flex-1 flex-col">
+                            <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
+                                <div>
+                                    <label htmlFor="role-department" className={labelClass}>
+                                        Department
+                                    </label>
+                                    <select
+                                        id="role-department"
+                                        name="department"
+                                        value={formValues.department}
+                                        onChange={handleInputChange}
+                                        required
+                                        disabled={isDepartmentsLoading || isSubmitting}
+                                        className={inputClass}
+                                    >
+                                        <option value="">
+                                            {isDepartmentsLoading ? "Loading departments..." : "Select department"}
                                         </option>
-                                    ))}
-                                </select>
+                                        {departments.map((department) => (
+                                            <option key={department.id} value={department.name}>
+                                                {department.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="role-name" className={labelClass}>
+                                        Role name
+                                    </label>
+                                    <input
+                                        id="role-name"
+                                        name="name"
+                                        value={formValues.name}
+                                        onChange={handleInputChange}
+                                        required
+                                        className={inputClass}
+                                        placeholder="e.g. Account Manager"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label htmlFor="role-status" className={labelClass}>
+                                        Status
+                                    </label>
+                                    <select
+                                        id="role-status"
+                                        name="status"
+                                        value={formValues.status}
+                                        onChange={handleInputChange}
+                                        className={inputClass}
+                                    >
+                                        <option value="Active">Active</option>
+                                        <option value="Growing">Growing</option>
+                                        <option value="On Hold">On Hold</option>
+                                        <option value="Planned">Planned</option>
+                                        <option value="Inactive">Inactive</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="role-description" className={labelClass}>
+                                        Notes <span className="font-normal text-gray-400">(optional)</span>
+                                    </label>
+                                    <textarea
+                                        id="role-description"
+                                        name="description"
+                                        rows={3}
+                                        value={formValues.description}
+                                        onChange={handleInputChange}
+                                        className={`${inputClass} resize-none`}
+                                        placeholder="Role scope, permissions, and special instructions…"
+                                    />
+                                </div>
                             </div>
 
-                            <div>
-                                <label htmlFor="role-name" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                                    Role name
-                                </label>
-                                <input
-                                    id="role-name"
-                                    name="name"
-                                    value={formValues.name}
-                                    onChange={handleInputChange}
-                                    required
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e]"
-                                    placeholder="e.g. Account Manager"
-                                />
-                            </div>
-
-                            <div>
-                                <label htmlFor="role-status" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                                    Status
-                                </label>
-                                <select
-                                    id="role-status"
-                                    name="status"
-                                    value={formValues.status}
-                                    onChange={handleInputChange}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] bg-white"
-                                >
-                                    <option value="Active">Active</option>
-                                    <option value="Growing">Growing</option>
-                                    <option value="On Hold">On Hold</option>
-                                    <option value="Planned">Planned</option>
-                                    <option value="Inactive">Inactive</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label htmlFor="role-description" className="block text-sm font-semibold text-gray-700 mb-1.5">
-                                    Notes <span className="font-normal text-gray-400">(optional)</span>
-                                </label>
-                                <textarea
-                                    id="role-description"
-                                    name="description"
-                                    rows={3}
-                                    value={formValues.description}
-                                    onChange={handleInputChange}
-                                    className="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#0a2a5e]/20 focus:border-[#0a2a5e] resize-none"
-                                    placeholder="Role scope, permissions, and special instructions…"
-                                />
-                            </div>
-
-                            <div className="pt-2 flex items-center justify-end gap-3 border-t border-gray-100 -mx-6 px-6 -mb-2 pb-0 mt-2">
+                            <div className="flex shrink-0 items-center justify-end gap-2 border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
                                 <button
                                     type="button"
                                     onClick={() => {
                                         if (!isSubmitting) closeRoleModal();
                                     }}
                                     disabled={isSubmitting}
-                                    className="px-4 py-2.5 rounded-md border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                                    className="cursor-pointer rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#242424] transition hover:bg-gray-50 sm:text-sm"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="px-4 py-2.5 rounded-md text-sm font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 transition-opacity shadow-sm"
+                                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
                                 >
+                                    {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
                                     {isSubmitting
                                         ? "Saving..."
                                         : roleModalMode === "edit"

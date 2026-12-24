@@ -204,26 +204,26 @@ export default function Navbar() {
     const isCompanyActive = pathname === "/about" || pathname === "/certificates" || pathname === "/contact";
 
     return (
-        <nav className="fixed w-full z-50 transition-all duration-300 bg-white/90 backdrop-blur-md border-b border-[#06b6d4]/30 shadow-sm shadow-[#06124f]/5">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between h-20">
+        <nav className="fixed w-full z-50 bg-white border-b border-gray-200/80">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex items-center justify-between h-16">
                     {/* Logo */}
                     <div className="shrink-0">
-                        <Link href="/" className="flex items-center group">
+                        <Link href="/" className="flex items-center">
                             <Image
                                 src={activeLogoUrl}
                                 alt={navbarContent.brand_title || 'Viros Entrepreneurs IT Solutions Private Limited'}
                                 width={280}
                                 height={80}
-                                className="h-12 sm:h-14 md:h-14 lg:h-16 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+                                className="h-10 sm:h-11 lg:h-12 w-auto object-contain"
                                 priority
                             />
                             {showSeparateText && (
-                                <div className="ml-4 flex flex-col">
-                                    <span className="text-2xl font-bold bg-linear-to-r from-[#06124f] to-[#06b6d4] bg-clip-text text-transparent">
+                                <div className="ml-3 flex flex-col">
+                                    <span className="text-xl font-semibold text-[#1a1a1a]">
                                         {navbarContent.brand_title}
                                     </span>
-                                    <span className="text-[#06124f] text-sm font-medium tracking-wide">
+                                    <span className="text-[#616161] text-xs font-normal tracking-wide">
                                         {navbarContent.brand_subtitle}
                                     </span>
                                 </div>
@@ -231,9 +231,9 @@ export default function Navbar() {
                         </Link>
                     </div>
 
-                    {/* Desktop Menu */}
-                    <div className="hidden md:block">
-                        <div className="ml-10 flex items-center space-x-2 lg:space-x-4">
+                    {/* Desktop Menu (lg+ so 768px-1023px tablets get clean app drawer without wrapping) */}
+                    <div className="hidden lg:block">
+                        <div className="ml-4 xl:ml-8 flex items-center space-x-0.5 xl:space-x-2 whitespace-nowrap">
                             <NavLink href="/" active={pathname === "/"}>Home</NavLink>
 
                             {/* Simple & Clean Company Dropdown (Hoverable) */}
@@ -250,26 +250,26 @@ export default function Navbar() {
                                         setIsIndustryOpen(false);
                                     }}
                                     aria-expanded={isCompanyOpen}
-                                    className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-md text-sm font-medium transition-all duration-200 ${isCompanyActive || isCompanyOpen
-                                        ? "text-[#06b6d4] bg-[#06b6d4]/10 font-semibold"
-                                        : "text-[#06124f] hover:text-[#06b6d4] hover:bg-[#06b6d4]/10"
+                                    className={`inline-flex items-center gap-1 px-3 py-2 text-[13px] font-normal transition-colors border-b-2 cursor-pointer ${isCompanyActive || isCompanyOpen
+                                        ? "text-[#1a1a1a] border-[#1a1a1a] font-semibold"
+                                        : "text-[#262626] border-transparent hover:border-[#262626]"
                                         }`}
                                 >
                                     <span>Company</span>
                                     <ChevronDown
-                                        className={`w-4 h-4 transition-transform duration-200 ${isCompanyOpen ? "rotate-180 text-[#06b6d4]" : "text-[#06124f]/70"
+                                        className={`w-3.5 h-3.5 transition-transform duration-150 ${isCompanyOpen ? "rotate-180 text-[#1a1a1a]" : "text-[#616161]"
                                             }`}
                                     />
                                 </button>
 
-                                {/* Simple Box Dropdown Menu */}
+                                {/* Modern Fluent 2 Dropdown Menu */}
                                 <div
-                                    className={`absolute left-0 top-full pt-1.5 w-48 transition-all duration-150 transform origin-top-left z-50 ${isCompanyOpen
+                                    className={`absolute left-0 top-full pt-1.5 w-52 transition-all duration-150 z-50 ${isCompanyOpen
                                         ? "opacity-100 translate-y-0 pointer-events-auto visible"
                                         : "opacity-0 -translate-y-1 pointer-events-none invisible"
                                         }`}
                                 >
-                                    <div className="bg-white border border-[#06b6d4]/30 shadow-xl divide-y divide-gray-100 rounded-lg overflow-hidden">
+                                    <div className="bg-white/95 backdrop-blur-xl border border-gray-200/80 rounded-xl shadow-xl p-1.5 space-y-0.5">
                                         {companySubItems.map((item) => {
                                             const isActive = pathname === item.href;
                                             return (
@@ -277,9 +277,9 @@ export default function Navbar() {
                                                     key={item.href}
                                                     href={item.href}
                                                     onClick={() => setIsCompanyOpen(false)}
-                                                    className={`block px-4 py-2.5 text-sm font-medium transition-colors ${isActive
-                                                        ? "text-[#06b6d4] bg-[#06b6d4]/10 font-semibold"
-                                                        : "text-[#06124f] hover:text-[#06b6d4] hover:bg-[#06b6d4]/5"
+                                                    className={`block px-3.5 py-2 rounded-lg text-[13px] transition-colors ${isActive
+                                                        ? "text-[#0067B8] bg-[#0067B8]/10 font-semibold"
+                                                        : "text-[#262626] hover:bg-gray-100 hover:text-[#1a1a1a]"
                                                         }`}
                                                 >
                                                     {item.title}
@@ -302,35 +302,32 @@ export default function Navbar() {
                                         setIsCompanyOpen(false);
                                     }}
                                     aria-expanded={isIndustryOpen}
-                                    className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-md text-sm font-medium transition-all duration-200 cursor-pointer ${isIndustryOpen
-                                        ? "text-[#06b6d4] bg-[#06b6d4]/10 font-semibold"
-                                        : "text-[#06124f] hover:text-[#06b6d4] hover:bg-[#06b6d4]/10"
+                                    className={`inline-flex items-center gap-1 px-3 py-2 text-[13px] font-normal transition-colors border-b-2 cursor-pointer ${isIndustryOpen
+                                        ? "text-[#1a1a1a] border-[#1a1a1a] font-semibold bg-[#f2f2f2]"
+                                        : "text-[#262626] border-transparent hover:border-[#262626]"
                                         }`}
                                 >
                                     <span>Industry</span>
                                     <ChevronDown
-                                        className={`w-4 h-4 transition-transform duration-200 ${isIndustryOpen ? "rotate-180 text-[#06b6d4]" : "text-[#06124f]/70"
+                                        className={`w-3.5 h-3.5 transition-transform duration-150 ${isIndustryOpen ? "rotate-180 text-[#1a1a1a]" : "text-[#616161]"
                                             }`}
                                     />
                                 </button>
 
-                                {/* Perfectly Centered & Spacious Mega Menu Panel */}
+                                {/* Modern Fluent 2 Mega Menu Panel */}
                                 <div
-                                    className={`fixed left-1/2 -translate-x-1/2 top-[76px] w-[1000px] lg:w-[1060px] xl:w-[1120px] max-w-[95vw] transition-all duration-200 transform origin-top z-50 ${isIndustryOpen
+                                    className={`fixed left-1/2 -translate-x-1/2 top-[68px] w-[1000px] lg:w-[1060px] xl:w-[1120px] max-w-[95vw] transition-all duration-150 z-50 ${isIndustryOpen
                                         ? "opacity-100 translate-y-0 pointer-events-auto visible"
-                                        : "opacity-0 -translate-y-2 pointer-events-none invisible"
+                                        : "opacity-0 -translate-y-1 pointer-events-none invisible"
                                         }`}
                                 >
-                                    <div className="bg-white border border-[#06b6d4]/30 shadow-2xl rounded-2xl p-7 lg:p-8 ring-1 ring-black/5 overflow-hidden">
-                                        {/* Subtle Top Gradient Accent */}
-                                        <div className="h-1 -mx-8 -mt-8 mb-6 bg-linear-to-r from-[#06124f] via-[#06b6d4] to-[#06124f]" />
-
+                                    <div className="bg-white/95 backdrop-blur-xl border border-gray-200/80 rounded-2xl shadow-2xl p-6 lg:p-8">
                                         <div className="flex gap-8">
                                             {/* Left Column: Industry Tabs (Click Only) */}
-                                            <div className="w-72 pr-6 border-r border-[#06b6d4]/15 flex flex-col space-y-1.5 shrink-0">
-                                                <div className="text-xs font-bold tracking-wider text-[#06124f]/60 uppercase mb-2 px-3 flex items-center justify-between">
-                                                    <span>INDUSTRIES</span>
-                                                    <Sparkles className="w-3.5 h-3.5 text-[#06b6d4]" />
+                                            <div className="w-68 pr-6 border-r border-gray-200 flex flex-col space-y-1 shrink-0">
+                                                <div className="text-[11px] font-semibold tracking-wider text-[#616161] uppercase mb-2 px-3 flex items-center justify-between">
+                                                    <span>Industries</span>
+                                                    <Sparkles className="w-3.5 h-3.5 text-[#0067B8]" />
                                                 </div>
 
                                                 {industriesData.map((ind) => {
@@ -341,18 +338,13 @@ export default function Navbar() {
                                                             key={ind.id}
                                                             type="button"
                                                             onClick={() => setSelectedIndustry(ind.id)}
-                                                            className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-full text-left transition-all duration-150 cursor-pointer ${isSelected
-                                                                ? "bg-linear-to-r from-[#06b6d4]/15 to-[#06124f]/5 text-[#06124f] border border-[#06b6d4]/40 font-semibold shadow-xs"
-                                                                : "text-[#06124f]/80 hover:bg-[#06b6d4]/5 border border-transparent font-medium hover:text-[#06124f]"
+                                                            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${isSelected
+                                                                ? "bg-[#0067B8]/10 text-[#0067B8] font-semibold"
+                                                                : "text-[#262626] hover:bg-gray-100 font-normal"
                                                                 }`}
                                                         >
-                                                            <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${isSelected
-                                                                ? "border border-[#06b6d4]/40 bg-white text-[#06b6d4] shadow-xs"
-                                                                : "border border-gray-200 bg-gray-50 text-[#06124f]/60"
-                                                                }`}>
-                                                                <Icon className="w-4.5 h-4.5" />
-                                                            </div>
-                                                            <span className="text-[14px] truncate">
+                                                            <Icon className={`w-4 h-4 shrink-0 ${isSelected ? "text-[#0067B8]" : "text-[#616161]"}`} />
+                                                            <span className="text-[13px] truncate">
                                                                 {ind.name}
                                                             </span>
                                                         </button>
@@ -363,21 +355,18 @@ export default function Navbar() {
                                             {/* Right Area: Solutions & Sales Card */}
                                             <div className="flex-1 flex flex-col justify-between pl-2 min-w-0">
                                                 <div>
-                                                    {/* Selected Industry Header */}
-                                                    <div className="text-xs font-bold uppercase tracking-wider text-[#06124f] mb-5 pb-2.5 border-b border-[#06b6d4]/20 flex items-center justify-between">
-                                                        <span className="text-sm font-bold text-[#06124f]">{currentIndustryData.name}</span>
+                                                    <div className="text-xs font-semibold uppercase tracking-wider text-[#1a1a1a] mb-4 pb-2 border-b border-gray-200 flex items-center justify-between">
+                                                        <span className="text-sm font-semibold text-[#1a1a1a]">{currentIndustryData.name}</span>
                                                     </div>
 
-                                                    {/* Solutions Grid (2 Columns) */}
-                                                    <div className="grid grid-cols-2 gap-y-4 gap-x-8">
+                                                    <div className="grid grid-cols-2 gap-y-2.5 gap-x-8">
                                                         {currentIndustryData.solutions.map((sol, idx) => (
                                                             <Link
                                                                 key={idx}
                                                                 href={sol.href}
                                                                 onClick={() => setIsIndustryOpen(false)}
-                                                                className="text-sm sm:text-[14.5px] font-medium text-[#06124f]/85 hover:text-[#06b6d4] transition-colors flex items-center gap-2.5 group py-1"
+                                                                className="text-[13px] font-normal text-[#262626] hover:text-[#0067B8] hover:underline transition-colors flex items-center gap-2 py-1"
                                                             >
-                                                                <span className="w-1.5 h-1.5 rounded-full bg-[#06124f]/30 group-hover:bg-[#06b6d4] group-hover:scale-125 transition-all shrink-0"></span>
                                                                 <span className="truncate">{sol.name}</span>
                                                             </Link>
                                                         ))}
@@ -385,20 +374,19 @@ export default function Navbar() {
                                                 </div>
 
                                                 {/* Bottom Sales Card */}
-                                                <div className="mt-8 bg-linear-to-r from-[#06124f]/5 via-[#06b6d4]/5 to-transparent border border-[#06b6d4]/25 rounded-xl p-5 flex items-center justify-between gap-4">
+                                                <div className="mt-6 bg-[#f5f8fc] border border-[#0067B8]/15 rounded-xl p-4 flex items-center justify-between gap-4">
                                                     <div>
-                                                        <h5 className="text-[15px] font-bold text-[#06124f]">
+                                                        <h5 className="text-sm font-semibold text-[#1a1a1a]">
                                                             Need different solutions?
                                                         </h5>
-                                                        <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                                                        <p className="text-xs text-[#616161] mt-0.5">
                                                             Get in touch with our experts to find the right solutions tailored to your business needs.
                                                         </p>
                                                     </div>
                                                     <Link
                                                         href="/contact"
                                                         onClick={() => setIsIndustryOpen(false)}
-                                                        className="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white rounded-lg transition-all hover:opacity-90 active:scale-95 shadow-md shrink-0 whitespace-nowrap"
-                                                        style={{ background: "linear-gradient(135deg, #06124f, #06b6d4)" }}
+                                                        className="px-4 py-2 text-xs font-semibold text-white bg-[#0067B8] hover:bg-[#005da6] rounded-md transition-colors shrink-0 whitespace-nowrap"
                                                     >
                                                         Talk to sales
                                                     </Link>
@@ -411,25 +399,25 @@ export default function Navbar() {
 
                             <NavLink href="/products" active={pathname === "/products"}>Products</NavLink>
                             <NavLink href="/services" active={pathname === "/services"}>Services</NavLink>
+                            <NavLink href="/partner-solutions" active={pathname === "/partner-solutions"}>Solution Partner</NavLink>
                             <NavLink href="/warranty" active={pathname === "/warranty"}>Warranty</NavLink>
 
                             <Link
                                 href="/admin-login"
-                                className="ml-2 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 hover:shadow-md active:scale-95 flex items-center gap-1.5"
-                                style={{ background: "linear-gradient(135deg, #06124f, #0a2a5e)", boxShadow: "0 2px 8px rgba(10,42,94,0.3)" }}
+                                className="ml-2 xl:ml-3 px-4 py-1.5 rounded-full text-[12px] font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
                             >
-                                Login
+                                Sign in
                             </Link>
                         </div>
                     </div>
 
-                    {/* Mobile Menu Button */}
-                    <div className="-mr-2 flex md:hidden">
+                    {/* Mobile & Tablet Menu Button */}
+                    <div className="-mr-1.5 flex lg:hidden">
                         <button
                             ref={buttonRef}
                             onClick={() => setIsOpen(!isOpen)}
                             type="button"
-                            className="inline-flex items-center justify-center p-2 rounded-lg text-[#06124f] hover:text-[#06b6d4] hover:bg-gradient-to-r hover:from-[#06b6d4]/10 hover:to-[#06124f]/5 focus:outline-none focus:ring-2 focus:ring-[#06124f]/50 transition-all duration-200 border border-[#06124f]/20"
+                            className="inline-flex items-center justify-center p-2.5 min-w-[44px] min-h-[44px] rounded-xl text-[#262626] hover:bg-gray-100 active:scale-95 focus:outline-none transition-all cursor-pointer"
                             aria-controls="mobile-menu"
                             aria-expanded={isOpen}
                         >
@@ -472,31 +460,31 @@ export default function Navbar() {
                 </div>
             </div>
 
-            {/* Mobile Menu */}
+            {/* Mobile & Tablet App Menu Drawer */}
             {isOpen && (
-                <div ref={menuRef} className="md:hidden bg-white border-b border-[#06b6d4]/20 shadow-xl max-h-[85vh] overflow-y-auto" id="mobile-menu">
-                    <div className="px-4 pt-3 pb-4 space-y-1 sm:px-6">
+                <div ref={menuRef} className="lg:hidden bg-white/98 backdrop-blur-xl border-b border-gray-200 shadow-xl max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain" id="mobile-menu">
+                    <div className="px-4 pt-3 pb-6 space-y-1.5 sm:px-6 max-w-2xl mx-auto">
                         <MobileNavLink href="/" active={pathname === "/"} onClick={() => setIsOpen(false)}>
                             Home
                         </MobileNavLink>
 
                         {/* Mobile Company Accordion */}
-                        <div className="border border-[#06b6d4]/20 divide-y divide-gray-100 bg-white rounded-lg overflow-hidden">
+                        <div className="border border-gray-200 divide-y divide-gray-100 bg-white rounded-xl overflow-hidden">
                             <button
                                 type="button"
                                 onClick={() => setIsMobileCompanyOpen(prev => !prev)}
-                                className={`w-full flex items-center justify-between px-4 py-2.5 text-base font-medium transition-colors ${isCompanyActive ? "text-[#06b6d4] bg-[#06b6d4]/10 font-semibold" : "text-[#06124f]"
+                                className={`w-full flex items-center justify-between px-4 py-3 text-sm font-medium transition-colors ${isCompanyActive ? "text-[#0078D4] bg-[#0078D4]/8 font-semibold" : "text-[#1a1a1a]"
                                     }`}
                             >
                                 <span>Company</span>
                                 <ChevronDown
-                                    className={`w-4 h-4 transition-transform duration-200 text-[#06124f]/60 ${isMobileCompanyOpen ? "rotate-180 text-[#06b6d4]" : ""
+                                    className={`w-4 h-4 transition-transform duration-200 text-[#616161] ${isMobileCompanyOpen ? "rotate-180 text-[#0078D4]" : ""
                                         }`}
                                 />
                             </button>
 
                             {isMobileCompanyOpen && (
-                                <div className="divide-y divide-gray-100 bg-[#06b6d4]/5">
+                                <div className="divide-y divide-gray-100 bg-[#F5F5F7]">
                                     {companySubItems.map((item) => {
                                         const isActive = pathname === item.href;
                                         return (
@@ -507,9 +495,9 @@ export default function Navbar() {
                                                     setIsOpen(false);
                                                     setIsMobileCompanyOpen(false);
                                                 }}
-                                                className={`block pl-7 pr-4 py-2 text-sm font-medium transition-colors ${isActive
-                                                    ? "text-[#06b6d4] bg-[#06b6d4]/15 font-semibold"
-                                                    : "text-[#06124f] hover:text-[#06b6d4] hover:bg-[#06b6d4]/10"
+                                                className={`block pl-7 pr-4 py-2.5 text-sm font-medium transition-colors ${isActive
+                                                    ? "text-[#0078D4] bg-white font-semibold"
+                                                    : "text-[#262626] hover:text-[#0078D4]"
                                                     }`}
                                             >
                                                 {item.title}
@@ -521,34 +509,34 @@ export default function Navbar() {
                         </div>
 
                         {/* Mobile Industry Accordion */}
-                        <div className="border border-[#06b6d4]/20 divide-y divide-gray-100 bg-white rounded-lg overflow-hidden">
+                        <div className="border border-gray-200 divide-y divide-gray-100 bg-white rounded-xl overflow-hidden">
                             <button
                                 type="button"
                                 onClick={() => setIsMobileIndustryOpen(prev => !prev)}
-                                className={`w-full flex items-center justify-between px-4 py-2.5 text-base font-medium transition-colors ${isMobileIndustryOpen ? "text-[#06b6d4] bg-[#06b6d4]/10 font-semibold" : "text-[#06124f]"
+                                className={`w-full flex items-center justify-between px-4 py-3 text-sm font-medium transition-colors ${isMobileIndustryOpen ? "text-[#0078D4] bg-[#0078D4]/8 font-semibold" : "text-[#1a1a1a]"
                                     }`}
                             >
                                 <span>Industry</span>
                                 <ChevronDown
-                                    className={`w-4 h-4 transition-transform duration-200 text-[#06124f]/60 ${isMobileIndustryOpen ? "rotate-180 text-[#06b6d4]" : ""
+                                    className={`w-4 h-4 transition-transform duration-200 text-[#616161] ${isMobileIndustryOpen ? "rotate-180 text-[#0078D4]" : ""
                                         }`}
                                 />
                             </button>
 
                             {isMobileIndustryOpen && (
-                                <div className="divide-y divide-gray-100 bg-[#06b6d4]/5 p-2 space-y-2">
+                                <div className="divide-y divide-gray-100 bg-[#F5F5F7] p-2 space-y-2">
                                     {industriesData.map((ind) => {
                                         const Icon = ind.icon;
                                         const isExpanded = activeMobileIndustry === ind.id;
                                         return (
-                                            <div key={ind.id} className="rounded-lg border border-[#06b6d4]/20 bg-white overflow-hidden">
+                                            <div key={ind.id} className="rounded-lg border border-gray-200 bg-white overflow-hidden">
                                                 <button
                                                     type="button"
                                                     onClick={() => setActiveMobileIndustry(isExpanded ? null : ind.id)}
-                                                    className="w-full flex items-center justify-between px-3 py-2.5 text-left text-xs font-bold text-[#06124f]"
+                                                    className="w-full flex items-center justify-between px-3 py-2.5 text-left text-xs font-semibold text-[#1a1a1a]"
                                                 >
                                                     <div className="flex items-center gap-2">
-                                                        <div className="w-6 h-6 rounded-full border border-[#06b6d4]/30 bg-[#06b6d4]/10 text-[#06b6d4] flex items-center justify-center">
+                                                        <div className="w-6 h-6 rounded-full bg-[#0078D4]/10 text-[#0078D4] flex items-center justify-center">
                                                             <Icon className="w-3.5 h-3.5" />
                                                         </div>
                                                         <span>{ind.name}</span>
@@ -557,7 +545,7 @@ export default function Navbar() {
                                                 </button>
 
                                                 {isExpanded && (
-                                                    <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-gray-100 bg-gray-50/50">
+                                                    <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-gray-100 bg-gray-50/70">
                                                         {ind.solutions.map((sol, sIdx) => (
                                                             <Link
                                                                 key={sIdx}
@@ -566,9 +554,9 @@ export default function Navbar() {
                                                                     setIsOpen(false);
                                                                     setIsMobileIndustryOpen(false);
                                                                 }}
-                                                                className="block py-1 text-xs text-[#06124f]/80 hover:text-[#06b6d4] transition-colors"
+                                                                className="block py-1.5 text-xs text-[#262626] hover:text-[#0078D4] transition-colors"
                                                             >
-                                                                • {sol.name}
+                                                                &bull; {sol.name}
                                                             </Link>
                                                         ))}
                                                     </div>
@@ -585,8 +573,7 @@ export default function Navbar() {
                                                 setIsOpen(false);
                                                 setIsMobileIndustryOpen(false);
                                             }}
-                                            className="block text-center w-full py-2.5 text-xs font-bold text-white rounded-lg shadow-md transition-opacity hover:opacity-90"
-                                            style={{ background: "linear-gradient(135deg, #06124f, #06b6d4)" }}
+                                            className="block text-center w-full py-2.5 text-xs font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] rounded-full transition-colors"
                                         >
                                             Talk to sales
                                         </Link>
@@ -601,18 +588,20 @@ export default function Navbar() {
                         <MobileNavLink href="/services" active={pathname === "/services"} onClick={() => setIsOpen(false)}>
                             Services
                         </MobileNavLink>
+                        <MobileNavLink href="/partner-solutions" active={pathname === "/partner-solutions"} onClick={() => setIsOpen(false)}>
+                            Solution Partner
+                        </MobileNavLink>
                         <MobileNavLink href="/warranty" active={pathname === "/warranty"} onClick={() => setIsOpen(false)}>
                             Warranty
                         </MobileNavLink>
 
-                        <div className="px-2 pt-2 pb-2">
+                        <div className="pt-2">
                             <Link
                                 href="/admin-login"
                                 onClick={() => setIsOpen(false)}
-                                className="flex items-center justify-center w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 shadow-md"
-                                style={{ background: "linear-gradient(135deg, #06124f, #0a2a5e)" }}
+                                className="flex items-center justify-center w-full px-4 py-2.5 rounded-full text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] transition-colors"
                             >
-                                Login
+                                Sign in
                             </Link>
                         </div>
                     </div>
@@ -625,9 +614,9 @@ export default function Navbar() {
 const NavLink = ({ href, active, children }: { href: string; active?: boolean; children: React.ReactNode }) => (
     <Link
         href={href}
-        className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${active
-            ? "text-[#06b6d4] bg-[#06b6d4]/10 font-semibold"
-            : "text-[#06124f] hover:text-[#06b6d4] hover:bg-[#06b6d4]/10"
+        className={`px-2.5 xl:px-3 py-2 text-[13px] whitespace-nowrap transition-colors border-b-2 ${active
+            ? "text-[#1a1a1a] border-[#1a1a1a] font-semibold"
+            : "text-[#262626] border-transparent hover:border-[#262626]"
             }`}
     >
         {children}
@@ -648,9 +637,9 @@ const MobileNavLink = ({
     <Link
         href={href}
         onClick={onClick}
-        className={`block px-4 py-2.5 rounded-lg text-base font-medium transition-all duration-200 ${active
-            ? "text-[#06b6d4] bg-[#06b6d4]/10 font-semibold border-l-4 border-[#06b6d4]"
-            : "text-[#06124f] hover:text-[#06b6d4] hover:bg-linear-to-r hover:from-[#06b6d4]/10 hover:to-[#06124f]/5 border-l-4 border-transparent hover:border-[#06b6d4]"
+        className={`flex items-center min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${active
+            ? "text-[#0078D4] bg-[#0078D4]/10 font-semibold"
+            : "text-[#262626] hover:bg-[#F5F5F7] active:bg-gray-200/70"
             }`}
     >
         {children}

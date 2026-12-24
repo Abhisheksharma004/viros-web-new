@@ -227,50 +227,50 @@ function LeaveRequestMobileCard({
             : "—";
 
     return (
-        <article className="px-4 py-4 active:bg-gray-50/80 sm:px-5">
+        <article className="px-4 py-4 active:bg-[#F5F5F7]/70 sm:px-5">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-[#06b6d4]">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0078D4]">
                         {row.request_id}
                     </p>
-                    <p className="mt-0.5 text-base font-bold leading-snug text-gray-900">
+                    <p className="mt-0.5 text-sm sm:text-base font-semibold leading-snug text-[#1a1a1a]">
                         {row.policy_name}
-                        <span className="ml-1 text-sm font-semibold text-gray-500">
+                        <span className="ml-1 text-xs sm:text-sm font-medium text-[#616161]">
                             ({row.policy_code})
                         </span>
                     </p>
                 </div>
                 <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${statusStyle.className}`}
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${statusStyle.className}`}
                 >
                     {statusLabel}
                 </span>
             </div>
 
             <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <div className="rounded-md border border-gray-100 bg-gray-50/90 px-3 py-2.5">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                <div className="rounded-[6px] border border-gray-100 bg-[#F5F5F7]/70 px-3 py-2.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
                         Period
                     </p>
-                    <p className="mt-0.5 text-sm font-semibold text-gray-900">{period}</p>
-                    <p className="text-xs text-gray-500">{leaveDayTypeLabel(row.day_type)}</p>
+                    <p className="mt-0.5 text-xs sm:text-sm font-semibold text-[#1a1a1a]">{period}</p>
+                    <p className="text-[11px] text-[#616161]">{leaveDayTypeLabel(row.day_type)}</p>
                 </div>
-                <div className="rounded-md border border-gray-100 bg-gray-50/90 px-3 py-2.5">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                <div className="rounded-[6px] border border-gray-100 bg-[#F5F5F7]/70 px-3 py-2.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#616161]">
                         Days
                     </p>
-                    <p className="mt-0.5 text-2xl font-black tabular-nums text-gray-900">
+                    <p className="mt-0.5 text-xl sm:text-2xl font-bold tabular-nums text-[#1a1a1a]">
                         {row.days}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-[11px] text-[#616161]">
                         Applied {formatLeaveDisplayDate(row.applied_on)}
                     </p>
                 </div>
             </div>
 
             {row.reason ? (
-                <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                    <span className="font-bold text-gray-800">Reason:</span> {row.reason}
+                <p className="mt-3 text-xs sm:text-sm leading-relaxed text-[#262626]">
+                    <span className="font-semibold text-[#1a1a1a]">Reason:</span> {row.reason}
                 </p>
             ) : null}
 
@@ -286,7 +286,7 @@ function LeaveRequestMobileCard({
                     type="button"
                     disabled={withdrawBusyId === row.id}
                     onClick={() => onWithdraw(row)}
-                    className="mt-3 flex h-11 w-full touch-manipulation items-center justify-center gap-2 rounded-md border border-gray-300 bg-white text-sm font-bold text-gray-800 shadow-sm active:bg-gray-50 disabled:opacity-60"
+                    className="mt-3 flex h-10 w-full touch-manipulation items-center justify-center gap-2 rounded-[6px] border border-gray-200 bg-white text-sm font-medium text-[#262626] shadow-2xs hover:bg-[#F5F5F7] active:bg-[#F5F5F7] disabled:opacity-60 cursor-pointer"
                 >
                     {withdrawBusyId === row.id ? (
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -315,18 +315,18 @@ export function LeaveHistoryFilterBar({
     ];
 
     return (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {filters.map((f) => (
                 <button
                     key={f.id}
                     type="button"
                     onClick={() => onFilterChange(f.id)}
-                    className={`touch-manipulation rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                    className={`touch-manipulation rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer ${
                         filter === f.id
                             ? f.id === "rejected"
-                                ? "bg-red-600 text-white"
-                                : "bg-[#0a2a5e] text-white"
-                            : "border border-gray-200 bg-white text-gray-700 active:bg-gray-50"
+                                ? "bg-red-600 text-white shadow-2xs"
+                                : "bg-[#0078D4] text-white shadow-2xs"
+                            : "border border-gray-200 bg-white text-[#262626] hover:bg-[#F5F5F7]"
                     }`}
                 >
                     {f.label}
@@ -362,19 +362,19 @@ export function LeaveRequestsSection({
     toolbar?: ReactNode;
 }) {
     return (
-        <div className="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm">
-            <div className="border-b border-gray-100 px-4 py-4 sm:px-6">
+        <div className="overflow-hidden rounded-[8px] border border-gray-200/80 bg-white shadow-xs">
+            <div className="border-b border-gray-100 px-4 py-3.5 sm:px-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 className="text-base font-bold text-gray-900 sm:text-lg">{title}</h2>
-                        <p className="text-sm text-gray-600">{subtitle}</p>
+                        <h2 className="text-sm sm:text-base font-semibold text-[#1a1a1a]">{title}</h2>
+                        <p className="text-xs text-[#616161] mt-0.5">{subtitle}</p>
                     </div>
                     {showNewRequestButton && onNewRequest ? (
                         <button
                             type="button"
                             onClick={onNewRequest}
                             disabled={!policiesAvailable}
-                            className="hidden h-9 w-full touch-manipulation items-center justify-center gap-1.5 rounded-md border border-gray-200 px-3 text-xs font-bold text-[#0a2a5e] active:bg-gray-50 disabled:opacity-60 sm:inline-flex sm:w-auto sm:rounded-md md:inline-flex"
+                            className="hidden h-9 w-full touch-manipulation items-center justify-center gap-1.5 rounded-[6px] border border-[#0078D4]/30 bg-[#0078D4]/[0.06] px-3 text-xs font-semibold text-[#0078D4] hover:bg-[#0078D4]/[0.12] disabled:opacity-60 sm:inline-flex sm:w-auto cursor-pointer transition-colors"
                         >
                             <Plus className="h-3.5 w-3.5" />
                             New request
@@ -386,7 +386,7 @@ export function LeaveRequestsSection({
 
             <div className="divide-y divide-gray-100 md:hidden">
                 {rows.length === 0 ? (
-                    <p className="px-4 py-12 text-center text-sm text-gray-500">{emptyMessage}</p>
+                    <p className="px-4 py-12 text-center text-sm text-[#616161]">{emptyMessage}</p>
                 ) : (
                     rows.map((row) => {
                         const statusStyle = LEAVE_STATUS_STYLES[row.status];
@@ -411,38 +411,38 @@ export function LeaveRequestsSection({
 
             <div className="hidden overflow-x-auto md:block">
                 {rows.length === 0 ? (
-                    <p className="px-6 py-10 text-center text-sm text-gray-500">{emptyMessage}</p>
+                    <p className="px-6 py-10 text-center text-sm text-[#616161]">{emptyMessage}</p>
                 ) : (
                     <table className="w-full min-w-[720px] text-left">
                         <thead>
-                            <tr className="bg-[#0a2a5e]/8">
-                                <th className="whitespace-nowrap px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#0a2a5e]">
+                            <tr className="border-b border-gray-200 bg-[#F5F5F7]">
+                                <th className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Request ID
                                 </th>
-                                <th className="whitespace-nowrap px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#0a2a5e]">
+                                <th className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Type
                                 </th>
-                                <th className="whitespace-nowrap px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#0a2a5e]">
+                                <th className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Period
                                 </th>
-                                <th className="whitespace-nowrap px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#0a2a5e]">
+                                <th className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Days
                                 </th>
-                                <th className="whitespace-nowrap px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#0a2a5e]">
+                                <th className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Status
                                 </th>
-                                <th className="whitespace-nowrap px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#0a2a5e]">
+                                <th className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Applied on
                                 </th>
                                 {showWithdrawAction ? (
-                                    <th className="whitespace-nowrap px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-[#0a2a5e]">
+                                    <th className="whitespace-nowrap px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                         Action
                                     </th>
                                 ) : null}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
-                            {rows.map((row, idx) => {
+                            {rows.map((row) => {
                                 const statusStyle = LEAVE_STATUS_STYLES[row.status];
                                 const statusLabel = statusDisplayLabel(
                                     row.status,
@@ -451,43 +451,43 @@ export function LeaveRequestsSection({
                                 return (
                                     <tr
                                         key={row.id}
-                                        className={idx % 2 === 1 ? "bg-gray-50/60" : "bg-white"}
+                                        className="transition-colors hover:bg-[#0078D4]/[0.04]"
                                     >
-                                        <td className="whitespace-nowrap px-4 py-3.5 text-sm font-bold text-gray-900">
+                                        <td className="whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-[#0078D4]">
                                             {row.request_id}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-3.5 text-sm font-medium text-gray-800">
+                                        <td className="whitespace-nowrap px-4 py-3.5 text-sm font-medium text-[#1a1a1a]">
                                             {row.policy_name}
-                                            <span className="ml-1 text-xs text-gray-500">
+                                            <span className="ml-1 text-xs text-[#616161]">
                                                 ({row.policy_code})
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3.5 text-sm text-gray-800">
-                                            <p className="font-semibold">
+                                        <td className="px-4 py-3.5 text-sm text-[#1a1a1a]">
+                                            <p className="font-medium">
                                                 {row.start_date && row.end_date
                                                     ? row.start_date === row.end_date
                                                         ? formatLeaveDisplayDate(row.start_date)
                                                         : `${formatLeaveDisplayDate(row.start_date)} – ${formatLeaveDisplayDate(row.end_date)}`
                                                     : "—"}
                                             </p>
-                                            <p className="text-xs text-gray-500">
+                                            <p className="text-xs text-[#616161]">
                                                 {leaveDayTypeLabel(row.day_type)}
                                             </p>
                                             {row.reason ? (
                                                 <p
-                                                    className="mt-1 line-clamp-2 text-xs text-gray-600"
+                                                    className="mt-1 line-clamp-2 text-xs text-[#616161]"
                                                     title={row.reason}
                                                 >
                                                     {row.reason}
                                                 </p>
                                             ) : null}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-3.5 text-sm font-bold tabular-nums text-gray-900">
+                                        <td className="whitespace-nowrap px-4 py-3.5 text-sm font-semibold tabular-nums text-[#1a1a1a]">
                                             {row.days}
                                         </td>
                                         <td className="whitespace-nowrap px-4 py-3.5">
                                             <span
-                                                className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ring-1 ring-inset ${statusStyle.className}`}
+                                                className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${statusStyle.className}`}
                                             >
                                                 {statusLabel}
                                             </span>
@@ -498,7 +498,7 @@ export function LeaveRequestsSection({
                                                 rejectionReason={row.rejection_reason}
                                             />
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-3.5 text-sm text-gray-600">
+                                        <td className="whitespace-nowrap px-4 py-3.5 text-sm text-[#616161]">
                                             {formatLeaveDisplayDate(row.applied_on)}
                                         </td>
                                         {showWithdrawAction ? (
@@ -508,7 +508,7 @@ export function LeaveRequestsSection({
                                                         type="button"
                                                         disabled={withdrawBusyId === row.id}
                                                         onClick={() => void onWithdraw(row)}
-                                                        className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 text-xs font-bold text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60"
+                                                        className="inline-flex h-8 items-center justify-center gap-1.5 rounded-[6px] border border-gray-200 bg-white px-2.5 text-xs font-medium text-[#262626] hover:bg-[#F5F5F7] disabled:opacity-60 cursor-pointer transition-colors"
                                                     >
                                                         {withdrawBusyId === row.id ? (
                                                             <Loader2 className="h-3.5 w-3.5 animate-spin" />

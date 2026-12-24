@@ -146,21 +146,26 @@ export default function AttendancePunchModal({
 
     useEffect(() => {
         if (!open) {
-            stopCamera();
-            setCapturedPhoto(null);
-            setPreviewPhoto(false);
-            setLocation(null);
-            setLocationError("");
-            setCameraError("");
-            return;
+            const resetTimer = window.setTimeout(() => {
+                stopCamera();
+                setCapturedPhoto(null);
+                setPreviewPhoto(false);
+                setLocation(null);
+                setLocationError("");
+                setCameraError("");
+            }, 0);
+            return () => window.clearTimeout(resetTimer);
         }
 
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
-        void fetchLocation();
-        void startCamera();
+        const initTimer = window.setTimeout(() => {
+            void fetchLocation();
+            void startCamera();
+        }, 0);
 
         return () => {
+            window.clearTimeout(initTimer);
             document.body.style.overflow = prevOverflow;
             stopCamera();
         };
@@ -222,7 +227,7 @@ export default function AttendancePunchModal({
             >
                 <button
                     type="button"
-                    className="absolute inset-0 bg-[#06124f]/60 backdrop-blur-sm"
+                    className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                     onClick={() => !busy && onClose()}
                     aria-label="Close dialog backdrop"
                 />
@@ -231,49 +236,51 @@ export default function AttendancePunchModal({
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="punch-modal-title"
-                    className="relative flex max-h-[min(92dvh,100%)] w-full max-w-lg flex-col overflow-hidden rounded-t-lg border border-[#0a2a5e]/10 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-md"
+                    className="relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[12px] border border-gray-200/80 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-[10px]"
                 >
                     {/* Header */}
-                    <div
-                        className="relative shrink-0 px-4 pb-4 pt-5 text-white sm:px-5 sm:pt-5"
-                        style={{
-                            background: "linear-gradient(135deg, #06124f 0%, #0a2a5e 55%, #0d3a7a 100%)",
-                        }}
-                    >
+                    <div className="relative shrink-0 overflow-hidden bg-[#04163b] px-4 pb-4 pt-5 text-white sm:px-5 sm:pt-5">
+                        <div
+                            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(0,120,212,0.34),transparent_55%)]"
+                            aria-hidden
+                        />
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={busy}
-                            className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-md bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-50 sm:right-4 sm:top-4"
+                            className="relative z-10 float-right flex h-9 w-9 items-center justify-center rounded-[6px] bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-50 cursor-pointer"
                             aria-label="Close"
                         >
-                            <X className="h-5 w-5" />
+                            <X className="h-4 w-4" />
                         </button>
-                        <div className="pr-12">
-                            <h2 id="punch-modal-title" className="text-xl font-bold sm:text-2xl">
+                        <div className="relative z-10 pr-12">
+                            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8]">
+                                Attendance Verification
+                            </span>
+                            <h2 id="punch-modal-title" className="mt-0.5 text-lg font-semibold sm:text-xl">
                                 {title}
                             </h2>
-                            <p className="mt-1 text-sm text-white/75">
+                            <p className="mt-0.5 text-xs sm:text-sm text-white/75">
                                 Capture your selfie, then confirm GPS location
                             </p>
                         </div>
                     </div>
 
                     {/* Scrollable body */}
-                    <div className="flex-1 overflow-y-auto overscroll-contain bg-[#f8fafc] p-4 sm:p-5">
-                        <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-5">
+                    <div className="flex-1 overflow-y-auto overscroll-contain bg-[#F5F5F7] p-3.5 sm:p-5">
+                        <div className="flex flex-col gap-3.5 md:grid md:grid-cols-2 md:gap-4">
                             {/* Live selfie */}
-                            <section className="overflow-hidden rounded-md border border-[#0a2a5e]/10 bg-white shadow-sm">
-                                <div className="flex items-center gap-2 border-b border-[#0a2a5e]/10 bg-[#0a2a5e]/5 px-4 py-3">
-                                    <Camera className="h-4 w-4 shrink-0 text-[#0a2a5e]" aria-hidden />
-                                    <span className="text-sm font-bold text-[#0a2a5e]">Live selfie</span>
+                            <section className="overflow-hidden rounded-[8px] border border-gray-200/80 bg-white shadow-xs">
+                                <div className="flex items-center gap-2 border-b border-gray-100 px-3.5 py-2.5">
+                                    <Camera className="h-4 w-4 shrink-0 text-[#0078D4]" aria-hidden />
+                                    <span className="text-xs font-semibold text-[#1a1a1a]">Live selfie</span>
                                     {capturedPhoto && (
-                                        <span className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                        <span className="ml-auto rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                                             Captured
                                         </span>
                                     )}
                                 </div>
-                                <div className="relative aspect-square mx-auto w-full max-w-[300px] bg-gray-900 sm:max-w-[320px]">
+                                <div className="relative aspect-square mx-auto w-full max-w-[280px] bg-gray-900 sm:max-w-[320px]">
                                     {!capturedPhoto ? (
                                         <>
                                             <video
@@ -285,13 +292,13 @@ export default function AttendancePunchModal({
                                             />
                                             {!cameraReady && !cameraError && (
                                                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/90">
-                                                    <Loader2 className="h-6 w-6 animate-spin" />
-                                                    <p className="text-sm font-medium">Starting camera…</p>
+                                                    <Loader2 className="h-6 w-6 animate-spin text-[#38bdf8]" />
+                                                    <p className="text-xs font-medium">Starting camera…</p>
                                                 </div>
                                             )}
                                             {cameraError && (
                                                 <div className="absolute inset-0 flex items-center justify-center p-4">
-                                                    <p className="rounded-md bg-red-500/90 px-3 py-2 text-center text-sm text-white">
+                                                    <p className="rounded-[6px] bg-red-500/90 px-3 py-2 text-center text-xs text-white">
                                                         {cameraError}
                                                     </p>
                                                 </div>
@@ -301,7 +308,7 @@ export default function AttendancePunchModal({
                                         <button
                                             type="button"
                                             onClick={() => setPreviewPhoto(true)}
-                                            className="absolute inset-0 h-full w-full cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-[#06b6d4] focus:ring-inset"
+                                            className="absolute inset-0 h-full w-full cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-[#0078D4] focus:ring-inset"
                                             aria-label="View full size photo"
                                         >
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -311,7 +318,7 @@ export default function AttendancePunchModal({
                                                 className="h-full w-full object-cover"
                                                 style={{ transform: "scaleX(-1)" }}
                                             />
-                                            <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                                            <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
                                                 Tap to enlarge
                                             </span>
                                         </button>
@@ -320,43 +327,43 @@ export default function AttendancePunchModal({
                             </section>
 
                             {/* Live location */}
-                            <section className="flex flex-col overflow-hidden rounded-md border border-[#0a2a5e]/10 bg-white shadow-sm">
-                                <div className="flex items-center justify-between gap-2 border-b border-[#0a2a5e]/10 bg-[#0a2a5e]/5 px-4 py-3">
-                                    <div className="flex items-center gap-2 text-sm font-bold text-[#0a2a5e]">
-                                        <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+                            <section className="flex flex-col overflow-hidden rounded-[8px] border border-gray-200/80 bg-white shadow-xs">
+                                <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-3.5 py-2.5">
+                                    <div className="flex items-center gap-2 text-xs font-semibold text-[#1a1a1a]">
+                                        <MapPin className="h-4 w-4 shrink-0 text-[#0078D4]" aria-hidden />
                                         Live location
                                     </div>
                                     <button
                                         type="button"
                                         onClick={() => void fetchLocation()}
                                         disabled={locationLoading}
-                                        className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md border border-[#0a2a5e]/15 bg-white px-3 text-xs font-semibold text-[#0a2a5e] transition hover:bg-[#0a2a5e]/5 disabled:opacity-50"
+                                        className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-[6px] border border-gray-200 bg-white px-2.5 text-xs font-medium text-[#262626] transition hover:bg-[#F5F5F7] disabled:opacity-50 cursor-pointer"
                                     >
                                         <RefreshCw
-                                            className={`h-3.5 w-3.5 ${locationLoading ? "animate-spin" : ""}`}
+                                            className={`h-3 w-3 ${locationLoading ? "animate-spin text-[#0078D4]" : ""}`}
                                         />
                                         Refresh
                                     </button>
                                 </div>
-                                <div className="flex flex-1 flex-col justify-center p-4">
+                                <div className="flex flex-1 flex-col justify-center p-3.5 sm:p-4">
                                     {locationLoading && (
-                                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                                            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#06b6d4]" />
+                                        <div className="flex items-center gap-2 text-sm text-[#616161]">
+                                            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#0078D4]" />
                                             Getting GPS coordinates…
                                         </div>
                                     )}
                                     {locationError && (
-                                        <p className="rounded-md border border-red-100 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+                                        <p className="rounded-[6px] border border-red-200 bg-red-50 px-3 py-2.5 text-xs sm:text-sm text-red-700">
                                             {locationError}
                                         </p>
                                     )}
                                     {location && !locationLoading && (
                                         <div className="space-y-2">
-                                            <p className="text-sm leading-relaxed text-gray-800">
+                                            <p className="text-xs sm:text-sm leading-relaxed text-[#1a1a1a]">
                                                 {location.address ??
                                                     `${location.latitude.toFixed(5)}, ${location.longitude.toFixed(5)}`}
                                             </p>
-                                            <p className="text-xs text-gray-500">
+                                            <p className="text-xs text-[#616161]">
                                                 {location.latitude.toFixed(6)}, {location.longitude.toFixed(6)}{" "}
                                                 · ±{location.accuracy}m
                                             </p>
@@ -364,14 +371,14 @@ export default function AttendancePunchModal({
                                                 href={`https://www.google.com/maps?q=${location.latitude},${location.longitude}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-1 text-sm font-semibold text-[#06b6d4] hover:underline"
+                                                className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-[#0078D4] hover:underline"
                                             >
                                                 Open in Maps →
                                             </a>
                                         </div>
                                     )}
                                     {!locationLoading && !locationError && !location && (
-                                        <p className="text-sm text-gray-500">Waiting for location…</p>
+                                        <p className="text-sm text-[#616161]">Waiting for location…</p>
                                     )}
                                 </div>
                             </section>
@@ -379,24 +386,24 @@ export default function AttendancePunchModal({
                     </div>
 
                     {/* Footer actions */}
-                    <div className="shrink-0 border-t border-[#0a2a5e]/10 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5">
+                    <div className="shrink-0 border-t border-gray-200/80 bg-white p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4">
                         {!capturedPhoto ? (
                             <button
                                 type="button"
                                 onClick={capturePhoto}
                                 disabled={!cameraReady}
-                                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-md bg-[#06b6d4] text-base font-bold text-white shadow-lg shadow-[#06b6d4]/25 transition active:scale-[0.98] hover:bg-[#05a8b8] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[48px] sm:text-sm"
+                                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] text-sm font-semibold text-white shadow-xs transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                             >
-                                <Camera className="h-5 w-5" aria-hidden />
+                                <Camera className="h-4 w-4" aria-hidden />
                                 Capture photo
                             </button>
                         ) : (
-                            <div className="flex flex-col gap-2.5 sm:flex-row">
+                            <div className="flex flex-col gap-2 sm:flex-row">
                                 <button
                                     type="button"
                                     onClick={retakePhoto}
                                     disabled={busy}
-                                    className="min-h-[52px] flex-1 rounded-md border border-[#0a2a5e]/20 bg-white text-base font-bold text-[#0a2a5e] transition active:bg-[#0a2a5e]/5 disabled:opacity-50 sm:min-h-[48px] sm:text-sm"
+                                    className="min-h-[46px] flex-1 rounded-[6px] border border-gray-200 bg-white text-sm font-medium text-[#262626] transition hover:bg-[#F5F5F7] disabled:opacity-50 cursor-pointer"
                                 >
                                     Retake
                                 </button>
@@ -404,7 +411,7 @@ export default function AttendancePunchModal({
                                     type="button"
                                     onClick={() => void handleConfirm()}
                                     disabled={!canSubmit}
-                                    className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-md bg-[#06124f] text-base font-bold text-white shadow-lg shadow-[#06124f]/20 transition active:scale-[0.98] hover:bg-[#0a2a5e] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[48px] sm:text-sm"
+                                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] text-sm font-semibold text-white shadow-xs transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                 >
                                     {busy ? (
                                         <>

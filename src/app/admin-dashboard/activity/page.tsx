@@ -115,135 +115,163 @@ export default function ActivityLogPage() {
     };
 
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2.5">
-                        <Activity className="h-7 w-7 text-[#0a2a5e]" />
-                        Activity Log Directory
-                    </h1>
-                    <p className="mt-1 text-sm text-gray-500">
-                        Real-time audit log of admin updates, employee additions, leave requests, expenses, and system activities.
-                    </p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <div className="relative w-full md:w-72">
-                        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
-                        <input
-                            type="text"
-                            placeholder="Search activity logs..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full rounded-md border border-gray-300 bg-white pl-9 pr-4 py-2 text-sm text-gray-900 placeholder:text-gray-500 shadow-sm outline-none focus:border-[#0a2a5e] focus:ring-2 focus:ring-[#0a2a5e]/20 transition-colors"
-                        />
+        <div className="space-y-3.5 sm:space-y-4">
+            {/* Hero Header */}
+            <section className="relative overflow-hidden rounded-[14px] border border-[#0078D4]/20 bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full blur-2xl"
+                    style={{
+                        background:
+                            "radial-gradient(circle, rgba(0,120,212,0.34) 0%, rgba(0,120,212,0) 72%)",
+                    }}
+                    aria-hidden
+                />
+                <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            <Activity className="h-3 w-3" aria-hidden />
+                            Reports
+                        </div>
+                        <h1 className="mt-1.5 text-lg font-light tracking-tight text-white sm:text-xl">
+                            Activity Log Directory
+                        </h1>
+                        <p className="mt-0.5 text-xs text-slate-300">
+                            Real-time audit log of admin updates, employee additions, leave requests, expenses, and system activities.
+                        </p>
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => void fetchActivityLogs()}
-                        disabled={isLoading}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50 disabled:opacity-50"
-                        title="Refresh activities"
-                    >
-                        <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin text-[#0a2a5e]" : ""}`} />
-                    </button>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => void fetchActivityLogs()}
+                            disabled={isLoading}
+                            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-50 sm:text-sm"
+                            title="Refresh activities"
+                        >
+                            <RefreshCw className={`h-3.5 w-3.5 text-[#38bdf8] ${isLoading ? "animate-spin" : ""}`} />
+                            Refresh
+                        </button>
+                    </div>
                 </div>
-            </div>
+            </section>
 
             {/* Summary Stat Cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4">
                     <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Total Activities</p>
-                        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-50 text-blue-600">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Total Activities
+                        </p>
+                        <div className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#0078D4]/10 text-[#0078D4]">
                             <Activity className="h-4 w-4" />
                         </div>
                     </div>
-                    <p className="mt-3 text-3xl font-bold text-gray-900">{stats.total}</p>
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-[#242424]">{stats.total}</p>
                 </div>
 
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4">
                     <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Employee Events</p>
-                        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-emerald-50 text-emerald-600">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Employee Events
+                        </p>
+                        <div className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-emerald-500/10 text-emerald-600">
                             <UserCheck className="h-4 w-4" />
                         </div>
                     </div>
-                    <p className="mt-3 text-3xl font-bold text-emerald-600">{stats.employees}</p>
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-emerald-700">{stats.employees}</p>
                 </div>
 
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4">
                     <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Leave & Expenses</p>
-                        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-purple-50 text-purple-600">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Leave & Expenses
+                        </p>
+                        <div className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-purple-500/10 text-purple-600">
                             <Calendar className="h-4 w-4" />
                         </div>
                     </div>
-                    <p className="mt-3 text-3xl font-bold text-purple-600">{stats.leaveAndExpenses}</p>
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-purple-700">
+                        {stats.leaveAndExpenses}
+                    </p>
                 </div>
 
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4">
                     <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Work Logs</p>
-                        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-cyan-50 text-cyan-600">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Work Logs
+                        </p>
+                        <div className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#0078D4]/10 text-[#0078D4]">
                             <Briefcase className="h-4 w-4" />
                         </div>
                     </div>
-                    <p className="mt-3 text-3xl font-bold text-cyan-600">{stats.workEntries}</p>
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-[#0078D4]">{stats.workEntries}</p>
                 </div>
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-gray-200 pb-3">
-                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500 mr-2">
-                    <Filter className="h-3.5 w-3.5" />
-                    <span>Filter By:</span>
-                </div>
-                {CATEGORIES.map((cat) => (
-                    <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setSelectedCategory(cat)}
-                        className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                            selectedCategory === cat
-                                ? "bg-[#0a2a5e] text-white shadow-xs"
-                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                        }`}
-                    >
-                        {cat}
-                    </button>
-                ))}
-            </div>
+            {/* Activity Table Card */}
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-sm">
+                <div className="flex flex-col gap-3 border-b border-gray-200/80 px-4 py-3.5">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p className="text-sm font-semibold text-[#242424]">Activity Records</p>
+                            <p className="mt-0.5 text-xs text-[#616161]">
+                                {isLoading
+                                    ? "Loading activity logs..."
+                                    : `Showing ${activities.length} activity item(s).`}
+                            </p>
+                        </div>
 
-            {/* Activity Table */}
-            <div className="overflow-hidden rounded-md border border-gray-100 bg-white shadow-sm">
-                <div className="border-b border-gray-100 p-6 flex items-center justify-between">
-                    <div>
-                        <p className="text-sm font-semibold text-gray-900">Activity Records</p>
-                        <p className="mt-1 text-xs text-gray-500">
-                            {isLoading ? "Loading activity logs..." : `Showing ${activities.length} activity item(s).`}
-                        </p>
+                        <div className="relative w-full sm:max-w-xs">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]" />
+                            <input
+                                type="text"
+                                placeholder="Search activity logs..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full rounded-[10px] border border-gray-300 bg-white py-2 pl-9 pr-3 text-xs text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 sm:text-sm"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            <Filter className="h-3.5 w-3.5" />
+                            <span>Filter:</span>
+                        </div>
+                        {CATEGORIES.map((cat) => (
+                            <button
+                                key={cat}
+                                type="button"
+                                onClick={() => setSelectedCategory(cat)}
+                                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+                                    selectedCategory === cat
+                                        ? "bg-[#0078D4] text-white shadow-xs"
+                                        : "bg-[#F5F5F7] text-[#616161] hover:bg-gray-200/80 hover:text-[#242424]"
+                                }`}
+                            >
+                                {cat}
+                            </button>
+                        ))}
                     </div>
                 </div>
 
-                <div className="overflow-x-auto p-6">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
+                <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-gray-200/80">
+                        <thead className="bg-[#F5F5F7]/80">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Category
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Activity Title & Details
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Actor
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Timestamp
                                 </th>
-                                <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     Action
                                 </th>
                             </tr>
@@ -252,9 +280,9 @@ export default function ActivityLogPage() {
                         <tbody className="divide-y divide-gray-100">
                             {isLoading && (
                                 <tr>
-                                    <td className="px-6 py-8 text-center text-sm text-gray-500" colSpan={5}>
+                                    <td className="px-4 py-10 text-center text-sm text-[#616161]" colSpan={5}>
                                         <div className="inline-flex items-center gap-2">
-                                            <RefreshCw className="h-4 w-4 animate-spin text-[#0a2a5e]" />
+                                            <RefreshCw className="h-4 w-4 animate-spin text-[#0078D4]" />
                                             <span>Loading activity logs…</span>
                                         </div>
                                     </td>
@@ -263,7 +291,7 @@ export default function ActivityLogPage() {
 
                             {!isLoading && activities.length === 0 && (
                                 <tr>
-                                    <td className="px-6 py-8 text-center text-sm text-gray-500" colSpan={5}>
+                                    <td className="px-4 py-10 text-center text-sm text-[#616161]" colSpan={5}>
                                         No activity logs found.
                                     </td>
                                 </tr>
@@ -271,10 +299,10 @@ export default function ActivityLogPage() {
 
                             {!isLoading &&
                                 activities.map((item) => (
-                                    <tr key={item.id} className="transition-colors hover:bg-gray-50">
-                                        <td className="px-6 py-4">
+                                    <tr key={item.id} className="transition-colors hover:bg-[#F5F5F7]/60">
+                                        <td className="px-4 py-3">
                                             <span
-                                                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold ${getCategoryBadgeClass(
+                                                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getCategoryBadgeClass(
                                                     item.category
                                                 )}`}
                                             >
@@ -282,26 +310,27 @@ export default function ActivityLogPage() {
                                                 <span>{item.category}</span>
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4">
-                                            <p className="text-sm font-semibold text-gray-900">{item.title}</p>
-                                            <p className="text-xs text-gray-500 mt-0.5">{item.description}</p>
+                                        <td className="px-4 py-3">
+                                            <p className="text-sm font-semibold text-[#242424]">{item.title}</p>
+                                            <p className="mt-0.5 text-xs text-[#616161]">{item.description}</p>
                                         </td>
-                                        <td className="px-6 py-4 text-sm font-medium text-gray-700">
+                                        <td className="px-4 py-3 text-sm font-medium text-[#242424]">
                                             {item.actor || "System"}
                                         </td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                                                <Clock className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+                                        <td className="px-4 py-3">
+                                            <div className="flex items-center gap-1.5 text-xs text-[#616161]">
+                                                <Clock className="h-3.5 w-3.5 shrink-0 text-gray-400" />
                                                 <span>{item.timeLabel}</span>
                                             </div>
-                                            <p className="text-[11px] text-gray-400 mt-0.5">{item.dateLabel}</p>
+                                            <p className="mt-0.5 text-[11px] text-gray-400">{item.dateLabel}</p>
                                         </td>
-                                        <td className="px-6 py-4 text-right">
+                                        <td className="px-4 py-3 text-right">
                                             {item.href ? (
                                                 <Link
                                                     href={item.href}
-                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 shadow-xs transition hover:bg-[#0a2a5e] hover:text-white hover:border-[#0a2a5e]"
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-gray-200/80 bg-white text-[#616161] transition hover:border-[#0078D4] hover:bg-[#0078D4] hover:text-white"
                                                     title="View related page"
+                                                    aria-label="View related page"
                                                 >
                                                     <ArrowUpRight className="h-4 w-4" />
                                                 </Link>

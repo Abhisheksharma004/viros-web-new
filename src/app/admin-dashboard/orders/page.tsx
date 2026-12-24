@@ -4,10 +4,9 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import {
     ShoppingBag, Package, Search, Filter, RefreshCw,
     Download, Eye, Trash2, CheckCircle2, Clock, Truck,
-    AlertCircle, Phone, Mail, MapPin, Building,
-    Calendar, ArrowUpDown, ChevronRight, X, Printer,
-    MessageSquare, ExternalLink, ShieldCheck, Check,
-    CreditCard, Tag, DollarSign, Wallet, Send, Link as LinkIcon,
+    Phone, MapPin, X, Printer,
+    MessageSquare, ExternalLink, Check,
+    CreditCard, Wallet, Send, Link as LinkIcon,
     Copy, Edit3
 } from "lucide-react";
 import Toast from "@/components/Toast";
@@ -123,7 +122,10 @@ export default function AdminOrdersManagementPage() {
     }, []);
 
     useEffect(() => {
-        fetchOrders();
+        const timer = setTimeout(() => {
+            void fetchOrders();
+        }, 0);
+        return () => clearTimeout(timer);
     }, [fetchOrders]);
 
     // When status changes in dropdown:
@@ -218,7 +220,7 @@ export default function AdminOrdersManagementPage() {
             } else {
                 showToast(data.error || "Failed to update dispatch details", "error");
             }
-        } catch (err) {
+        } catch {
             showToast("Error updating dispatch details", "error");
         } finally {
             setIsSavingDispatch(false);
@@ -246,8 +248,8 @@ export default function AdminOrdersManagementPage() {
                         if (o.id === orderId) {
                             return {
                                 ...o,
-                                ...(newOrderStatus ? { order_status: newOrderStatus as any } : {}),
-                                ...(newPaymentStatus ? { payment_status: newPaymentStatus as any } : {})
+                                ...(newOrderStatus ? { order_status: newOrderStatus } : {}),
+                                ...(newPaymentStatus ? { payment_status: newPaymentStatus } : {})
                             };
                         }
                         return o;
@@ -258,8 +260,8 @@ export default function AdminOrdersManagementPage() {
                         prev
                             ? {
                                 ...prev,
-                                ...(newOrderStatus ? { order_status: newOrderStatus as any } : {}),
-                                ...(newPaymentStatus ? { payment_status: newPaymentStatus as any } : {})
+                                ...(newOrderStatus ? { order_status: newOrderStatus } : {}),
+                                ...(newPaymentStatus ? { payment_status: newPaymentStatus } : {})
                             }
                             : null
                     );
@@ -267,7 +269,7 @@ export default function AdminOrdersManagementPage() {
             } else {
                 showToast(data.error || "Failed to update order", "error");
             }
-        } catch (err) {
+        } catch {
             showToast("Error updating order", "error");
         } finally {
             setIsUpdatingStatus(false);
@@ -288,7 +290,7 @@ export default function AdminOrdersManagementPage() {
             } else {
                 showToast(data.error || "Failed to delete order", "error");
             }
-        } catch (err) {
+        } catch {
             showToast("Error deleting order", "error");
         }
     };
@@ -300,6 +302,25 @@ export default function AdminOrdersManagementPage() {
         setTimeout(() => setCopiedRef(null), 2000);
         showToast(`Copied Order Ref: ${ref}`);
     };
+
+    // Filtered orders
+    const filteredOrders = useMemo(() => {
+        return orders.filter((order) => {
+            const matchesSearch =
+                searchQuery === "" ||
+                order.order_ref.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                order.customer_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                order.customer_email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                order.customer_phone.includes(searchQuery) ||
+                order.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (order.tracking_number && order.tracking_number.toLowerCase().includes(searchQuery.toLowerCase()));
+
+            const matchesStatus = statusFilter === "all" || order.order_status === statusFilter;
+            const matchesPayment = paymentFilter === "all" || order.payment_status === paymentFilter;
+
+            return matchesSearch && matchesStatus && matchesPayment;
+        });
+    }, [orders, searchQuery, statusFilter, paymentFilter]);
 
     // Export Orders to CSV
     const exportToCSV = () => {
@@ -332,25 +353,6 @@ export default function AdminOrdersManagementPage() {
         link.click();
         document.body.removeChild(link);
     };
-
-    // Filtered orders
-    const filteredOrders = useMemo(() => {
-        return orders.filter((order) => {
-            const matchesSearch =
-                searchQuery === "" ||
-                order.order_ref.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                order.customer_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                order.customer_email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                order.customer_phone.includes(searchQuery) ||
-                order.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (order.tracking_number && order.tracking_number.toLowerCase().includes(searchQuery.toLowerCase()));
-
-            const matchesStatus = statusFilter === "all" || order.order_status === statusFilter;
-            const matchesPayment = paymentFilter === "all" || order.payment_status === paymentFilter;
-
-            return matchesSearch && matchesStatus && matchesPayment;
-        });
-    }, [orders, searchQuery, statusFilter, paymentFilter]);
 
     // Metrics
     const metrics = useMemo(() => {
@@ -394,232 +396,315 @@ export default function AdminOrdersManagementPage() {
         }
     };
 
+    const dispatchInputClass =
+        "w-full rounded-[10px] border border-gray-300 bg-white py-2 pl-9 pr-3 text-xs text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15";
+
     return (
-        <div className="space-y-6 font-sans text-gray-800 pb-12">
+        <div className="space-y-3.5 pb-6 text-[#242424] sm:space-y-4">
             {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
-            {/* Top Page Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-gray-200 shadow-xs">
-                <div>
-                    <div className="flex items-center gap-2">
-                        <div className="p-2 bg-[#2874f0]/10 text-[#2874f0] rounded-lg">
-                            <ShoppingBag className="w-6 h-6" />
+            {/* Top Hero Header */}
+            <section className="relative overflow-hidden rounded-[14px] border border-[#0078D4]/20 bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full blur-2xl"
+                    style={{
+                        background:
+                            "radial-gradient(circle, rgba(0,120,212,0.34) 0%, rgba(0,120,212,0) 72%)",
+                    }}
+                    aria-hidden
+                />
+                <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            <ShoppingBag className="h-3 w-3" aria-hidden />
+                            Orders &amp; Dispatch
                         </div>
-                        <div>
-                            <h1 className="text-xl font-bold text-gray-900 tracking-tight">
-                                Product Orders & Hardware Bookings
-                            </h1>
-                            <p className="text-xs text-gray-500">
-                                Manage Buy Now express orders, courier dispatch tracking numbers & invoices
-                            </p>
-                        </div>
+                        <h1 className="mt-1.5 text-lg font-light tracking-tight text-white sm:text-xl">
+                            Product Orders &amp; Hardware Bookings
+                        </h1>
+                        <p className="mt-0.5 text-xs text-slate-300">
+                            Manage Buy Now express orders, courier dispatch tracking numbers &amp; invoices.
+                        </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => void fetchOrders()}
+                            disabled={isLoading}
+                            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-50 sm:text-sm"
+                        >
+                            <RefreshCw className={`h-3.5 w-3.5 text-[#38bdf8] ${isLoading ? "animate-spin" : ""}`} />
+                            Refresh
+                        </button>
+                        <button
+                            type="button"
+                            onClick={exportToCSV}
+                            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0078D4] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] sm:text-sm"
+                        >
+                            <Download className="h-3.5 w-3.5" />
+                            Export CSV
+                        </button>
                     </div>
                 </div>
-
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={fetchOrders}
-                        disabled={isLoading}
-                        className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs rounded-lg border border-gray-300 flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                        <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} /> Refresh
-                    </button>
-                    <button
-                        onClick={exportToCSV}
-                        className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                        <Download className="w-3.5 h-3.5" /> Export CSV
-                    </button>
-                </div>
-            </div>
+            </section>
 
             {/* 1. METRICS OVERVIEW CARDS */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Total Bookings</span>
-                    <span className="text-2xl font-black text-gray-900 mt-1 block">{metrics.total}</span>
-                    <span className="text-[10px] text-gray-400 mt-0.5 block">All time orders</span>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Total Bookings
+                        </span>
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#0078D4]/10 text-[#0078D4]">
+                            <ShoppingBag className="h-3.5 w-3.5" />
+                        </span>
+                    </div>
+                    <span className="mt-1.5 block text-2xl font-semibold tracking-tight text-[#242424]">
+                        {metrics.total}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-[#616161]">All time orders</span>
                 </div>
 
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-                    <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wider block">Confirmed (New)</span>
-                    <span className="text-2xl font-black text-blue-600 mt-1 block">{metrics.confirmed}</span>
-                    <span className="text-[10px] text-gray-400 mt-0.5 block">OTP Verified</span>
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Confirmed
+                        </span>
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#0078D4]/10 text-[#0078D4]">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                        </span>
+                    </div>
+                    <span className="mt-1.5 block text-2xl font-semibold tracking-tight text-[#0078D4]">
+                        {metrics.confirmed}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-[#616161]">OTP Verified</span>
                 </div>
 
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-                    <span className="text-[11px] font-bold text-purple-600 uppercase tracking-wider block">Packing</span>
-                    <span className="text-2xl font-black text-purple-600 mt-1 block">{metrics.processing}</span>
-                    <span className="text-[10px] text-gray-400 mt-0.5 block">Quality inspection</span>
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Packing
+                        </span>
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-purple-500/10 text-purple-600">
+                            <Clock className="h-3.5 w-3.5" />
+                        </span>
+                    </div>
+                    <span className="mt-1.5 block text-2xl font-semibold tracking-tight text-purple-700">
+                        {metrics.processing}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-[#616161]">Quality check</span>
                 </div>
 
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-                    <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider block">Dispatched</span>
-                    <span className="text-2xl font-black text-amber-600 mt-1 block">{metrics.dispatched}</span>
-                    <span className="text-[10px] text-gray-400 mt-0.5 block">With courier</span>
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Dispatched
+                        </span>
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-amber-500/10 text-amber-600">
+                            <Truck className="h-3.5 w-3.5" />
+                        </span>
+                    </div>
+                    <span className="mt-1.5 block text-2xl font-semibold tracking-tight text-amber-700">
+                        {metrics.dispatched}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-[#616161]">With courier</span>
                 </div>
 
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-                    <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider block">Delivered</span>
-                    <span className="text-2xl font-black text-emerald-600 mt-1 block">{metrics.delivered}</span>
-                    <span className="text-[10px] text-gray-400 mt-0.5 block">Complete</span>
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Delivered
+                        </span>
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-emerald-500/10 text-emerald-600">
+                            <Package className="h-3.5 w-3.5" />
+                        </span>
+                    </div>
+                    <span className="mt-1.5 block text-2xl font-semibold tracking-tight text-emerald-700">
+                        {metrics.delivered}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-[#616161]">Complete</span>
                 </div>
 
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-                    <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Gross Value</span>
-                    <span className="text-xl font-black text-emerald-600 mt-1 block truncate">
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Gross Value
+                        </span>
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-emerald-500/10 text-emerald-600">
+                            <Wallet className="h-3.5 w-3.5" />
+                        </span>
+                    </div>
+                    <span className="mt-1.5 block truncate text-xl font-semibold tracking-tight text-emerald-700">
                         ₹{metrics.totalRevenue.toLocaleString("en-IN")}
                     </span>
-                    <span className="text-[10px] text-gray-400 mt-0.5 block">Active orders</span>
+                    <span className="mt-0.5 block text-[10px] text-[#616161]">Active orders</span>
                 </div>
             </div>
 
-            {/* 2. SEARCH & FILTER TOOLBAR */}
-            <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-                <div className="relative flex-1">
-                    <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                        type="text"
-                        placeholder="Search by Order Ref (e.g. VRS-912824), Customer, Email, Phone, Product, or Tracking AWB..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-xs focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none"
-                    />
-                    {searchQuery && (
-                        <button
-                            onClick={() => setSearchQuery("")}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
-                        >
-                            ✕
-                        </button>
-                    )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center gap-1.5 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-200">
-                        <Filter className="w-3.5 h-3.5 text-gray-500" />
-                        <span className="text-xs font-bold text-gray-600">Status:</span>
-                        <select
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
-                            className="bg-transparent text-xs font-semibold text-gray-800 outline-none cursor-pointer"
-                        >
-                            {STATUS_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
+            {/* 2. ORDERS TABLE & TOOLBAR */}
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-sm">
+                <div className="flex flex-col items-stretch justify-between gap-3 border-b border-gray-200/80 px-4 py-3.5 lg:flex-row lg:items-center">
+                    <div>
+                        <h2 className="text-sm font-semibold text-[#242424]">Customer Bookings</h2>
+                        <p className="mt-0.5 text-xs text-[#616161]">
+                            {isLoading ? "Loading orders…" : `Showing ${filteredOrders.length} order(s).`}
+                        </p>
                     </div>
 
-                    <div className="flex items-center gap-1.5 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-200">
-                        <CreditCard className="w-3.5 h-3.5 text-gray-500" />
-                        <span className="text-xs font-bold text-gray-600">Payment:</span>
-                        <select
-                            value={paymentFilter}
-                            onChange={(e) => setPaymentFilter(e.target.value)}
-                            className="bg-transparent text-xs font-semibold text-gray-800 outline-none cursor-pointer"
-                        >
-                            {PAYMENT_STATUS_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
+                    <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                        <div className="relative min-w-[240px] flex-1 sm:flex-initial lg:w-72">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]" />
+                            <input
+                                type="text"
+                                placeholder="Search Order Ref, Customer, Phone, AWB..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full rounded-[10px] border border-gray-300 bg-white py-2 pl-9 pr-8 text-xs text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15"
+                            />
+                            {searchQuery && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSearchQuery("")}
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-[#242424]"
+                                    aria-label="Clear search"
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5 rounded-[10px] border border-gray-300 bg-white px-3 py-2">
+                            <Filter className="h-3.5 w-3.5 text-[#616161]" />
+                            <span className="text-xs font-semibold text-[#616161]">Status:</span>
+                            <select
+                                value={statusFilter}
+                                onChange={(e) => setStatusFilter(e.target.value)}
+                                className="cursor-pointer bg-transparent text-xs font-semibold text-[#242424] outline-none"
+                            >
+                                {STATUS_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 rounded-[10px] border border-gray-300 bg-white px-3 py-2">
+                            <CreditCard className="h-3.5 w-3.5 text-[#616161]" />
+                            <span className="text-xs font-semibold text-[#616161]">Payment:</span>
+                            <select
+                                value={paymentFilter}
+                                onChange={(e) => setPaymentFilter(e.target.value)}
+                                className="cursor-pointer bg-transparent text-xs font-semibold text-[#242424] outline-none"
+                            >
+                                {PAYMENT_STATUS_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            {/* 3. ORDERS TABLE */}
-            <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
                 {isLoading ? (
-                    <div className="p-12 text-center space-y-3">
-                        <RefreshCw className="w-8 h-8 text-[#2874f0] animate-spin mx-auto" />
-                        <p className="text-xs font-bold text-gray-600">Loading customer orders...</p>
+                    <div className="space-y-3 p-12 text-center">
+                        <RefreshCw className="mx-auto h-6 w-6 animate-spin text-[#0078D4]" />
+                        <p className="text-xs font-semibold text-[#616161]">Loading customer orders...</p>
                     </div>
                 ) : filteredOrders.length === 0 ? (
-                    <div className="p-16 text-center space-y-2">
-                        <Package className="w-12 h-12 text-gray-300 mx-auto" />
-                        <h3 className="text-sm font-bold text-gray-800">No Orders Found</h3>
-                        <p className="text-xs text-gray-500">No customer bookings match your current search or status filter.</p>
+                    <div className="space-y-2 p-14 text-center">
+                        <Package className="mx-auto h-10 w-10 text-gray-300" />
+                        <h3 className="text-sm font-semibold text-[#242424]">No Orders Found</h3>
+                        <p className="text-xs text-[#616161]">
+                            No customer bookings match your current search or status filter.
+                        </p>
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse text-xs">
+                        <table className="w-full border-collapse text-left text-xs">
                             <thead>
-                                <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
-                                    <th className="py-3.5 px-4">Order Ref</th>
-                                    <th className="py-3.5 px-4">Customer Details</th>
-                                    <th className="py-3.5 px-4">Product & Qty</th>
-                                    <th className="py-3.5 px-4">Amount</th>
-                                    <th className="py-3.5 px-4">Payment Status</th>
-                                    <th className="py-3.5 px-4">Order Progress & Dispatch</th>
-                                    <th className="py-3.5 px-4">Date</th>
-                                    <th className="py-3.5 px-4 text-right">Actions</th>
+                                <tr className="border-b border-gray-200/80 bg-[#F5F5F7]/80 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    <th className="px-4 py-2.5">Order Ref</th>
+                                    <th className="px-4 py-2.5">Customer Details</th>
+                                    <th className="px-4 py-2.5">Product &amp; Qty</th>
+                                    <th className="px-4 py-2.5">Amount</th>
+                                    <th className="px-4 py-2.5">Payment Status</th>
+                                    <th className="px-4 py-2.5">Order Progress &amp; Dispatch</th>
+                                    <th className="px-4 py-2.5">Date</th>
+                                    <th className="px-4 py-2.5 text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-200">
+                            <tbody className="divide-y divide-gray-100">
                                 {filteredOrders.map((order) => (
-                                    <tr key={order.id} className="hover:bg-gray-50/70 transition-colors group">
+                                    <tr key={order.id} className="group transition-colors hover:bg-[#F5F5F7]/60">
                                         {/* Order Ref */}
-                                        <td className="py-3.5 px-4 align-top font-mono font-bold">
+                                        <td className="px-4 py-3 align-top font-mono font-semibold">
                                             <button
+                                                type="button"
                                                 onClick={() => handleCopyRef(order.order_ref)}
-                                                className="text-[#2874f0] hover:underline flex items-center gap-1 cursor-pointer"
+                                                className="flex cursor-pointer items-center gap-1 text-[#0078D4] hover:underline"
                                                 title="Click to copy Reference ID"
                                             >
                                                 #{order.order_ref}
-                                                {copiedRef === order.order_ref && <Check className="w-3 h-3 text-emerald-600" />}
+                                                {copiedRef === order.order_ref ? (
+                                                    <Check className="h-3 w-3 text-emerald-600" />
+                                                ) : (
+                                                    <Copy className="h-3 w-3 opacity-50" />
+                                                )}
                                             </button>
-                                            <span className="text-[10px] text-gray-400 block font-sans">
+                                            <span className="block font-sans text-[10px] text-[#616161]">
                                                 ✓ 7-Digit OTP
                                             </span>
                                         </td>
 
                                         {/* Customer Details */}
-                                        <td className="py-3.5 px-4 align-top space-y-0.5">
-                                            <strong className="text-gray-900 block text-xs">{order.customer_name}</strong>
-                                            <div className="text-[11px] text-gray-500 flex items-center gap-1">
-                                                <Phone className="w-3 h-3 text-gray-400" /> {order.customer_phone}
+                                        <td className="space-y-0.5 px-4 py-3 align-top">
+                                            <strong className="block text-xs text-[#242424]">{order.customer_name}</strong>
+                                            <div className="flex items-center gap-1 text-[11px] text-[#616161]">
+                                                <Phone className="h-3 w-3 text-gray-400" /> {order.customer_phone}
                                             </div>
-                                            <div className="text-[11px] text-gray-500 truncate max-w-[180px]">
+                                            <div className="max-w-[180px] truncate text-[11px] text-[#616161]">
                                                 {order.customer_email}
                                             </div>
-                                            <div className="text-[10px] text-gray-400 flex items-center gap-1">
-                                                <MapPin className="w-3 h-3 text-gray-300" /> {order.city} ({order.pincode})
+                                            <div className="flex items-center gap-1 text-[10px] text-gray-400">
+                                                <MapPin className="h-3 w-3 text-gray-300" /> {order.city} ({order.pincode})
                                             </div>
                                         </td>
 
                                         {/* Product & Qty */}
-                                        <td className="py-3.5 px-4 align-top space-y-0.5 max-w-[200px]">
-                                            <strong className="text-gray-800 block text-xs line-clamp-1">{order.product_name}</strong>
-                                            <span className="text-[11px] text-gray-500 block">
-                                                Qty: <strong className="text-gray-800">{order.quantity}</strong> • {order.category || "Hardware"}
+                                        <td className="max-w-[200px] space-y-0.5 px-4 py-3 align-top">
+                                            <strong className="line-clamp-1 block text-xs text-[#242424]">
+                                                {order.product_name}
+                                            </strong>
+                                            <span className="block text-[11px] text-[#616161]">
+                                                Qty: <strong className="text-[#242424]">{order.quantity}</strong> • {order.category || "Hardware"}
                                             </span>
                                         </td>
 
                                         {/* Amount & Method */}
-                                        <td className="py-3.5 px-4 align-top space-y-1">
-                                            <span className="text-sm font-black text-gray-900 block">
+                                        <td className="space-y-1 px-4 py-3 align-top">
+                                            <span className="block text-sm font-semibold text-[#242424]">
                                                 ₹{Number(order.total_amount || 0).toLocaleString("en-IN")}
                                             </span>
-                                            <span className="inline-block px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-[10px] font-bold uppercase">
+                                            <span className="inline-block rounded bg-[#F5F5F7] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#616161]">
                                                 {order.payment_method}
                                             </span>
                                             {order.utr_number && (
-                                                <div className="text-[10px] text-blue-600 font-mono font-bold pt-0.5">
+                                                <div className="pt-0.5 font-mono text-[10px] font-semibold text-[#0078D4]">
                                                     UTR: {order.utr_number}
                                                 </div>
                                             )}
                                         </td>
 
-                                        {/* DEDICATED PAYMENT STATUS COLUMN */}
-                                        <td className="py-3.5 px-4 align-top space-y-1">
+                                        {/* PAYMENT STATUS COLUMN */}
+                                        <td className="space-y-1 px-4 py-3 align-top">
                                             <div>{getPaymentStatusBadge(order.payment_status)}</div>
                                             <select
                                                 value={order.payment_status}
                                                 onChange={(e) => handleUpdateOrder(order.id, undefined, e.target.value)}
-                                                className="mt-1 text-[11px] bg-white border border-gray-300 rounded px-1.5 py-0.5 text-gray-700 outline-none cursor-pointer"
+                                                className="mt-1 cursor-pointer rounded-[8px] border border-gray-300 bg-white px-2 py-0.5 text-[11px] text-[#242424] outline-none focus:border-[#0078D4]"
                                             >
                                                 <option value="paid">Paid / Verified</option>
                                                 <option value="pending_verification">Pending Verification</option>
@@ -629,7 +714,7 @@ export default function AdminOrdersManagementPage() {
                                         </td>
 
                                         {/* Order Progress Status with Dispatched Modal Trigger */}
-                                        <td className="py-3.5 px-4 align-top space-y-1">
+                                        <td className="space-y-1 px-4 py-3 align-top">
                                             <div className="flex items-center gap-1.5">
                                                 {getOrderStatusBadge(order.order_status)}
                                                 {order.order_status === "dispatched" && (
@@ -637,9 +722,9 @@ export default function AdminOrdersManagementPage() {
                                                         type="button"
                                                         onClick={() => handleStatusChange(order, "dispatched")}
                                                         title="Edit Tracking Details"
-                                                        className="text-gray-400 hover:text-[#2874f0] p-0.5 cursor-pointer"
+                                                        className="cursor-pointer p-0.5 text-gray-400 hover:text-[#0078D4]"
                                                     >
-                                                        <Edit3 className="w-3 h-3" />
+                                                        <Edit3 className="h-3 w-3" />
                                                     </button>
                                                 )}
                                             </div>
@@ -647,7 +732,7 @@ export default function AdminOrdersManagementPage() {
                                             <select
                                                 value={order.order_status}
                                                 onChange={(e) => handleStatusChange(order, e.target.value)}
-                                                className="mt-1 text-[11px] bg-white border border-gray-300 rounded px-1.5 py-0.5 text-gray-700 outline-none cursor-pointer"
+                                                className="mt-1 cursor-pointer rounded-[8px] border border-gray-300 bg-white px-2 py-0.5 text-[11px] text-[#242424] outline-none focus:border-[#0078D4]"
                                             >
                                                 <option value="confirmed">Confirmed</option>
                                                 <option value="processing">Processing/Packing</option>
@@ -657,17 +742,17 @@ export default function AdminOrdersManagementPage() {
                                                 <option value="cancelled">Cancelled</option>
                                             </select>
 
-                                            {/* Tracking Number Snippet if present */}
+                                            {/* Tracking Number Snippet */}
                                             {order.tracking_number && (
                                                 <div className="pt-1">
                                                     <a
                                                         href={order.tracking_link || `/track-order?orderRef=${order.order_ref}`}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded transition-colors"
+                                                        className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
                                                         title="Open tracking page"
                                                     >
-                                                        <Truck className="w-2.5 h-2.5 text-emerald-600" />
+                                                        <Truck className="h-2.5 w-2.5 text-emerald-600" />
                                                         {order.courier_name ? `${order.courier_name}: ` : ""}{order.tracking_number}
                                                     </a>
                                                 </div>
@@ -675,7 +760,7 @@ export default function AdminOrdersManagementPage() {
                                         </td>
 
                                         {/* Date */}
-                                        <td className="py-3.5 px-4 align-top text-[11px] text-gray-500 whitespace-nowrap">
+                                        <td className="whitespace-nowrap px-4 py-3 align-top text-[11px] text-[#616161]">
                                             {new Date(order.created_at).toLocaleDateString("en-IN", {
                                                 day: "2-digit",
                                                 month: "short",
@@ -690,32 +775,37 @@ export default function AdminOrdersManagementPage() {
                                         </td>
 
                                         {/* Actions */}
-                                        <td className="py-3.5 px-4 align-top text-right">
-                                            <div className="flex items-center justify-end gap-1.5">
+                                        <td className="px-4 py-3 align-top text-right">
+                                            <div className="flex items-center justify-end gap-1">
                                                 <button
+                                                    type="button"
                                                     onClick={() => setSelectedOrder(order)}
-                                                    className="p-1.5 text-gray-500 hover:text-[#2874f0] hover:bg-blue-50 rounded transition-colors cursor-pointer"
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4]"
                                                     title="View Full Order Slip"
+                                                    aria-label="View Full Order Slip"
                                                 >
-                                                    <Eye className="w-4 h-4" />
+                                                    <Eye className="h-4 w-4" />
                                                 </button>
 
                                                 <a
                                                     href={`https://wa.me/91${order.customer_phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello ${order.customer_name}, regards from Viros Hardware regarding Order #${order.order_ref} (${order.product_name}). ${order.tracking_number ? `Your tracking number is ${order.tracking_number} (${order.courier_name || "Courier"}).` : ""}`)}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded transition-colors"
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-emerald-600 transition hover:bg-emerald-50"
                                                     title="WhatsApp Customer"
+                                                    aria-label="WhatsApp Customer"
                                                 >
-                                                    <MessageSquare className="w-4 h-4" />
+                                                    <MessageSquare className="h-4 w-4" />
                                                 </a>
 
                                                 <button
+                                                    type="button"
                                                     onClick={() => handleDeleteOrder(order.id, order.order_ref)}
-                                                    className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-red-600 transition hover:bg-red-50"
                                                     title="Delete Order"
+                                                    aria-label="Delete Order"
                                                 >
-                                                    <Trash2 className="w-4 h-4" />
+                                                    <Trash2 className="h-4 w-4" />
                                                 </button>
                                             </div>
                                         </td>
@@ -727,159 +817,174 @@ export default function AdminOrdersManagementPage() {
                 )}
             </div>
 
-            {/* ========================================================================= */}
-            {/* 🚚 POPUP MODAL: DISPATCH ORDER & CONSIGNMENT TRACKING DETAILS              */}
-            {/* ========================================================================= */}
+            {/* POPUP MODAL: DISPATCH ORDER & CONSIGNMENT TRACKING DETAILS */}
             {dispatchModalOrder && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-y-auto font-sans">
-                    <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-200 animate-in zoom-in-95 duration-150 flex flex-col">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
+                        aria-hidden
+                        onClick={() => setDispatchModalOrder(null)}
+                    />
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className="relative flex max-h-[min(92vh,760px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
+                    >
                         {/* Modal Header */}
-                        <div className="p-4 bg-gradient-to-r from-[#06124f] to-[#2874f0] text-white flex items-center justify-between shrink-0">
-                            <div className="flex items-center gap-2">
-                                <div className="p-1.5 bg-amber-400 text-gray-900 rounded-md">
-                                    <Truck className="w-5 h-5" />
+                        <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-white/15 bg-white/10 text-[#38bdf8]">
+                                    <Truck className="h-4 w-4" />
                                 </div>
-                                <div>
-                                    <span className="font-bold text-sm uppercase tracking-wide block">
-                                        Dispatch Order • #{dispatchModalOrder.order_ref}
-                                    </span>
-                                    <span className="text-[11px] text-blue-100">
-                                        Enter courier partner & consignment tracking link
-                                    </span>
+                                <div className="min-w-0">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                        Dispatch Tracking
+                                    </p>
+                                    <h3 className="text-base font-light tracking-tight text-white">
+                                        Order #{dispatchModalOrder.order_ref}
+                                    </h3>
+                                    <p className="text-xs text-slate-300">
+                                        Enter courier partner &amp; consignment tracking link
+                                    </p>
                                 </div>
                             </div>
                             <button
+                                type="button"
                                 onClick={() => setDispatchModalOrder(null)}
-                                className="p-1 text-white/80 hover:text-white rounded cursor-pointer"
+                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
+                                aria-label="Close"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="h-4 w-4" />
                             </button>
                         </div>
 
                         {/* Modal Form */}
-                        <form onSubmit={handleSaveDispatchDetails} className="p-5 space-y-4 text-xs">
-                            {/* Order Quick Summary Card */}
-                            <div className="bg-blue-50/60 p-3 rounded-lg border border-blue-200 flex items-start justify-between gap-3">
-                                <div>
-                                    <strong className="text-gray-900 block text-xs">{dispatchModalOrder.customer_name}</strong>
-                                    <span className="text-[11px] text-gray-600 block">
-                                        Product: <strong>{dispatchModalOrder.product_name}</strong> (Qty: {dispatchModalOrder.quantity})
+                        <form onSubmit={handleSaveDispatchDetails} className="flex min-h-0 flex-1 flex-col">
+                            <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
+                                {/* Order Quick Summary Card */}
+                                <div className="flex items-start justify-between gap-3 rounded-[12px] border border-[#0078D4]/20 bg-[#0078D4]/5 p-3">
+                                    <div>
+                                        <strong className="block text-xs text-[#242424]">{dispatchModalOrder.customer_name}</strong>
+                                        <span className="block text-[11px] text-[#616161]">
+                                            Product: <strong className="text-[#242424]">{dispatchModalOrder.product_name}</strong> (Qty: {dispatchModalOrder.quantity})
+                                        </span>
+                                        <span className="block text-[11px] text-[#616161]">
+                                            Location: {dispatchModalOrder.city} ({dispatchModalOrder.pincode})
+                                        </span>
+                                    </div>
+                                    <span className="rounded-full border border-[#0078D4]/25 bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-[#0078D4]">
+                                        #{dispatchModalOrder.order_ref}
                                     </span>
-                                    <span className="text-[11px] text-gray-500 block">
-                                        Location: {dispatchModalOrder.city} ({dispatchModalOrder.pincode})
-                                    </span>
                                 </div>
-                                <span className="text-xs font-mono font-bold text-[#2874f0] bg-white px-2 py-0.5 rounded border border-blue-200">
-                                    #{dispatchModalOrder.order_ref}
-                                </span>
-                            </div>
 
-                            {/* 1. Courier Partner Input Field with Autocomplete Suggestions */}
-                            <div className="space-y-1">
-                                <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider">
-                                    Courier / Logistics Partner *
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        type="text"
-                                        list="courier-presets"
-                                        required
-                                        placeholder="e.g. Blue Dart, Delhivery, DTDC, Express Cargo, Speed Post"
-                                        value={dispatchForm.courier_name}
-                                        onChange={(e) => handleCourierOrAwbChange(e.target.value, dispatchForm.tracking_number)}
-                                        className="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs font-semibold focus:bg-white focus:border-[#2874f0] outline-none text-gray-900"
+                                {/* 1. Courier Partner Input Field */}
+                                <div className="space-y-1">
+                                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Courier / Logistics Partner *
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            type="text"
+                                            list="courier-presets"
+                                            required
+                                            placeholder="e.g. Blue Dart, Delhivery, DTDC, Express Cargo, Speed Post"
+                                            value={dispatchForm.courier_name}
+                                            onChange={(e) => handleCourierOrAwbChange(e.target.value, dispatchForm.tracking_number)}
+                                            className={`${dispatchInputClass} font-semibold`}
+                                        />
+                                        <Truck className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]" />
+                                        <datalist id="courier-presets">
+                                            {COURIER_PRESETS.map((preset) => (
+                                                <option key={preset.name} value={preset.name} />
+                                            ))}
+                                        </datalist>
+                                    </div>
+                                </div>
+
+                                {/* 2. Tracking / AWB Number Input */}
+                                <div className="space-y-1">
+                                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Tracking / AWB Number (Consignment No) *
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            type="text"
+                                            required
+                                            placeholder="e.g. 1234567890 / BD8392104"
+                                            value={dispatchForm.tracking_number}
+                                            onChange={(e) => handleCourierOrAwbChange(dispatchForm.courier_name, e.target.value)}
+                                            className={`${dispatchInputClass} font-mono font-semibold uppercase`}
+                                        />
+                                        <Package className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]" />
+                                    </div>
+                                    <p className="text-[10px] text-[#616161]">
+                                        Customer will receive this AWB code to track their package live.
+                                    </p>
+                                </div>
+
+                                {/* 3. Direct Tracking Link / URL */}
+                                <div className="space-y-1">
+                                    <label className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        <span>Direct Courier Tracking Link (URL)</span>
+                                        <span className="text-[10px] font-normal text-emerald-600">Auto-generated / Editable</span>
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            type="url"
+                                            placeholder="https://www.bluedart.com/tracking?trackNumber=..."
+                                            value={dispatchForm.tracking_link}
+                                            onChange={(e) => setDispatchForm({ ...dispatchForm, tracking_link: e.target.value })}
+                                            className={dispatchInputClass}
+                                        />
+                                        <LinkIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]" />
+                                    </div>
+                                </div>
+
+                                {/* 4. Optional Dispatch Notes */}
+                                <div className="space-y-1">
+                                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Dispatch Remarks / Internal Notes (Optional)
+                                    </label>
+                                    <textarea
+                                        rows={2}
+                                        placeholder="e.g. Shipped via Air Express Cargo. Expected delivery within 48 hours."
+                                        value={dispatchForm.order_notes}
+                                        onChange={(e) => setDispatchForm({ ...dispatchForm, order_notes: e.target.value })}
+                                        className="w-full rounded-[10px] border border-gray-300 bg-white px-3 py-2 text-xs text-[#242424] outline-none transition focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15"
                                     />
-                                    <Truck className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                                    <datalist id="courier-presets">
-                                        {COURIER_PRESETS.map((preset) => (
-                                            <option key={preset.name} value={preset.name} />
-                                        ))}
-                                    </datalist>
                                 </div>
-                            </div>
 
-                            {/* 2. Tracking / AWB Number Input */}
-                            <div className="space-y-1">
-                                <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider">
-                                    Tracking / AWB Number (Consignment No) *
-                                </label>
-                                <div className="relative">
+                                {/* 5. Customer Notification Email Checkbox */}
+                                <div className="flex items-center gap-2.5 rounded-[10px] border border-emerald-200 bg-emerald-50/70 p-3">
                                     <input
-                                        type="text"
-                                        required
-                                        placeholder="e.g. 1234567890 / BD8392104"
-                                        value={dispatchForm.tracking_number}
-                                        onChange={(e) => handleCourierOrAwbChange(dispatchForm.courier_name, e.target.value)}
-                                        className="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs font-mono font-bold uppercase focus:bg-white focus:border-[#2874f0] outline-none text-gray-900"
+                                        type="checkbox"
+                                        id="notify_customer"
+                                        checked={dispatchForm.notify_customer}
+                                        onChange={(e) => setDispatchForm({ ...dispatchForm, notify_customer: e.target.checked })}
+                                        className="h-4 w-4 cursor-pointer rounded text-[#0078D4]"
                                     />
-                                    <Package className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                    <label htmlFor="notify_customer" className="cursor-pointer text-xs font-medium text-[#242424]">
+                                        Send official <strong>Dispatch Notification Email</strong> with tracking link to{" "}
+                                        <strong>{dispatchModalOrder.customer_email}</strong>
+                                    </label>
                                 </div>
-                                <p className="text-[10px] text-gray-400">
-                                    Customer will receive this AWB code to track their package live.
-                                </p>
-                            </div>
-
-                            {/* 3. Direct Tracking Link / URL */}
-                            <div className="space-y-1">
-                                <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider flex items-center justify-between">
-                                    <span>Direct Courier Tracking Link (URL)</span>
-                                    <span className="text-[10px] text-emerald-600 font-normal">Auto-generated / Editable</span>
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        type="url"
-                                        placeholder="https://www.bluedart.com/tracking?trackNumber=..."
-                                        value={dispatchForm.tracking_link}
-                                        onChange={(e) => setDispatchForm({ ...dispatchForm, tracking_link: e.target.value })}
-                                        className="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-800"
-                                    />
-                                    <LinkIcon className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                                </div>
-                            </div>
-
-                            {/* 4. Optional Dispatch Notes */}
-                            <div className="space-y-1">
-                                <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider">
-                                    Dispatch Remarks / Internal Notes (Optional)
-                                </label>
-                                <textarea
-                                    rows={2}
-                                    placeholder="e.g. Shipped via Air Express Cargo. Expected delivery within 48 hours."
-                                    value={dispatchForm.order_notes}
-                                    onChange={(e) => setDispatchForm({ ...dispatchForm, order_notes: e.target.value })}
-                                    className="w-full px-3 py-1.5 bg-gray-50 border border-gray-300 rounded text-xs focus:bg-white focus:border-[#2874f0] outline-none text-gray-800"
-                                />
-                            </div>
-
-                            {/* 5. Customer Notification Email Checkbox */}
-                            <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg flex items-center gap-2.5">
-                                <input
-                                    type="checkbox"
-                                    id="notify_customer"
-                                    checked={dispatchForm.notify_customer}
-                                    onChange={(e) => setDispatchForm({ ...dispatchForm, notify_customer: e.target.checked })}
-                                    className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
-                                />
-                                <label htmlFor="notify_customer" className="text-xs text-gray-700 font-medium cursor-pointer">
-                                    Send official <strong>Dispatch Notification Email</strong> with tracking link to <strong className="text-gray-900">{dispatchModalOrder.customer_email}</strong>
-                                </label>
                             </div>
 
                             {/* Action Buttons */}
-                            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
+                            <div className="flex shrink-0 items-center justify-end gap-2 border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
                                 <button
                                     type="button"
                                     onClick={() => setDispatchModalOrder(null)}
-                                    className="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded cursor-pointer"
+                                    className="cursor-pointer rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#242424] transition hover:bg-gray-50 sm:text-sm"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSavingDispatch || !dispatchForm.tracking_number.trim()}
-                                    className="px-6 py-2.5 bg-[#fb641b] hover:bg-[#e85b17] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider rounded shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] disabled:opacity-50 sm:text-sm"
                                 >
-                                    <Send className="w-3.5 h-3.5" />
+                                    <Send className="h-3.5 w-3.5" />
                                     {isSavingDispatch ? "Saving & Notifying..." : "Confirm & Mark Dispatched"}
                                 </button>
                             </div>
@@ -890,42 +995,60 @@ export default function AdminOrdersManagementPage() {
 
             {/* 4. ORDER DETAILS & INVOICE SLIP MODAL */}
             {selectedOrder && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-y-auto font-sans">
-                    <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full overflow-hidden border border-gray-200 animate-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
+                        aria-hidden
+                        onClick={() => setSelectedOrder(null)}
+                    />
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className="relative flex max-h-[min(92vh,820px)] w-full max-w-2xl flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
+                    >
                         {/* Header */}
-                        <div className="p-4 bg-gradient-to-r from-[#06124f] to-[#2874f0] text-white flex items-center justify-between shrink-0">
-                            <div className="flex items-center gap-2">
-                                <ShoppingBag className="w-5 h-5 text-amber-300" />
-                                <div>
-                                    <span className="font-bold text-sm uppercase tracking-wide block">
-                                        Order Details • #{selectedOrder.order_ref}
-                                    </span>
-                                    <span className="text-[11px] text-blue-100">
+                        <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-white/15 bg-white/10 text-[#38bdf8]">
+                                    <ShoppingBag className="h-4 w-4" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                        Order Slip
+                                    </p>
+                                    <h3 className="text-lg font-light tracking-tight text-white">
+                                        Order #{selectedOrder.order_ref}
+                                    </h3>
+                                    <p className="text-xs text-slate-300">
                                         Placed on {new Date(selectedOrder.created_at).toLocaleString("en-IN")}
-                                    </span>
+                                    </p>
                                 </div>
                             </div>
                             <button
+                                type="button"
                                 onClick={() => setSelectedOrder(null)}
-                                className="p-1 text-white/80 hover:text-white rounded cursor-pointer"
+                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
+                                aria-label="Close"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="h-4 w-4" />
                             </button>
                         </div>
 
                         {/* Content */}
-                        <div className="p-6 overflow-y-auto space-y-5 text-xs">
+                        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 text-xs">
                             {/* Status & Payment Controls Strip */}
-                            <div className="p-4 bg-gray-50 rounded-lg border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 gap-4 rounded-[12px] border border-gray-200/80 bg-[#F5F5F7]/70 p-4 sm:grid-cols-2">
                                 <div>
-                                    <span className="text-gray-500 block text-[11px] font-bold uppercase mb-1">Order Progress:</span>
-                                    <div className="flex items-center gap-2">
+                                    <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Order Progress
+                                    </span>
+                                    <div className="flex flex-wrap items-center gap-2">
                                         {getOrderStatusBadge(selectedOrder.order_status)}
                                         <select
                                             value={selectedOrder.order_status}
                                             onChange={(e) => handleStatusChange(selectedOrder, e.target.value)}
                                             disabled={isUpdatingStatus}
-                                            className="px-2 py-1 bg-white border border-gray-300 rounded font-semibold text-gray-800 outline-none text-[11px] cursor-pointer"
+                                            className="cursor-pointer rounded-[8px] border border-gray-300 bg-white px-2 py-1 text-[11px] font-semibold text-[#242424] outline-none focus:border-[#0078D4]"
                                         >
                                             <option value="confirmed">Confirmed</option>
                                             <option value="processing">Processing/Packing</option>
@@ -938,14 +1061,16 @@ export default function AdminOrdersManagementPage() {
                                 </div>
 
                                 <div>
-                                    <span className="text-gray-500 block text-[11px] font-bold uppercase mb-1">Payment Status:</span>
-                                    <div className="flex items-center gap-2">
+                                    <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Payment Status
+                                    </span>
+                                    <div className="flex flex-wrap items-center gap-2">
                                         {getPaymentStatusBadge(selectedOrder.payment_status)}
                                         <select
                                             value={selectedOrder.payment_status}
                                             onChange={(e) => handleUpdateOrder(selectedOrder.id, undefined, e.target.value)}
                                             disabled={isUpdatingStatus}
-                                            className="px-2 py-1 bg-white border border-gray-300 rounded font-semibold text-gray-800 outline-none text-[11px] cursor-pointer"
+                                            className="cursor-pointer rounded-[8px] border border-gray-300 bg-white px-2 py-1 text-[11px] font-semibold text-[#242424] outline-none focus:border-[#0078D4]"
                                         >
                                             <option value="paid">Paid / Verified</option>
                                             <option value="pending_verification">Pending Verification</option>
@@ -956,15 +1081,16 @@ export default function AdminOrdersManagementPage() {
                                 </div>
                             </div>
 
-                            {/* Consignment Tracking Info Strip if Dispatched */}
+                            {/* Consignment Tracking Info Strip */}
                             {selectedOrder.tracking_number && (
-                                <div className="p-3.5 bg-emerald-50 rounded-lg border border-emerald-200 flex items-center justify-between gap-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-emerald-200 bg-emerald-50 p-3.5">
                                     <div>
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
-                                            Dispatch & Tracking Details
+                                        <span className="block text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                                            Dispatch &amp; Tracking Details
                                         </span>
-                                        <div className="text-xs text-gray-800 font-bold mt-0.5">
-                                            {selectedOrder.courier_name || "Courier"}: <span className="font-mono text-emerald-800">{selectedOrder.tracking_number}</span>
+                                        <div className="mt-0.5 text-xs font-semibold text-[#242424]">
+                                            {selectedOrder.courier_name || "Courier"}:{" "}
+                                            <span className="font-mono text-emerald-800">{selectedOrder.tracking_number}</span>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
@@ -973,15 +1099,15 @@ export default function AdminOrdersManagementPage() {
                                                 href={selectedOrder.tracking_link}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded flex items-center gap-1"
+                                                className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-emerald-700"
                                             >
-                                                Track Online <ExternalLink className="w-3 h-3" />
+                                                Track Online <ExternalLink className="h-3 w-3" />
                                             </a>
                                         )}
                                         <button
                                             type="button"
                                             onClick={() => handleStatusChange(selectedOrder, "dispatched")}
-                                            className="px-2.5 py-1 bg-white hover:bg-gray-100 text-gray-700 font-bold border border-gray-300 rounded text-[11px] cursor-pointer"
+                                            className="cursor-pointer rounded-full border border-gray-300 bg-white px-3 py-1 text-[11px] font-semibold text-[#242424] transition hover:bg-gray-50"
                                         >
                                             Edit Tracking
                                         </button>
@@ -990,45 +1116,53 @@ export default function AdminOrdersManagementPage() {
                             )}
 
                             {/* Item & Price Table */}
-                            <div className="border border-gray-200 rounded-lg overflow-hidden">
-                                <div className="bg-gray-100 px-4 py-2 font-bold text-gray-800 uppercase text-[11px] flex justify-between items-center">
+                            <div className="overflow-hidden rounded-[12px] border border-gray-200/80">
+                                <div className="flex items-center justify-between border-b border-gray-200/80 bg-[#F5F5F7]/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
                                     <span>Purchased Hardware</span>
                                     <span>Mode: {selectedOrder.payment_method.toUpperCase()}</span>
                                 </div>
                                 <table className="w-full">
-                                    <tbody className="divide-y divide-gray-200">
+                                    <tbody className="divide-y divide-gray-100">
                                         <tr>
-                                            <td className="p-3 font-semibold text-gray-600 w-1/3 bg-gray-50/50">Product Name:</td>
-                                            <td className="p-3 font-bold text-gray-900">{selectedOrder.product_name}</td>
+                                            <td className="w-1/3 bg-[#F5F5F7]/50 p-3 font-semibold text-[#616161]">
+                                                Product Name
+                                            </td>
+                                            <td className="p-3 font-semibold text-[#242424]">{selectedOrder.product_name}</td>
                                         </tr>
                                         <tr>
-                                            <td className="p-3 font-semibold text-gray-600 bg-gray-50/50">Category:</td>
-                                            <td className="p-3 text-gray-800">{selectedOrder.category || "Hardware"}</td>
+                                            <td className="bg-[#F5F5F7]/50 p-3 font-semibold text-[#616161]">Category</td>
+                                            <td className="p-3 text-[#242424]">{selectedOrder.category || "Hardware"}</td>
                                         </tr>
                                         <tr>
-                                            <td className="p-3 font-semibold text-gray-600 bg-gray-50/50">Quantity:</td>
-                                            <td className="p-3 font-bold text-gray-800">{selectedOrder.quantity} Unit(s)</td>
+                                            <td className="bg-[#F5F5F7]/50 p-3 font-semibold text-[#616161]">Quantity</td>
+                                            <td className="p-3 font-semibold text-[#242424]">{selectedOrder.quantity} Unit(s)</td>
                                         </tr>
                                         <tr>
-                                            <td className="p-3 font-semibold text-gray-600 bg-gray-50/50">Unit Price:</td>
-                                            <td className="p-3 text-gray-800">{selectedOrder.unit_price || "Standard"}</td>
+                                            <td className="bg-[#F5F5F7]/50 p-3 font-semibold text-[#616161]">Unit Price</td>
+                                            <td className="p-3 text-[#242424]">{selectedOrder.unit_price || "Standard"}</td>
                                         </tr>
                                         <tr>
-                                            <td className="p-3 font-semibold text-gray-600 bg-gray-50/50">Total Payable:</td>
-                                            <td className="p-3 text-base font-black text-emerald-600">
+                                            <td className="bg-[#F5F5F7]/50 p-3 font-semibold text-[#616161]">
+                                                Total Payable
+                                            </td>
+                                            <td className="p-3 text-base font-semibold text-emerald-700">
                                                 ₹{Number(selectedOrder.total_amount || 0).toLocaleString("en-IN")}
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td className="p-3 font-semibold text-gray-600 bg-gray-50/50">Payment Verification:</td>
-                                            <td className="p-3 font-bold text-gray-800">
+                                            <td className="bg-[#F5F5F7]/50 p-3 font-semibold text-[#616161]">
+                                                Payment Verification
+                                            </td>
+                                            <td className="p-3 font-semibold text-[#242424]">
                                                 {getPaymentStatusBadge(selectedOrder.payment_status)}
                                             </td>
                                         </tr>
                                         {selectedOrder.utr_number && (
                                             <tr>
-                                                <td className="p-3 font-semibold text-gray-600 bg-gray-50/50">UPI / UTR Ref No:</td>
-                                                <td className="p-3 font-mono font-bold text-sm text-[#2874f0]">
+                                                <td className="bg-[#F5F5F7]/50 p-3 font-semibold text-[#616161]">
+                                                    UPI / UTR Ref No
+                                                </td>
+                                                <td className="p-3 font-mono text-sm font-semibold text-[#0078D4]">
                                                     {selectedOrder.utr_number}
                                                 </td>
                                             </tr>
@@ -1038,9 +1172,11 @@ export default function AdminOrdersManagementPage() {
                             </div>
 
                             {/* Customer & Shipping Address */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="p-3.5 bg-gray-50 rounded-lg border border-gray-200 space-y-1.5">
-                                    <strong className="text-gray-900 block border-b pb-1 font-bold">Customer Info</strong>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div className="space-y-1.5 rounded-[12px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3.5">
+                                    <strong className="block border-b border-gray-200/80 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Customer Info
+                                    </strong>
                                     <p><strong>Name:</strong> {selectedOrder.customer_name}</p>
                                     <p><strong>Email:</strong> {selectedOrder.customer_email}</p>
                                     <p><strong>Phone:</strong> {selectedOrder.customer_phone}</p>
@@ -1048,37 +1184,43 @@ export default function AdminOrdersManagementPage() {
                                     {selectedOrder.gstin && <p><strong>GSTIN:</strong> {selectedOrder.gstin}</p>}
                                 </div>
 
-                                <div className="p-3.5 bg-gray-50 rounded-lg border border-gray-200 space-y-1.5">
-                                    <strong className="text-gray-900 block border-b pb-1 font-bold">Delivery Destination</strong>
-                                    <p className="text-gray-700">{selectedOrder.delivery_address}</p>
-                                    <p className="text-gray-700 font-medium">{selectedOrder.city} {selectedOrder.state ? `, ${selectedOrder.state}` : ""} - {selectedOrder.pincode}</p>
+                                <div className="space-y-1.5 rounded-[12px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3.5">
+                                    <strong className="block border-b border-gray-200/80 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Delivery Destination
+                                    </strong>
+                                    <p className="text-[#242424]">{selectedOrder.delivery_address}</p>
+                                    <p className="font-medium text-[#242424]">
+                                        {selectedOrder.city} {selectedOrder.state ? `, ${selectedOrder.state}` : ""} - {selectedOrder.pincode}
+                                    </p>
                                 </div>
                             </div>
+                        </div>
 
-                            {/* Quick Links & Tracking */}
-                            <div className="flex items-center justify-between border-t pt-3">
-                                <Link
-                                    href={`/track-order?orderRef=${selectedOrder.order_ref}`}
-                                    target="_blank"
-                                    className="text-[#2874f0] font-bold hover:underline flex items-center gap-1"
+                        {/* Sticky Modal Footer */}
+                        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
+                            <Link
+                                href={`/track-order?orderRef=${selectedOrder.order_ref}`}
+                                target="_blank"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0078D4] hover:underline"
+                            >
+                                <ExternalLink className="h-3.5 w-3.5" /> Open Public Tracking Page
+                            </Link>
+
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => window.print()}
+                                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#242424] transition hover:bg-gray-50 sm:text-sm"
                                 >
-                                    <ExternalLink className="w-3.5 h-3.5" /> Open Public Tracking Page
-                                </Link>
-
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        onClick={() => window.print()}
-                                        className="px-3.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded flex items-center gap-1 cursor-pointer"
-                                    >
-                                        <Printer className="w-3.5 h-3.5" /> Print Slip
-                                    </button>
-                                    <button
-                                        onClick={() => setSelectedOrder(null)}
-                                        className="px-4 py-1.5 bg-gray-800 text-white font-bold rounded hover:bg-gray-900 cursor-pointer"
-                                    >
-                                        Close
-                                    </button>
-                                </div>
+                                    <Printer className="h-3.5 w-3.5" /> Print Slip
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedOrder(null)}
+                                    className="cursor-pointer rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] sm:text-sm"
+                                >
+                                    Close
+                                </button>
                             </div>
                         </div>
                     </div>

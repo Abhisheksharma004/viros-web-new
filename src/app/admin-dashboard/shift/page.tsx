@@ -2,14 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import EmployeeAvatar from "@/components/common/EmployeeAvatar";
+import { useEmployeePhotoMap } from "@/hooks/useEmployeePhotoMap";
 import {
     CalendarCheck,
+    CheckCircle2,
     Clock,
     Eye,
     Loader2,
-    MapPin,
+    PauseCircle,
     Pencil,
     Plus,
+    Search,
     Trash2,
     User,
     X,
@@ -170,15 +174,15 @@ function EmployeeStatusBadge({ status }: { status: string }) {
     const isOnLeave = trimmed === "On Leave";
     const isInactive = trimmed === "Inactive" || trimmed === "Resigned";
     const tone = isActive
-        ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15"
+        ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
         : isOnLeave
-          ? "bg-amber-50 text-amber-700 ring-1 ring-amber-600/15"
+          ? "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20"
           : isInactive
-            ? "bg-gray-100 text-gray-600 ring-1 ring-gray-200"
-            : "bg-blue-50 text-blue-700 ring-1 ring-blue-600/15";
+            ? "bg-gray-100 text-[#616161] ring-1 ring-inset ring-gray-300/60"
+            : "bg-sky-50 text-[#0078D4] ring-1 ring-inset ring-[#0078D4]/20";
 
     return (
-        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
+        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tone}`}>
             {trimmed}
         </span>
     );
@@ -196,33 +200,33 @@ function EmployeeDetailsBlock({
     employeeStatus: string;
 }) {
     return (
-        <div className="rounded-md border border-[#0a2a5e]/15 bg-[#0a2a5e]/5 p-4">
-            <p className="mb-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-[#0a2a5e]">
+        <div className="rounded-[12px] border border-[#0078D4]/15 bg-[#0078D4]/5 p-3.5 sm:p-4">
+            <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0078D4]">
                 <User className="h-3.5 w-3.5" aria-hidden />
                 Employee details
             </p>
             <dl className="grid gap-3 sm:grid-cols-2">
                 <div>
-                    <dt className="text-xs text-gray-500">Employee name</dt>
-                    <dd className="mt-0.5 text-sm font-semibold text-gray-900">{employeeName || "—"}</dd>
+                    <dt className="text-[11px] font-medium text-[#616161]">Employee name</dt>
+                    <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#242424]">{employeeName || "—"}</dd>
                 </div>
                 <div>
-                    <dt className="text-xs text-gray-500">Employee status</dt>
-                    <dd className="mt-1">
+                    <dt className="text-[11px] font-medium text-[#616161]">Employee status</dt>
+                    <dd className="mt-0.5">
                         {employeeStatus ? (
                             <EmployeeStatusBadge status={employeeStatus} />
                         ) : (
-                            <span className="text-sm font-semibold text-gray-900">—</span>
+                            <span className="text-xs sm:text-sm font-semibold text-[#242424]">—</span>
                         )}
                     </dd>
                 </div>
                 <div>
-                    <dt className="text-xs text-gray-500">Department</dt>
-                    <dd className="mt-0.5 text-sm font-semibold text-gray-900">{department || "—"}</dd>
+                    <dt className="text-[11px] font-medium text-[#616161]">Department</dt>
+                    <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#242424]">{department || "—"}</dd>
                 </div>
                 <div>
-                    <dt className="text-xs text-gray-500">Role</dt>
-                    <dd className="mt-0.5 text-sm font-semibold text-gray-900">{role || "—"}</dd>
+                    <dt className="text-[11px] font-medium text-[#616161]">Role</dt>
+                    <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#242424]">{role || "—"}</dd>
                 </div>
             </dl>
         </div>
@@ -231,6 +235,7 @@ function EmployeeDetailsBlock({
 
 export default function AdminEmployeeShiftPage() {
     const { write: canWrite, delete: canDelete, admin: isAdmin } = useModulePermission();
+    const employeePhotoMap = useEmployeePhotoMap();
     const [shifts, setShifts] = useState<ShiftRecord[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
@@ -266,7 +271,10 @@ export default function AdminEmployeeShiftPage() {
     }, []);
 
     useEffect(() => {
-        void fetchShifts();
+        const timer = setTimeout(() => {
+            void fetchShifts();
+        }, 0);
+        return () => clearTimeout(timer);
     }, [fetchShifts]);
 
     const lookupEmployeeById = useCallback(async (employeeId: string) => {
@@ -323,8 +331,6 @@ export default function AdminEmployeeShiftPage() {
 
         const trimmed = form.employeeId.trim();
         if (!trimmed) {
-            setShowEmployeeDetails(false);
-            setEmployeeLookupHint("");
             return;
         }
 
@@ -477,150 +483,258 @@ export default function AdminEmployeeShiftPage() {
     };
 
     const inputClass =
-        "w-full rounded-md border border-gray-200 px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-[#06b6d4] focus:ring-2 focus:ring-[#06b6d4]/20 disabled:bg-gray-50 disabled:text-gray-500";
-    const labelClass = "mb-1.5 block text-sm font-semibold text-gray-700";
+        "w-full rounded-[10px] border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 disabled:bg-[#F5F5F7] disabled:text-[#616161]";
+    const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#616161]";
 
     return (
-        <div className="mx-auto max-w-7xl space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                {loadError ? <p className="text-xs text-amber-600">{loadError}</p> : <span className="hidden sm:block" aria-hidden />}
-                <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-                    <Link
-                        href="/admin-dashboard/attendance"
-                        className="inline-flex items-center justify-center gap-2 rounded-md border border-[#0a2a5e]/20 bg-white px-4 py-3 text-sm font-semibold text-[#0a2a5e] shadow-sm transition hover:bg-[#0a2a5e]/5"
-                    >
-                        <CalendarCheck className="h-4 w-4" aria-hidden />
-                        Attendance
-                    </Link>
-                    {(canWrite || isAdmin) && (
-                        <button
-                            type="button"
-                            onClick={openAdd}
-                            disabled={isLoading}
-                            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#0a2a5e] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
-                        >
-                            <Plus className="h-4 w-4" aria-hidden />
-                            Add shift
-                        </button>
-                    )}
-                </div>
-            </div>
+        <div className="space-y-3.5 sm:space-y-4">
+            <section className="relative overflow-hidden rounded-[14px] border border-[#0078D4]/20 bg-[#04163b] px-4 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full blur-2xl"
+                    style={{
+                        background:
+                            "radial-gradient(circle, rgba(0,120,212,0.34) 0%, rgba(0,120,212,0) 72%)",
+                    }}
+                    aria-hidden
+                />
+                <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            <Clock className="h-3 w-3" aria-hidden />
+                            HRMS
+                        </div>
+                        <h1 className="mt-1.5 text-lg font-light tracking-tight text-white sm:text-xl">
+                            Employee Shifts
+                        </h1>
+                        <p className="mt-0.5 text-xs text-slate-300">
+                            Configure employee shift timings, breaks, work locations, and weekly working days.
+                        </p>
+                        {loadError && (
+                            <p className="mt-1.5 rounded-[8px] border border-amber-300/30 bg-amber-500/15 px-2.5 py-1 text-xs text-amber-200">
+                                {loadError}
+                            </p>
+                        )}
+                    </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm text-gray-500">Total shifts</p>
-                    <p className="mt-2 text-3xl font-semibold text-gray-900">{stats.total}</p>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <Link
+                            href="/admin-dashboard/attendance"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 sm:text-sm"
+                        >
+                            <CalendarCheck className="h-4 w-4 text-[#38bdf8]" aria-hidden />
+                            Attendance
+                        </Link>
+                        {(canWrite || isAdmin) && (
+                            <button
+                                type="button"
+                                onClick={openAdd}
+                                disabled={isLoading}
+                                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0078D4] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] disabled:opacity-60 sm:text-sm"
+                            >
+                                <Plus className="h-4 w-4" aria-hidden />
+                                Add shift
+                            </button>
+                        )}
+                    </div>
                 </div>
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm text-gray-500">Active shifts</p>
-                    <p className="mt-2 text-3xl font-semibold text-emerald-600">{stats.active}</p>
+            </section>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4">
+                    <div className="flex items-center justify-between">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Total shifts
+                        </p>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#0078D4]/10 text-[#0078D4]">
+                            <Clock className="h-4 w-4" aria-hidden />
+                        </span>
+                    </div>
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-[#242424]">
+                        {stats.total}
+                    </p>
                 </div>
-                <div className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm text-gray-500">Inactive shifts</p>
-                    <p className="mt-2 text-3xl font-semibold text-gray-600">
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4">
+                    <div className="flex items-center justify-between">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Active shifts
+                        </p>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-emerald-500/10 text-emerald-600">
+                            <CheckCircle2 className="h-4 w-4" aria-hidden />
+                        </span>
+                    </div>
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-emerald-700">
+                        {stats.active}
+                    </p>
+                </div>
+                <div className="rounded-[12px] border border-gray-200/80 bg-white p-3.5 shadow-sm sm:p-4">
+                    <div className="flex items-center justify-between">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                            Inactive shifts
+                        </p>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F5F5F7] text-[#616161]">
+                            <PauseCircle className="h-4 w-4" aria-hidden />
+                        </span>
+                    </div>
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-[#616161]">
                         {stats.total - stats.active}
                     </p>
                 </div>
             </div>
 
-            <div className="rounded-md border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
-                <input
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search by employee ID, name, or location…"
-                    className={inputClass}
-                />
-            </div>
-
-            <div className="overflow-hidden rounded-md border border-gray-100 bg-white shadow-sm">
-                <div className="border-b border-gray-100 px-4 py-4 sm:px-6">
-                    <p className="text-sm font-semibold text-gray-900">Shift records</p>
-                    <p className="mt-1 text-sm text-gray-500">
-                        {isLoading ? "Loading…" : `Showing ${filtered.length} shift(s).`}
-                    </p>
+            <div className="overflow-hidden rounded-[14px] border border-gray-200/80 bg-white shadow-sm">
+                <div className="flex flex-col gap-3 border-b border-gray-200/80 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p className="text-sm font-semibold text-[#242424]">Shift records</p>
+                        <p className="mt-0.5 text-xs text-[#616161]">
+                            {isLoading ? "Loading…" : `Showing ${filtered.length} shift(s).`}
+                        </p>
+                    </div>
+                    <div className="relative w-full sm:max-w-xs">
+                        <Search
+                            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]"
+                            aria-hidden
+                        />
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Search ID, name, or location…"
+                            className="w-full rounded-[10px] border border-gray-300 bg-white py-2 pl-9 pr-3 text-xs text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15 sm:text-sm"
+                        />
+                    </div>
                 </div>
 
                 <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
+                    <table className="min-w-full divide-y divide-gray-200/80">
+                        <thead className="bg-[#F5F5F7]/80">
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 sm:px-6">Employee</th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Timing</th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Location</th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Working days</th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Shift</th>
-                                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 sm:px-6">Actions</th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Employee
+                                </th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Status
+                                </th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Timing
+                                </th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Location
+                                </th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Working days
+                                </th>
+                                <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Shift
+                                </th>
+                                <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
                             {isLoading && (
                                 <tr>
-                                    <td colSpan={7} className="px-6 py-10 text-center text-sm text-gray-500">
-                                        <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />
+                                    <td colSpan={7} className="px-4 py-10 text-center text-sm text-[#616161]">
+                                        <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin text-[#0078D4]" />
                                         Loading shifts…
                                     </td>
                                 </tr>
                             )}
                             {!isLoading && filtered.length === 0 && (
                                 <tr>
-                                    <td colSpan={7} className="px-6 py-10 text-center text-sm text-gray-500">
+                                    <td colSpan={7} className="px-4 py-10 text-center text-sm text-[#616161]">
                                         No shifts found. Add a shift for an employee.
                                     </td>
                                 </tr>
                             )}
                             {!isLoading &&
                                 filtered.map((shift) => (
-                                    <tr key={shift.id} className="hover:bg-gray-50/80">
-                                        <td className="px-4 py-4 sm:px-6">
-                                            <p className="text-sm font-semibold text-gray-900">{shift.employeeId}</p>
-                                            <p className="text-xs text-gray-500">{shift.employeeName || "—"}</p>
+                                    <tr key={shift.id} className="transition-colors hover:bg-[#F5F5F7]/60">
+                                        <td className="px-4 py-3">
+                                            <div className="flex items-center gap-2.5">
+                                                <EmployeeAvatar
+                                                    name={shift.employeeName}
+                                                    employeeId={shift.employeeId}
+                                                    photoUrl={employeePhotoMap[shift.employeeId]}
+                                                    size="sm"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="text-sm font-semibold text-[#242424]">{shift.employeeId}</p>
+                                                    <p className="text-xs text-[#616161]">{shift.employeeName || "—"}</p>
+                                                </div>
+                                            </div>
                                         </td>
-                                        <td className="px-4 py-4">
+                                        <td className="px-4 py-3">
                                             {shift.employeeStatus ? (
                                                 <EmployeeStatusBadge status={shift.employeeStatus} />
                                             ) : (
                                                 "—"
                                             )}
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-700">
-                                            <p className="font-medium text-gray-900">
+                                        <td className="whitespace-nowrap px-4 py-3 text-sm text-[#616161]">
+                                            <p className="font-medium text-[#242424]">
                                                 {formatTime12h(shift.startTime)} – {formatTime12h(shift.endTime)}
                                             </p>
-                                            <p className="text-xs text-gray-500">
+                                            <p className="text-xs text-[#616161]">
                                                 {workingHoursLabel(shift.startTime, shift.endTime, shift.breakMinutes)} · {shift.breakMinutes}m break
                                             </p>
                                         </td>
-                                        <td className="max-w-[180px] px-4 py-4 text-sm text-gray-700">
-                                            <p className="font-medium text-gray-900">{locationTypeLabel(shift.locationType)}</p>
-                                            <p className="truncate text-xs text-gray-500">{shift.locationLabel}</p>
+                                        <td className="max-w-[180px] px-4 py-3 text-sm text-[#616161]">
+                                            <p className="font-medium text-[#242424]">{locationTypeLabel(shift.locationType)}</p>
+                                            <p className="truncate text-xs text-[#616161]">{shift.locationLabel}</p>
                                         </td>
-                                        <td className="px-4 py-4">
+                                        <td className="px-4 py-3">
                                             <WorkingDaysPills days={shift.workingDays} />
                                             <Link
                                                 href={adminAttendanceForEmployee(shift.employeeId, {
                                                     month: currentMonthParam(),
                                                 })}
-                                                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#06b6d4] hover:text-[#0a2a5e]"
+                                                className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0078D4] transition hover:text-[#106ebe]"
                                             >
                                                 <CalendarCheck className="h-3.5 w-3.5" aria-hidden />
                                                 Manage attendance
                                             </Link>
                                         </td>
-                                        <td className="px-4 py-4">
-                                            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${shift.active ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-600"}`}>
+                                        <td className="px-4 py-3">
+                                            <span
+                                                className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                                    shift.active
+                                                        ? "bg-emerald-50 text-emerald-700"
+                                                        : "bg-gray-100 text-[#616161]"
+                                                }`}
+                                            >
                                                 {shift.active ? "Active" : "Inactive"}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-4 text-right sm:px-6">
+                                        <td className="px-4 py-3 text-right">
                                             <div className="inline-flex gap-1">
-                                                <button type="button" onClick={() => openView(shift)} className="rounded-md p-2 text-gray-500 hover:bg-gray-100" aria-label="View shift"><Eye className="h-4 w-4" /></button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openView(shift)}
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4]"
+                                                    aria-label="View shift"
+                                                >
+                                                    <Eye className="h-4 w-4" />
+                                                </button>
                                                 {(canWrite || isAdmin) && (
-                                                    <button type="button" onClick={() => openEdit(shift)} className="rounded-md p-2 text-gray-500 hover:bg-gray-100" aria-label="Edit shift"><Pencil className="h-4 w-4" /></button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openEdit(shift)}
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#616161] transition hover:bg-[#0078D4]/10 hover:text-[#0078D4]"
+                                                        aria-label="Edit shift"
+                                                    >
+                                                        <Pencil className="h-4 w-4" />
+                                                    </button>
                                                 )}
                                                 {(canDelete || isAdmin) && (
-                                                    <button type="button" onClick={() => void handleDelete(shift.id)} className="rounded-md p-2 text-red-500 hover:bg-red-50" aria-label="Delete shift"><Trash2 className="h-4 w-4" /></button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => void handleDelete(shift.id)}
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-red-600 transition hover:bg-red-50"
+                                                        aria-label="Delete shift"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </button>
                                                 )}
                                             </div>
                                         </td>
@@ -637,7 +751,7 @@ export default function AdminEmployeeShiftPage() {
             {viewDetail && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={closeViewModal}
                     />
@@ -645,84 +759,125 @@ export default function AdminEmployeeShiftPage() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="shift-view-title"
-                        className="relative flex max-h-[min(90vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-200 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-6 py-5">
-                            <h3 id="shift-view-title" className="text-lg font-bold tracking-tight text-[#001540]">
-                                Shift details
-                            </h3>
+                        <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                    Schedule Overview
+                                </p>
+                                <h3 id="shift-view-title" className="mt-0.5 text-lg font-light tracking-tight text-white">
+                                    Shift details
+                                </h3>
+                            </div>
                             <button
                                 type="button"
                                 onClick={closeViewModal}
-                                className="shrink-0 rounded-md p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
                                 aria-label="Close"
                             >
-                                <X className="h-5 w-5" strokeWidth={2} />
+                                <X className="h-4 w-4" strokeWidth={2} />
                             </button>
                         </div>
-                        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Employee ID</p>
-                                    <p className="mt-1 break-words text-sm font-semibold text-gray-900">{viewDetail.employeeId}</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Employee ID
+                                    </p>
+                                    <p className="mt-1 break-words text-sm font-semibold text-[#242424]">
+                                        {viewDetail.employeeId}
+                                    </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Employee status</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Employee status
+                                    </p>
                                     <div className="mt-1">
                                         {viewDetail.employeeStatus ? (
                                             <EmployeeStatusBadge status={viewDetail.employeeStatus} />
                                         ) : (
-                                            <span className="text-sm font-semibold text-gray-900">—</span>
+                                            <span className="text-sm font-semibold text-[#242424]">—</span>
                                         )}
                                     </div>
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Employee</p>
-                                    <p className="mt-1 break-words text-sm font-semibold text-gray-900">{viewDetail.employeeName || "—"}</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Employee
+                                    </p>
+                                    <p className="mt-1 break-words text-sm font-semibold text-[#242424]">
+                                        {viewDetail.employeeName || "—"}
+                                    </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Department</p>
-                                    <p className="mt-1 break-words text-sm font-semibold text-gray-900">{viewDetail.department || "—"}</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Department
+                                    </p>
+                                    <p className="mt-1 break-words text-sm font-semibold text-[#242424]">
+                                        {viewDetail.department || "—"}
+                                    </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Role</p>
-                                    <p className="mt-1 break-words text-sm font-semibold text-gray-900">{viewDetail.role || "—"}</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Role
+                                    </p>
+                                    <p className="mt-1 break-words text-sm font-semibold text-[#242424]">
+                                        {viewDetail.role || "—"}
+                                    </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Shift timing</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Shift timing
+                                    </p>
+                                    <p className="mt-1 text-sm font-semibold text-[#242424]">
                                         {formatTime12h(viewDetail.startTime)} – {formatTime12h(viewDetail.endTime)}
                                     </p>
-                                    <p className="mt-0.5 text-xs text-gray-500">
+                                    <p className="mt-0.5 text-xs text-[#616161]">
                                         {workingHoursLabel(viewDetail.startTime, viewDetail.endTime, viewDetail.breakMinutes)} · {viewDetail.breakMinutes}m break
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Late grace</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900">{viewDetail.graceMinutes} minutes</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Late grace
+                                    </p>
+                                    <p className="mt-1 text-sm font-semibold text-[#242424]">
+                                        {viewDetail.graceMinutes} minutes
+                                    </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Portal auto-disable</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Portal auto-disable
+                                    </p>
+                                    <p className="mt-1 text-sm font-semibold text-[#242424]">
                                         {viewDetail.missedPunchDisableDays <= 0
                                             ? "Off"
                                             : `${viewDetail.missedPunchDisableDays} consecutive working day(s) without check-in`}
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Location type</p>
-                                    <p className="mt-1 text-sm font-semibold text-gray-900">{locationTypeLabel(viewDetail.locationType)}</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Location type
+                                    </p>
+                                    <p className="mt-1 text-sm font-semibold text-[#242424]">
+                                        {locationTypeLabel(viewDetail.locationType)}
+                                    </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Working location</p>
-                                    <p className="mt-1 break-words text-sm font-semibold text-gray-900">{viewDetail.locationLabel || "—"}</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Working location
+                                    </p>
+                                    <p className="mt-1 break-words text-sm font-semibold text-[#242424]">
+                                        {viewDetail.locationLabel || "—"}
+                                    </p>
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <p className="text-xs font-medium text-gray-500">Working days</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Working days
+                                    </p>
                                     <div className="mt-2">
                                         <WorkingDaysPills days={viewDetail.workingDays} />
                                     </div>
-                                    <p className="mt-2 text-xs text-gray-500">
+                                    <p className="mt-2 text-xs text-[#616161]">
                                         Attendance for this employee is calculated only on these days; other
                                         days show as off days.
                                     </p>
@@ -730,20 +885,22 @@ export default function AdminEmployeeShiftPage() {
                                         href={adminAttendanceForEmployee(viewDetail.employeeId, {
                                             month: currentMonthParam(),
                                         })}
-                                        className="mt-3 inline-flex items-center gap-2 rounded-md bg-[#06b6d4]/15 px-4 py-2.5 text-sm font-bold text-[#0a2a5e] hover:bg-[#06b6d4]/25"
+                                        className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#0078D4]/10 px-4 py-2 text-xs font-semibold text-[#0078D4] transition hover:bg-[#0078D4]/15"
                                     >
                                         <CalendarCheck className="h-4 w-4" aria-hidden />
                                         Manage attendance for this schedule
                                     </Link>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-gray-500">Shift status</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
+                                        Shift status
+                                    </p>
                                     <div className="mt-1">
                                         <span
-                                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                                 viewDetail.active
                                                     ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15"
-                                                    : "bg-gray-100 text-gray-600 ring-1 ring-gray-200"
+                                                    : "bg-gray-100 text-[#616161] ring-1 ring-gray-200"
                                             }`}
                                         >
                                             {viewDetail.active ? "Active" : "Inactive"}
@@ -752,11 +909,11 @@ export default function AdminEmployeeShiftPage() {
                                 </div>
                             </div>
                         </div>
-                        <div className="flex shrink-0 justify-end border-t border-gray-100 px-6 py-4">
+                        <div className="flex shrink-0 justify-end border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
                             <button
                                 type="button"
                                 onClick={closeViewModal}
-                                className="rounded-md bg-[#001540] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                                className="rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] sm:text-sm"
                             >
                                 Close
                             </button>
@@ -768,7 +925,7 @@ export default function AdminEmployeeShiftPage() {
             {modalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+                        className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs"
                         aria-hidden
                         onClick={() => {
                             if (!isSubmitting) closeModal();
@@ -778,14 +935,17 @@ export default function AdminEmployeeShiftPage() {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="shift-form-title"
-                        className="relative flex max-h-[min(90vh,720px)] w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-100 bg-white shadow-2xl"
+                        className="relative flex max-h-[min(90vh,720px)] w-full max-w-lg flex-col overflow-hidden rounded-[16px] border border-gray-200/80 bg-white shadow-2xl"
                     >
-                        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-[#06124f] to-[#0a2a5e] px-6 py-4">
+                        <div className="flex shrink-0 items-start justify-between gap-4 bg-[#04163b] px-5 py-4 text-white">
                             <div className="min-w-0">
-                                <h3 id="shift-form-title" className="text-lg font-bold text-white">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                                    Shift Schedule
+                                </p>
+                                <h3 id="shift-form-title" className="mt-0.5 text-lg font-light tracking-tight text-white">
                                     {editingId !== null ? "Edit shift" : "Add shift"}
                                 </h3>
-                                <p className="mt-0.5 text-xs text-cyan-100/90">
+                                <p className="mt-0.5 text-xs text-slate-300">
                                     {editingId !== null
                                         ? "Update shift timing, location, and working days."
                                         : "Assign shift schedule and location for an employee."}
@@ -794,10 +954,10 @@ export default function AdminEmployeeShiftPage() {
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="shrink-0 rounded-md p-1.5 text-white/80 transition-colors hover:bg-white/10"
+                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
                                 aria-label="Close"
                             >
-                                <X className="h-5 w-5" />
+                                <X className="h-4 w-4" />
                             </button>
                         </div>
 
@@ -834,7 +994,7 @@ export default function AdminEmployeeShiftPage() {
                                         />
                                         {isLookingUpEmployee && (
                                             <Loader2
-                                                className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-gray-400"
+                                                className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#0078D4]"
                                                 aria-hidden
                                             />
                                         )}
@@ -928,10 +1088,10 @@ export default function AdminEmployeeShiftPage() {
                                         }
                                         className={inputClass}
                                     />
-                                    <p className="text-[11px] leading-snug text-gray-500">
+                                    <p className="text-[11px] leading-snug text-[#616161]">
                                         Consecutive working days without check-in before login is
                                         disabled. Week-offs and approved full leave excluded. Use{" "}
-                                        <span className="font-semibold">0</span> to turn off.
+                                        <span className="font-semibold text-[#242424]">0</span> to turn off.
                                     </p>
                                 </div>
 
@@ -978,10 +1138,10 @@ export default function AdminEmployeeShiftPage() {
                                                     key={d.value}
                                                     type="button"
                                                     onClick={() => toggleDay(d.value)}
-                                                    className={`h-10 min-w-[3rem] rounded-md px-3 text-sm font-semibold transition-colors ${
+                                                    className={`h-9 min-w-[2.75rem] rounded-[8px] px-3 text-xs font-semibold transition-colors ${
                                                         selected
-                                                            ? "bg-[#0a2a5e] text-white"
-                                                            : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                                                            ? "bg-[#0078D4] text-white shadow-xs"
+                                                            : "border border-gray-300 bg-white text-[#616161] hover:bg-[#F5F5F7]"
                                                     } disabled:cursor-default`}
                                                 >
                                                     {d.label}
@@ -990,7 +1150,7 @@ export default function AdminEmployeeShiftPage() {
                                         })}
                                     </div>
                                     {form.workingDays.length === 0 && (
-                                        <p className="mt-1 text-xs text-red-500">Select at least one working day.</p>
+                                        <p className="mt-1 text-xs text-red-600">Select at least one working day.</p>
                                     )}
                                 </div>
 
@@ -999,42 +1159,42 @@ export default function AdminEmployeeShiftPage() {
                                         type="checkbox"
                                         checked={form.active}
                                         onChange={(e) => setForm((f) => ({ ...f, active: e.target.checked }))}
-                                        className="h-4 w-4 rounded border-gray-300 text-[#0a2a5e] focus:ring-[#06b6d4]"
+                                        className="h-4 w-4 rounded border-gray-300 text-[#0078D4] focus:ring-[#0078D4]"
                                     />
-                                    <span className="text-sm font-medium text-gray-700">Shift is active</span>
+                                    <span className="text-sm font-medium text-[#242424]">Shift is active</span>
                                 </label>
                             </div>
 
-                            <div className="flex shrink-0 justify-end gap-2 border-t border-gray-100 bg-gray-50/80 px-5 py-4">
+                            <div className="flex shrink-0 justify-end gap-2 border-t border-gray-200/80 bg-[#F5F5F7]/70 px-5 py-3.5">
                                 <button
                                     type="button"
                                     onClick={closeModal}
-                                    className="rounded-md border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-white"
+                                    className="rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#242424] transition hover:bg-gray-50 sm:text-sm"
                                 >
                                     Cancel
                                 </button>
                                 <button
-                                        type="submit"
-                                        disabled={
-                                            isSubmitting ||
-                                            !form.employeeId.trim() ||
-                                            form.workingDays.length === 0 ||
-                                            !showEmployeeDetails ||
-                                            !form.employeeName.trim()
-                                        }
-                                        className="inline-flex items-center justify-center gap-2 rounded-md bg-[#0a2a5e] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                                    >
-                                        {isSubmitting ? (
-                                            <>
-                                                <Loader2 className="h-4 w-4 animate-spin" />
-                                                Saving…
-                                            </>
-                                        ) : editingId !== null ? (
-                                            "Save changes"
-                                        ) : (
-                                            "Create shift"
-                                        )}
-                                    </button>
+                                    type="submit"
+                                    disabled={
+                                        isSubmitting ||
+                                        !form.employeeId.trim() ||
+                                        form.workingDays.length === 0 ||
+                                        !showEmployeeDetails ||
+                                        !form.employeeName.trim()
+                                    }
+                                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0078D4] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#106ebe] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                                >
+                                    {isSubmitting ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            Saving…
+                                        </>
+                                    ) : editingId !== null ? (
+                                        "Save changes"
+                                    ) : (
+                                        "Create shift"
+                                    )}
+                                </button>
                             </div>
                         </form>
                     </div>

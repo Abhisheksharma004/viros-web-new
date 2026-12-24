@@ -119,7 +119,7 @@ export default function GetInTouchPopup() {
         window.addEventListener("open_get_in_touch_popup", handleForceOpen);
 
         if (!checkIfSubmitted()) {
-            scheduleNextPopup(15000);
+            scheduleNextPopup(60000);
         }
 
         return () => {
@@ -131,7 +131,7 @@ export default function GetInTouchPopup() {
     const handleClose = () => {
         setIsOpen(false);
         if (!checkIfSubmitted()) {
-            scheduleNextPopup(30000);
+            scheduleNextPopup(60000);
         }
     };
 
@@ -223,29 +223,29 @@ export default function GetInTouchPopup() {
             )}
 
             {isOpen && (
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-gray-900/60 backdrop-blur-xs p-4 sm:p-6 overflow-hidden">
+                <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-gray-900/60 backdrop-blur-xs p-3 sm:p-6 overflow-hidden">
                     <div className="absolute inset-0" onClick={handleClose} />
 
                     {/* Exact Dashboard Modal Container */}
                     <div
                         role="dialog"
                         aria-modal="true"
-                        className="relative z-[10000] w-full max-w-lg bg-white rounded-md shadow-2xl border border-gray-100 overflow-hidden flex flex-col my-auto"
+                        className="relative z-[10000] w-full max-w-lg max-h-[92dvh] bg-white rounded-md shadow-2xl border border-gray-100 overflow-hidden flex flex-col my-auto"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Header - Gradient like Dashboard Modals */}
                         <div
-                            className="flex items-center justify-between px-6 py-4 text-white shrink-0"
+                            className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 text-white shrink-0"
                             style={{ background: "linear-gradient(135deg, #06124f, #0a2a5e)" }}
                         >
-                            <div className="flex items-center gap-2 font-bold text-base text-white">
+                            <div className="flex items-center gap-2 font-bold text-sm sm:text-base text-white">
                                 <MessageSquare className="h-5 w-5 text-teal-300" />
                                 Get in Touch / Quick Inquiry
                             </div>
                             <button
                                 type="button"
                                 onClick={handleClose}
-                                className="rounded-md p-1 text-white/70 hover:bg-white/10 hover:text-white transition cursor-pointer"
+                                className="rounded-md p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center text-white/70 hover:bg-white/10 hover:text-white transition cursor-pointer"
                                 aria-label="Close"
                             >
                                 <X className="h-5 w-5" />
@@ -253,7 +253,7 @@ export default function GetInTouchPopup() {
                         </div>
 
                         {/* Form Body - Exactly matching Dashboard Modal styling */}
-                        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-sm text-gray-700">
+                        <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 text-sm text-gray-700">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="mb-1.5 block text-xs font-semibold text-gray-700">
@@ -330,7 +330,7 @@ export default function GetInTouchPopup() {
 
                                         {/* Country Selector Dropdown */}
                                         {isDropdownOpen && (
-                                            <div className="absolute top-full left-0 mt-1 w-64 bg-white rounded-md shadow-xl border border-gray-200 z-[10005] py-1">
+                                            <div className="absolute top-full left-0 mt-1 w-64 max-w-[calc(100vw-3rem)] bg-white rounded-md shadow-xl border border-gray-200 z-[10005] py-1">
                                                 <div className="px-2 pb-1.5 mb-1 border-b border-gray-100">
                                                     <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-gray-50 text-xs">
                                                         <Search className="w-3 h-3 text-gray-400 shrink-0" />
@@ -357,11 +357,10 @@ export default function GetInTouchPopup() {
                                                                     setIsDropdownOpen(false);
                                                                     setSearchCountry("");
                                                                 }}
-                                                                className={`w-full flex items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-gray-50 cursor-pointer ${
-                                                                    selectedCountry.code === item.code && selectedCountry.country === item.country
-                                                                        ? "bg-blue-50 text-[#0a2a5e] font-semibold"
-                                                                        : "text-gray-700"
-                                                                }`}
+                                                                className={`w-full flex items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-gray-50 cursor-pointer ${selectedCountry.code === item.code && selectedCountry.country === item.country
+                                                                    ? "bg-blue-50 text-[#0a2a5e] font-semibold"
+                                                                    : "text-gray-700"
+                                                                    }`}
                                                             >
                                                                 <span>{item.flag}</span>
                                                                 <span className="flex-1 truncate">{item.country}</span>
@@ -395,19 +394,19 @@ export default function GetInTouchPopup() {
                                 />
                             </div>
 
-                            {/* Footer - Gray Action Bar exactly like Dashboard Modals */}
-                            <div className="px-6 py-4 bg-gray-50 -mx-6 -mb-6 mt-6 border-t border-gray-100 flex justify-end gap-3 rounded-b-md">
+                            {/* Footer - Surface Pill Action Bar */}
+                            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#F5F5F7] -mx-4 sm:-mx-6 -mb-4 sm:-mb-6 mt-5 border-t border-gray-200/80 flex items-center justify-end gap-2.5">
                                 <button
                                     type="button"
                                     onClick={handleClose}
-                                    className="px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 rounded-md cursor-pointer transition"
+                                    className="flex-1 xs:flex-none min-h-[40px] px-5 py-2 text-xs sm:text-sm font-medium text-[#1a1a1a] bg-white hover:bg-gray-100 border border-gray-300 rounded-full cursor-pointer transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#06124f] to-[#0a2a5e] hover:opacity-90 rounded-md transition-opacity cursor-pointer shadow-sm disabled:opacity-50"
+                                    className="flex-1 xs:flex-none min-h-[40px] inline-flex items-center justify-center gap-2 px-6 py-2 text-xs sm:text-sm font-medium text-white bg-[#0078D4] hover:bg-[#106ebe] active:scale-[0.98] rounded-full transition-all cursor-pointer disabled:opacity-50"
                                 >
                                     {isSubmitting ? (
                                         <>

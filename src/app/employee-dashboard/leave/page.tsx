@@ -25,7 +25,6 @@ import {
     Plus,
     RotateCcw,
     Send,
-    Umbrella,
     Undo2,
     X,
 } from "lucide-react";
@@ -83,17 +82,17 @@ type LeaveBalance = {
 };
 
 const CARD_COLORS = [
-    { color: "from-[#06b6d4] to-[#0891b2]", accent: "text-[#06b6d4]" },
-    { color: "from-emerald-500 to-emerald-600", accent: "text-emerald-700" },
-    { color: "from-[#0a2a5e] to-[#0d3a7a]", accent: "text-[#0a2a5e]" },
-    { color: "from-amber-500 to-orange-500", accent: "text-amber-700" },
-    { color: "from-violet-500 to-purple-600", accent: "text-violet-700" },
-    { color: "from-rose-500 to-pink-600", accent: "text-rose-700" },
+    { accent: "text-[#0078D4]", bar: "bg-[#0078D4]" },
+    { accent: "text-emerald-700", bar: "bg-emerald-500" },
+    { accent: "text-[#04163b]", bar: "bg-[#04163b]" },
+    { accent: "text-amber-700", bar: "bg-amber-500" },
+    { accent: "text-violet-700", bar: "bg-violet-500" },
+    { accent: "text-rose-700", bar: "bg-rose-500" },
 ];
 
 const INPUT =
-    "h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-base font-semibold text-gray-900 shadow-sm outline-none focus:border-[#0a2a5e] focus:ring-2 focus:ring-[#0a2a5e]/20 sm:text-sm";
-const LABEL = "mb-1.5 block text-xs font-bold uppercase tracking-wide text-gray-700";
+    "h-10 w-full rounded-[6px] border border-gray-200 bg-white px-3 text-sm font-medium text-[#1a1a1a] outline-none focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/20 transition-colors";
+const LABEL = "mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#616161]";
 
 function addDays(iso: string, days: number) {
     const d = new Date(iso + "T12:00:00");
@@ -162,14 +161,14 @@ function LeaveAlertPopup({
             aria-labelledby="leave-alert-title"
             onClick={onClose}
         >
-            <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]" aria-hidden />
+            <div className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs" aria-hidden />
             <div
-                className="relative max-h-[min(85dvh,520px)] w-full max-w-md overflow-y-auto rounded-t-lg border border-gray-200 bg-white shadow-2xl sm:max-h-none sm:rounded-md"
+                className="relative max-h-[min(85dvh,520px)] w-full max-w-md overflow-y-auto rounded-t-[12px] border border-gray-200/80 bg-white shadow-2xl sm:max-h-none sm:rounded-[10px]"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="p-4 sm:p-6">
+                <div className="p-4 sm:p-5">
                     <div
-                        className={`flex items-start gap-3 rounded-md border px-4 py-3.5 text-sm ${
+                        className={`flex items-start gap-3 rounded-[8px] border px-4 py-3.5 text-sm ${
                             isSuccess
                                 ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                                 : "border-red-200 bg-red-50 text-red-800"
@@ -189,33 +188,33 @@ function LeaveAlertPopup({
                         <div className="min-w-0 flex-1">
                             {isSuccess ? (
                                 <>
-                                    <p id="leave-alert-title" className="font-bold leading-snug">
+                                    <p id="leave-alert-title" className="font-semibold leading-snug">
                                         {title}
                                     </p>
                                     {subtitle ? (
-                                        <p className="mt-0.5 font-medium leading-snug">{subtitle}</p>
+                                        <p className="mt-0.5 text-xs sm:text-sm leading-snug">{subtitle}</p>
                                     ) : null}
                                 </>
                             ) : (
                                 <>
                                     <p
                                         id="leave-alert-title"
-                                        className="text-xs font-bold uppercase tracking-wide text-red-700"
+                                        className="text-xs font-semibold uppercase tracking-wider text-red-700"
                                     >
                                         {messages.length === 1
                                             ? "Cannot submit leave"
                                             : `${messages.length} issues found`}
                                     </p>
                                     {messages.length === 1 ? (
-                                        <p className="mt-1.5 font-semibold leading-snug">
+                                        <p className="mt-1.5 font-medium leading-snug">
                                             {messages[0]}
                                         </p>
                                     ) : (
-                                        <ul className="mt-2 list-none space-y-2">
+                                        <ul className="mt-2 list-none space-y-1.5">
                                             {messages.map((msg) => (
                                                 <li
                                                     key={msg}
-                                                    className="flex gap-2 font-semibold leading-snug"
+                                                    className="flex gap-2 font-medium leading-snug"
                                                 >
                                                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
                                                     {msg}
@@ -230,10 +229,10 @@ function LeaveAlertPopup({
                     <button
                         type="button"
                         onClick={onClose}
-                        className={`mt-4 flex h-11 w-full items-center justify-center rounded-md text-sm font-bold text-white shadow-sm ${
+                        className={`mt-4 flex h-10 w-full items-center justify-center rounded-[6px] text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer ${
                             isSuccess
                                 ? "bg-emerald-600 hover:bg-emerald-700"
-                                : "bg-[#0a2a5e] hover:bg-[#06124f]"
+                                : "bg-[#0078D4] hover:bg-[#106ebe]"
                         }`}
                     >
                         OK
@@ -270,7 +269,12 @@ function LeaveApplyModal({
     initialPolicyId?: number | null;
     workingDays?: number[];
 }) {
-    const [policyId, setPolicyId] = useState<number>(policies[0]?.id ?? 0);
+    const [policyId, setPolicyId] = useState<number>(() => {
+        if (initialPolicyId != null && policies.some((p) => p.id === initialPolicyId)) {
+            return initialPolicyId;
+        }
+        return policies[0]?.id ?? 0;
+    });
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
     const [dayType, setDayType] = useState<DayType>("full");
@@ -286,22 +290,26 @@ function LeaveApplyModal({
         setAlertOpen(true);
     }, []);
 
-    const selectedPolicy = policies.find((p) => p.id === policyId);
-    const selectedBalance = balances.find((b) => b.policy_id === policyId);
+    const effectivePolicyId = policies.some((p) => p.id === policyId)
+        ? policyId
+        : (policies[0]?.id ?? 0);
+    const selectedPolicy = policies.find((p) => p.id === effectivePolicyId);
+    const selectedBalance = balances.find((b) => b.policy_id === effectivePolicyId);
     const remaining = selectedBalance?.remaining ?? 0;
     const hasQuota = selectedPolicy?.accrual_cycle !== "none" && (selectedBalance?.total ?? 0) > 0;
 
     const halfDayEnabled =
         Boolean(selectedPolicy?.half_day_allowed) && settings.allow_half_day;
+    const effectiveDayType: DayType = halfDayEnabled ? dayType : "full";
 
     const requestedDays = useMemo(
         () =>
-            countLeaveDays(startDate, endDate, dayType, {
+            countLeaveDays(startDate, endDate, effectiveDayType, {
                 weekdaysOnly: selectedPolicy?.weekdays_only,
                 excludeWeekends: !settings.count_weekends_in_leave,
                 workingDays,
             }),
-        [startDate, endDate, dayType, selectedPolicy, settings.count_weekends_in_leave, workingDays],
+        [startDate, endDate, effectiveDayType, selectedPolicy, settings.count_weekends_in_leave, workingDays],
     );
 
     const minDate = useMemo(() => {
@@ -333,24 +341,6 @@ function LeaveApplyModal({
     }, [onClose, resetForm]);
 
     useEffect(() => {
-        if (!open || !policies.length) return;
-        if (
-            initialPolicyId != null &&
-            policies.some((p) => p.id === initialPolicyId)
-        ) {
-            setPolicyId(initialPolicyId);
-            return;
-        }
-        if (!policies.some((p) => p.id === policyId)) {
-            setPolicyId(policies[0].id);
-        }
-    }, [open, initialPolicyId, policies, policyId]);
-
-    useEffect(() => {
-        if (!halfDayEnabled && dayType !== "full") setDayType("full");
-    }, [halfDayEnabled, dayType]);
-
-    useEffect(() => {
         if (!open) return;
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape") handleClose();
@@ -378,7 +368,7 @@ function LeaveApplyModal({
             joiningDate,
             startDate,
             endDate,
-            dayType,
+            dayType: effectiveDayType,
             requestedDays,
             balanceRemaining,
             existingRequests: existingRequests.map((r) => ({
@@ -405,10 +395,10 @@ function LeaveApplyModal({
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    policy_id: policyId,
+                    policy_id: effectivePolicyId,
                     start_date: startDate,
                     end_date: endDate,
-                    day_type: dayType,
+                    day_type: effectiveDayType,
                     reason,
                     attachment_name: attachmentName,
                 }),
@@ -458,32 +448,30 @@ function LeaveApplyModal({
             aria-labelledby="leave-modal-title"
             onClick={handleClose}
         >
-            <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" aria-hidden />
+            <div className="absolute inset-0 bg-[#04163b]/60 backdrop-blur-xs" aria-hidden />
 
             <div
-                className="relative flex max-h-[min(100dvh,920px)] w-full max-w-lg flex-col overflow-hidden rounded-t-lg border border-gray-200 bg-white shadow-2xl sm:max-h-[min(92vh,880px)] sm:rounded-md"
+                className="relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[12px] border border-gray-200/80 bg-white shadow-2xl sm:max-h-[min(92vh,880px)] sm:rounded-[10px]"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div
-                    className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-gray-300 sm:hidden"
-                    aria-hidden
-                />
-                <div
-                    className="shrink-0 border-b border-white/10 px-4 py-3.5 sm:px-6 sm:py-4"
-                    style={{
-                        background: "linear-gradient(135deg, #06124f 0%, #0a2a5e 55%, #0d3a7a 100%)",
-                    }}
-                >
-                    <div className="flex items-start justify-between gap-3">
+                <div className="relative shrink-0 overflow-hidden border-b border-white/10 bg-[#04163b] px-4 py-4 sm:px-6">
+                    <div
+                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(0,120,212,0.34),transparent_55%)]"
+                        aria-hidden
+                    />
+                    <div className="relative z-10 flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 text-white">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white/15">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-[#0078D4] border border-white/20">
                                 <FileText className="h-5 w-5" aria-hidden />
                             </span>
                             <div>
-                                <h2 id="leave-modal-title" className="text-lg font-bold">
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-[#38bdf8]">
+                                    Time-Off Request
+                                </span>
+                                <h2 id="leave-modal-title" className="text-base sm:text-lg font-semibold leading-tight">
                                     Apply for leave
                                 </h2>
-                                <p className="text-xs font-medium text-white/75">
+                                <p className="text-xs text-white/75">
                                     Rules follow company leave policy
                                 </p>
                             </div>
@@ -491,10 +479,10 @@ function LeaveApplyModal({
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] bg-white/10 text-white transition hover:bg-white/20 cursor-pointer"
                             aria-label="Close"
                         >
-                            <X className="h-5 w-5" />
+                            <X className="h-4 w-4" />
                         </button>
                     </div>
                 </div>
@@ -503,9 +491,9 @@ function LeaveApplyModal({
                     onSubmit={handleSubmit}
                     className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
                 >
-                    <div className="space-y-4 p-4 sm:p-6">
+                    <div className="space-y-4 p-4 sm:p-5">
                         {policies.length === 0 ? (
-                            <p className="text-sm text-gray-600">
+                            <p className="text-sm text-[#616161]">
                                 No active leave policies. Contact HR.
                             </p>
                         ) : (
@@ -516,7 +504,7 @@ function LeaveApplyModal({
                                     </label>
                                     <select
                                         id="modal-leave-type"
-                                        value={policyId || ""}
+                                        value={effectivePolicyId || ""}
                                         onChange={(e) => setPolicyId(Number(e.target.value))}
                                         className={INPUT}
                                     >
@@ -527,19 +515,19 @@ function LeaveApplyModal({
                                         ))}
                                     </select>
                                     {selectedPolicy?.description && (
-                                        <p className="mt-1.5 text-xs text-gray-500">
+                                        <p className="mt-1.5 text-xs text-[#616161]">
                                             {selectedPolicy.description}
                                         </p>
                                     )}
                                 </div>
 
-                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                     <div>
                                         <label htmlFor="modal-start-date" className={LABEL}>
                                             From date
                                         </label>
                                         <div className="relative">
-                                            <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+                                            <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]" />
                                             <input
                                                 id="modal-start-date"
                                                 type="date"
@@ -561,7 +549,7 @@ function LeaveApplyModal({
                                             To date
                                         </label>
                                         <div className="relative">
-                                            <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+                                            <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#616161]" />
                                             <input
                                                 id="modal-end-date"
                                                 type="date"
@@ -586,16 +574,16 @@ function LeaveApplyModal({
                                                     { value: "second-half", label: "2nd half" },
                                                 ] as const
                                             ).map((opt) => {
-                                                const active = dayType === opt.value;
+                                                const active = effectiveDayType === opt.value;
                                                 return (
                                                     <button
                                                         key={opt.value}
                                                         type="button"
                                                         onClick={() => setDayType(opt.value)}
-                                                        className={`rounded-md border py-2.5 text-xs font-bold transition sm:text-sm ${
+                                                        className={`rounded-[6px] border py-2 text-xs font-semibold transition sm:text-sm cursor-pointer ${
                                                             active
-                                                                ? "border-[#06b6d4] bg-[#06b6d4]/10 text-[#0a2a5e]"
-                                                                : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                                                                ? "border-[#0078D4] bg-[#0078D4]/10 text-[#0078D4]"
+                                                                : "border-gray-200 bg-white text-[#262626] hover:bg-[#F5F5F7]"
                                                         }`}
                                                     >
                                                         {opt.label}
@@ -607,26 +595,26 @@ function LeaveApplyModal({
                                 )}
 
                                 {startDate && endDate && endDate >= startDate && (
-                                    <div className="flex items-center gap-3 rounded-md border border-[#06b6d4]/25 bg-[#06b6d4]/8 px-4 py-3">
-                                        <CalendarDays className="h-5 w-5 shrink-0 text-[#06b6d4]" />
+                                    <div className="flex items-center gap-3 rounded-[6px] border border-[#0078D4]/25 bg-[#0078D4]/[0.06] px-3.5 py-2.5">
+                                        <CalendarDays className="h-5 w-5 shrink-0 text-[#0078D4]" />
                                         <div className="min-w-0 text-sm">
-                                            <p className="font-bold text-[#0a2a5e]">
+                                            <p className="font-semibold text-[#04163b]">
                                                 {requestedDays} day{requestedDays === 1 ? "" : "s"}{" "}
                                                 requested
                                             </p>
-                                            <p className="truncate text-gray-600">
+                                            <p className="truncate text-xs text-[#616161]">
                                                 {formatLeaveDisplayDate(startDate)}
                                                 {startDate !== endDate &&
                                                     ` → ${formatLeaveDisplayDate(endDate)}`}
                                             </p>
                                             {hasQuota && (
-                                                <p className="mt-0.5 text-xs font-semibold text-[#06b6d4]">
+                                                <p className="mt-0.5 text-xs font-semibold text-[#0078D4]">
                                                     {remaining} day{remaining === 1 ? "" : "s"}{" "}
                                                     remaining
                                                 </p>
                                             )}
                                             {selectedPolicy?.accrual_cycle === "none" && (
-                                                <p className="mt-0.5 text-xs font-semibold text-gray-600">
+                                                <p className="mt-0.5 text-xs font-medium text-[#616161]">
                                                     Granted as per policy (no fixed quota)
                                                 </p>
                                             )}
@@ -634,15 +622,15 @@ function LeaveApplyModal({
                                     </div>
                                 )}
 
-                                <div className="rounded-md border border-[#0a2a5e]/15 bg-[#0a2a5e]/5 p-4">
-                                    <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#0a2a5e]">
-                                        <Info className="h-3.5 w-3.5" aria-hidden />
+                                <div className="rounded-[6px] border border-gray-200/70 bg-[#F5F5F7]/70 p-3.5">
+                                    <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#04163b]">
+                                        <Info className="h-3.5 w-3.5 text-[#0078D4]" aria-hidden />
                                         Policy conditions
                                     </p>
-                                    <ul className="space-y-1.5 text-xs text-gray-700">
+                                    <ul className="space-y-1 text-xs text-[#616161]">
                                         {hints.map((h) => (
                                             <li key={h} className="flex gap-2">
-                                                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#06b6d4]" />
+                                                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#0078D4]" />
                                                 {h}
                                             </li>
                                         ))}
@@ -659,7 +647,7 @@ function LeaveApplyModal({
                                         onChange={(e) => setReason(e.target.value)}
                                         rows={3}
                                         placeholder="Why do you need this leave?"
-                                        className="w-full resize-none rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 shadow-sm outline-none placeholder:text-gray-500 focus:border-[#0a2a5e] focus:ring-2 focus:ring-[#0a2a5e]/20"
+                                        className="w-full resize-none rounded-[6px] border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-[#1a1a1a] outline-none placeholder:text-gray-400 focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/20"
                                     />
                                 </div>
 
@@ -669,17 +657,17 @@ function LeaveApplyModal({
                                         {selectedPolicy?.document_required ? (
                                             <span className="text-red-600">*</span>
                                         ) : (
-                                            <span className="font-normal normal-case text-gray-500">
+                                            <span className="font-normal normal-case text-[#616161]">
                                                 (optional)
                                             </span>
                                         )}
                                     </label>
                                     <label
                                         htmlFor="modal-attachment"
-                                        className="flex min-h-[3rem] cursor-pointer touch-manipulation items-center gap-3 rounded-md border border-dashed border-gray-300 bg-gray-50 px-4 py-3 transition active:border-[#06b6d4] active:bg-[#06b6d4]/5 sm:hover:border-[#06b6d4] sm:hover:bg-[#06b6d4]/5"
+                                        className="flex min-h-[2.75rem] cursor-pointer touch-manipulation items-center gap-2.5 rounded-[6px] border border-dashed border-gray-300 bg-[#F5F5F7]/70 px-3.5 py-2.5 transition hover:border-[#0078D4] hover:bg-[#0078D4]/[0.05]"
                                     >
-                                        <Paperclip className="h-5 w-5 shrink-0 text-gray-500" />
-                                        <span className="truncate text-sm font-medium text-gray-700">
+                                        <Paperclip className="h-4 w-4 shrink-0 text-[#616161]" />
+                                        <span className="truncate text-xs sm:text-sm font-medium text-[#262626]">
                                             {attachmentName || "Medical certificate or document"}
                                         </span>
                                         <input
@@ -697,11 +685,29 @@ function LeaveApplyModal({
                         )}
                     </div>
 
-                    <div className="sticky bottom-0 flex shrink-0 flex-col gap-2 border-t border-gray-100 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6">
+                    <div className="sticky bottom-0 flex shrink-0 flex-col gap-2 border-t border-gray-100 bg-[#F5F5F7]/80 p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-5">
+                        <div className="grid grid-cols-2 gap-2 sm:contents">
+                            <button
+                                type="button"
+                                onClick={() => resetForm()}
+                                disabled={isSubmitting}
+                                className="inline-flex h-10 w-full touch-manipulation items-center justify-center gap-1.5 rounded-[6px] border border-gray-200 bg-white px-4 text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] disabled:opacity-60 sm:w-auto cursor-pointer"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                                Clear
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleClose}
+                                className="inline-flex h-10 w-full touch-manipulation items-center justify-center rounded-[6px] border border-gray-200 bg-white px-4 text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] sm:hidden cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                        </div>
                         <button
                             type="submit"
                             disabled={isSubmitting || policies.length === 0}
-                            className="inline-flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-md bg-[#06b6d4] px-6 text-sm font-bold text-white shadow-sm active:bg-[#05a8b8] disabled:opacity-60 sm:h-11 sm:w-auto sm:rounded-md"
+                            className="inline-flex h-11 w-full touch-manipulation items-center justify-center gap-2 rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] px-5 text-sm font-semibold text-white shadow-xs disabled:opacity-60 sm:h-10 sm:w-auto cursor-pointer transition-colors"
                         >
                             {isSubmitting ? (
                                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -710,24 +716,6 @@ function LeaveApplyModal({
                             )}
                             {isSubmitting ? "Submitting…" : "Submit request"}
                         </button>
-                        <div className="grid grid-cols-2 gap-2 sm:contents">
-                            <button
-                                type="button"
-                                onClick={() => resetForm()}
-                                disabled={isSubmitting}
-                                className="inline-flex h-11 w-full touch-manipulation items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 text-sm font-bold text-gray-800 active:bg-gray-50 disabled:opacity-60 sm:w-auto sm:rounded-md"
-                            >
-                                <RotateCcw className="h-4 w-4" aria-hidden />
-                                Clear
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleClose}
-                                className="inline-flex h-11 w-full touch-manipulation items-center justify-center rounded-md border border-gray-300 bg-white px-4 text-sm font-bold text-gray-800 active:bg-gray-50 sm:hidden"
-                            >
-                                Cancel
-                            </button>
-                        </div>
                     </div>
                 </form>
             </div>
@@ -802,7 +790,10 @@ export default function EmployeeLeaveRequestPage() {
     }, []);
 
     useEffect(() => {
-        void fetchLeaveData();
+        const timer = window.setTimeout(() => {
+            void fetchLeaveData();
+        }, 0);
+        return () => window.clearTimeout(timer);
     }, [fetchLeaveData]);
 
     const promptWithdrawLeave = useCallback((row: LeaveRequestRow) => {
@@ -859,7 +850,7 @@ export default function EmployeeLeaveRequestPage() {
     );
 
     return (
-        <div className="mx-auto w-full max-w-6xl space-y-4 pb-8 sm:space-y-6">
+        <div className="w-full space-y-2.5 sm:space-y-3">
             <LeaveAlertPopup
                 open={pageAlertOpen}
                 variant="error"
@@ -885,30 +876,30 @@ export default function EmployeeLeaveRequestPage() {
             />
 
             {withdrawConfirmTarget && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-                    <div className="w-full max-w-md overflow-hidden rounded-md bg-white p-6 shadow-xl ring-1 ring-gray-900/10">
-                        <div className="flex items-start gap-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#04163b]/60 p-4 backdrop-blur-xs">
+                    <div className="w-full max-w-md overflow-hidden rounded-[10px] border border-gray-200/80 bg-white p-5 sm:p-6 shadow-2xl">
+                        <div className="flex items-start gap-3.5">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
                                 <AlertTriangle className="h-5 w-5" />
                             </div>
                             <div>
-                                <h3 className="text-base font-bold text-gray-900">
+                                <h3 className="text-base font-semibold text-[#1a1a1a]">
                                     Withdraw Leave Request {withdrawConfirmTarget.request_id}?
                                 </h3>
-                                <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">
+                                <p className="mt-1.5 text-sm text-[#616161] leading-relaxed">
                                     Are you sure you want to withdraw your leave request for{" "}
-                                    <span className="font-semibold text-gray-900">{withdrawConfirmTarget.policy_name}</span>?
+                                    <span className="font-semibold text-[#1a1a1a]">{withdrawConfirmTarget.policy_name}</span>?
                                     This action cannot be undone and your leave days will be restored.
                                 </p>
                             </div>
                         </div>
 
-                        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                             <button
                                 type="button"
                                 onClick={() => setWithdrawConfirmTarget(null)}
                                 disabled={isWithdrawing}
-                                className="inline-flex h-10 touch-manipulation items-center justify-center rounded-md border border-gray-300 bg-white px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50"
+                                className="inline-flex h-10 touch-manipulation items-center justify-center rounded-[6px] border border-gray-200 bg-white px-4 text-sm font-medium text-[#262626] hover:bg-[#F5F5F7] disabled:opacity-50 cursor-pointer"
                             >
                                 Cancel
                             </button>
@@ -916,7 +907,7 @@ export default function EmployeeLeaveRequestPage() {
                                 type="button"
                                 onClick={() => void handleConfirmWithdraw()}
                                 disabled={isWithdrawing}
-                                className="inline-flex h-10 touch-manipulation items-center justify-center gap-2 rounded-md bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700 active:bg-red-800 disabled:opacity-50"
+                                className="inline-flex h-10 touch-manipulation items-center justify-center gap-2 rounded-[6px] bg-red-600 hover:bg-red-700 px-4 text-sm font-medium text-white disabled:opacity-50 cursor-pointer"
                             >
                                 {isWithdrawing ? (
                                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -929,8 +920,9 @@ export default function EmployeeLeaveRequestPage() {
                     </div>
                 </div>
             )}
-            {settings && (
+            {settings && modalOpen && (
                 <LeaveApplyModal
+                    key={`${modalInitialPolicyId ?? "default"}`}
                     open={modalOpen}
                     onClose={closeLeaveApplyModal}
                     onSuccess={() => {
@@ -948,6 +940,46 @@ export default function EmployeeLeaveRequestPage() {
                 />
             )}
 
+            {/* Fluent Dark Navy Hero */}
+            <div className="relative overflow-hidden rounded-[10px] bg-[#04163b] px-3.5 py-3.5 text-white shadow-sm sm:px-5 sm:py-4">
+                <div
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(0,120,212,0.34),transparent_55%)]"
+                    aria-hidden
+                />
+                <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#38bdf8]/30 bg-[#0078D4]/25 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#38bdf8]">
+                            Leave Management
+                        </span>
+                        <h2 className="mt-1.5 text-lg sm:text-xl font-semibold tracking-tight text-white">
+                            Leave Balance &amp; Requests
+                        </h2>
+                        <p className="mt-0.5 text-xs sm:text-sm text-white/75">
+                            Tap any leave card to apply — policy rules are verified automatically.
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <Link
+                            href="/employee-dashboard/history"
+                            className="inline-flex items-center gap-1.5 rounded-[6px] border border-white/20 bg-white/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+                        >
+                            <Clock className="h-3.5 w-3.5" aria-hidden />
+                            <span>Leave history</span>
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => openLeaveApplyModal()}
+                            disabled={policies.length === 0 || isLoading}
+                            className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0078D4] hover:bg-[#106ebe] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition disabled:opacity-60 cursor-pointer"
+                        >
+                            <Plus className="h-4 w-4" aria-hidden />
+                            <span>Apply leave</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             {loadError && (
                 <button
                     type="button"
@@ -955,7 +987,7 @@ export default function EmployeeLeaveRequestPage() {
                         setPageAlertMessages([loadError]);
                         setPageAlertOpen(true);
                     }}
-                    className="flex w-full items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 hover:bg-amber-100/80"
+                    className="flex w-full items-start gap-2 rounded-[8px] border border-amber-200 bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 hover:bg-amber-100/80 cursor-pointer"
                 >
                     <AlertCircle className="h-5 w-5 shrink-0" />
                     <span>
@@ -968,8 +1000,8 @@ export default function EmployeeLeaveRequestPage() {
             )}
 
             {isLoading ? (
-                <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 py-12 text-sm text-gray-500">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#06b6d4]" />
+                <div className="flex min-h-[260px] flex-col items-center justify-center gap-2.5 rounded-[8px] border border-gray-200/80 bg-white py-12 text-xs font-medium text-[#616161] shadow-xs">
+                    <Loader2 className="h-7 w-7 animate-spin text-[#0078D4]" />
                     <p>Loading leave balances…</p>
                 </div>
             ) : (
@@ -987,94 +1019,75 @@ export default function EmployeeLeaveRequestPage() {
                                         key={b.policy_id}
                                         type="button"
                                         onClick={() => openLeaveApplyModal(b.policy_id)}
-                                        className={`min-h-[7.5rem] touch-manipulation rounded-md bg-gradient-to-br ${b.color} p-3.5 text-left text-white shadow-sm transition active:scale-[0.98] sm:p-4 sm:hover:scale-[1.02] sm:hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#06b6d4] focus:ring-offset-2`}
+                                        className="group flex flex-col justify-between rounded-[8px] border border-gray-200/80 bg-white p-3.5 text-left shadow-xs touch-manipulation transition-all hover:border-[#0078D4]/40 hover:shadow-sm active:scale-[0.98] sm:p-4 cursor-pointer"
                                         aria-label={`Apply for ${b.name}`}
                                     >
-                                        <div className="flex items-start justify-between gap-1.5">
-                                            <p className="line-clamp-2 text-[11px] font-bold uppercase leading-tight tracking-wide text-white/85 sm:text-xs">
-                                                {b.name}
+                                        <div>
+                                            <div className="flex items-start justify-between gap-2">
+                                                <p className="line-clamp-2 text-xs font-semibold text-[#1a1a1a] sm:text-sm">
+                                                    {b.name}
+                                                </p>
+                                                <span className="shrink-0 rounded-[6px] bg-[#F5F5F7] border border-gray-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-[#616161]">
+                                                    {b.code}
+                                                </span>
+                                            </div>
+                                            <div className="mt-2.5 flex items-baseline gap-1.5">
+                                                <span className={`text-2xl font-bold tabular-nums sm:text-3xl ${b.accent}`}>
+                                                    {displayValue}
+                                                </span>
+                                                <span className="text-[11px] font-medium text-[#616161] sm:text-xs">
+                                                    {displaySubtext}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-3">
+                                            <div className="h-1.5 overflow-hidden rounded-full bg-[#F5F5F7]">
+                                                <div
+                                                    className={`h-full rounded-full ${b.bar}`}
+                                                    style={{ width: `${isUnpaidOrNoQuota && b.total === 0 ? 0 : Math.min(100, pct)}%` }}
+                                                />
+                                            </div>
+                                            <p className="mt-1.5 text-[11px] font-medium text-[#616161]">
+                                                {displayFooter}
                                             </p>
-                                            <span className="shrink-0 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold">
-                                                {b.code}
-                                            </span>
                                         </div>
-                                        <p className="mt-2 text-2xl font-black tabular-nums sm:text-3xl">
-                                            {displayValue}
-                                        </p>
-                                        <p className="text-[11px] font-medium text-white/80 sm:text-xs">
-                                            {displaySubtext}
-                                        </p>
-                                        <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/20 sm:mt-3">
-                                            <div
-                                                className="h-full rounded-full bg-white/90"
-                                                style={{ width: `${isUnpaidOrNoQuota && b.total === 0 ? 0 : Math.min(100, pct)}%` }}
-                                            />
-                                        </div>
-                                        <p className="mt-1 text-[10px] font-semibold text-white/70">
-                                            {displayFooter}
-                                        </p>
                                     </button>
                                 );
                             })}
                         </div>
                     ) : (
-                        <div className="rounded-md border border-dashed border-gray-200 bg-gray-50 px-4 py-8 text-center text-sm text-gray-600 sm:px-6">
-                            No quota-based leave policies configured. You can still apply if types
-                            are listed in the form.
+                        <div className="rounded-[8px] border border-dashed border-gray-300 bg-white px-4 py-8 text-center text-sm text-[#616161] sm:px-6">
+                            No quota-based leave policies configured. You can still apply using the button above.
                         </div>
                     )}
 
-                    <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3">
-                        <div className="order-1 rounded-md border border-dashed border-[#06b6d4]/40 bg-[#06b6d4]/5 p-4 text-center sm:p-6 lg:order-none lg:col-span-1">
-                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-[#06b6d4]/15 text-[#06b6d4] sm:h-14 sm:w-14">
-                                <Plus className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden />
+                    {defaultHints.length > 0 && (
+                        <div className="rounded-[8px] border border-gray-200/80 bg-white p-3.5 shadow-xs sm:p-4">
+                            <div className="flex items-center gap-2 mb-2.5">
+                                <span className="flex h-6 w-6 items-center justify-center rounded-[5px] bg-[#0078D4]/10 text-[#0078D4]">
+                                    <Info className="h-3.5 w-3.5" aria-hidden />
+                                </span>
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#1a1a1a]">
+                                    Before you apply
+                                </h3>
                             </div>
-                            <h3 className="mt-3 text-base font-bold text-[#0a2a5e] sm:mt-4">
-                                Need time off?
-                            </h3>
-                            <p className="mt-1 text-sm leading-relaxed text-gray-600">
-                                Pick a leave type and dates — rules are checked automatically.
-                            </p>
-                            <button
-                                type="button"
-                                onClick={() => openLeaveApplyModal()}
-                                disabled={policies.length === 0}
-                                className="mt-4 inline-flex h-11 w-full touch-manipulation items-center justify-center gap-2 rounded-md bg-[#0a2a5e] text-sm font-bold text-white active:bg-[#06124f] disabled:opacity-60 sm:h-10 sm:rounded-md md:hidden"
-                            >
-                                Apply now
-                            </button>
-                        </div>
-
-                        <div className="order-2 rounded-md border border-gray-100 bg-white p-4 shadow-sm sm:p-5 lg:order-none lg:col-span-2">
-                            <h3 className="text-sm font-bold uppercase tracking-wide text-[#0a2a5e]">
-                                Before you apply
-                            </h3>
-                            <ul className="mt-3 grid gap-2.5 text-sm leading-relaxed text-gray-700 sm:grid-cols-2">
+                            <ul className="grid gap-1.5 text-xs leading-relaxed text-[#616161] sm:grid-cols-2">
                                 {defaultHints.map((h) => (
-                                    <li key={h} className="flex gap-2">
-                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#06b6d4]" />
-                                        {h}
+                                    <li key={h} className="flex items-start gap-2">
+                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0078D4]" />
+                                        <span>{h}</span>
                                     </li>
                                 ))}
                                 {joiningDate && (
-                                    <li className="flex gap-2 sm:col-span-2">
-                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#06b6d4]" />
-                                        Joining date: {formatLeaveDisplayDate(joiningDate)}
+                                    <li className="flex items-start gap-2 sm:col-span-2">
+                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0078D4]" />
+                                        <span>Joining date: {formatLeaveDisplayDate(joiningDate)}</span>
                                     </li>
                                 )}
                             </ul>
                         </div>
-                    </div>
-
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                        <Link
-                            href="/employee-dashboard/history"
-                            className="inline-flex h-11 w-full touch-manipulation items-center justify-center gap-2 rounded-md border border-[#0a2a5e]/20 bg-[#0a2a5e]/5 px-4 text-sm font-bold text-[#0a2a5e] active:bg-[#0a2a5e]/10 sm:h-10 sm:w-auto sm:rounded-md"
-                        >
-                            <Clock className="h-4 w-4" aria-hidden />
-                            View leave history
-                        </Link>
-                    </div>
+                    )}
 
                     <LeaveRequestsSection
                         title="Recent requests"
