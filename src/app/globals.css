@@ -549,6 +549,7 @@ textarea:-ms-input-placeholder {
 }
 
 :where(.emp-dark, .adm-dark) .text-\[\#1a1a1a\],
+:where(.emp-dark, .adm-dark) .text-\[\#242424\],
 :where(.emp-dark, .adm-dark) .text-gray-900,
 :where(.emp-dark, .adm-dark) .text-gray-800 {
   color: #f1f5f9;
@@ -574,7 +575,8 @@ textarea:-ms-input-placeholder {
 }
 
 :where(.emp-dark, .adm-dark) .text-\[\#04163b\],
-:where(.emp-dark, .adm-dark) .text-\[\#0a2a5e\] {
+:where(.emp-dark, .adm-dark) .text-\[\#0a2a5e\],
+:where(.emp-dark, .adm-dark) .text-\[\#06124f\] {
   color: #93c5fd;
 }
 
@@ -617,6 +619,7 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .text-emerald-700,
 :where(.emp-dark, .adm-dark) .text-emerald-800,
 :where(.emp-dark, .adm-dark) .text-emerald-900,
+:where(.emp-dark, .adm-dark) .text-\[\#0d4f3c\],
 :where(.emp-dark, .adm-dark) .text-green-700,
 :where(.emp-dark, .adm-dark) .text-green-800,
 :where(.emp-dark, .adm-dark) .text-teal-700,
@@ -702,14 +705,37 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 :where(.emp-dark, .adm-dark) select,
 :where(.emp-dark, .adm-dark) textarea {
+  background-color: #0b1324 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f1f5f9 !important;
+  color-scheme: dark !important;
+}
+
+:where(.emp-dark, .adm-dark) select option {
   background-color: #0b1324;
-  border-color: rgba(255, 255, 255, 0.14);
   color: #f1f5f9;
 }
 
 :where(.emp-dark, .adm-dark) input::placeholder,
 :where(.emp-dark, .adm-dark) textarea::placeholder {
-  color: #64748b;
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+:where(.emp-dark, .adm-dark) input::-webkit-datetime-edit,
+:where(.emp-dark, .adm-dark) input::-webkit-datetime-edit-text,
+:where(.emp-dark, .adm-dark) input::-webkit-datetime-edit-month-field,
+:where(.emp-dark, .adm-dark) input::-webkit-datetime-edit-day-field,
+:where(.emp-dark, .adm-dark) input::-webkit-datetime-edit-year-field,
+:where(.emp-dark, .adm-dark) input::-webkit-datetime-edit-hour-field,
+:where(.emp-dark, .adm-dark) input::-webkit-datetime-edit-minute-field,
+:where(.emp-dark, .adm-dark) input::-webkit-datetime-edit-ampm-field {
+  color: #f1f5f9 !important;
+}
+
+:where(.emp-dark, .adm-dark) input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.85;
 }
 
 :where(.emp-dark, .adm-dark) .hover\:bg-\[\#F5F5F7\]:hover,
