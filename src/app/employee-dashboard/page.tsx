@@ -21,6 +21,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import DashboardHeroSlider from "@/components/employee-dashboard/DashboardHeroSlider";
 import EmployeeAnalyticsHub from "@/components/employee-dashboard/EmployeeAnalyticsHub";
+import DailyThoughtCard from "@/components/common/DailyThoughtCard";
 import type {
     DashboardActivityItem,
     DashboardHeroSlide,
@@ -341,7 +342,19 @@ export default function EmployeeDashboardPage() {
         );
     }
 
-    const heroSlides: DashboardHeroSlide[] = data.heroSlides;
+    const heroSlides: DashboardHeroSlide[] = [
+        ...data.heroSlides,
+        {
+            id: "employee-daily-thought",
+            eyebrow: "Thought of the Day",
+            title: "Daily Thought",
+            subtitle: "",
+            metrics: [],
+            customContent: (
+                <DailyThoughtCard className="h-full min-h-[9.5rem] sm:min-h-[12.25rem] flex flex-col justify-center rounded-[10px] px-4 py-4 sm:px-6 sm:py-5" />
+            ),
+        },
+    ];
     const tasks = data.tasks;
     const attendanceBars = data.attendanceBars;
     const updates = data.updates;

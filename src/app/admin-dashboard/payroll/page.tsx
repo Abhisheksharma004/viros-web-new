@@ -29,7 +29,9 @@ import {
     History,
     IndianRupee,
     Loader2,
+    Lock,
     Pencil,
+    Unlock,
     Wallet,
     X,
 } from "lucide-react";
@@ -131,6 +133,107 @@ export default function PayrollPage() {
     const [loadError, setLoadError] = useState("");
 
     const [feedback, setFeedback] = useState("");
+    const [isMonthLocked, setIsMonthLocked] = useState(false);
+    const [lockBusy, setLockBusy] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+        const checkLock = async () => {
+            try {
+                const res = await fetch(
+                    `/api/admin/payroll/lock?payroll_month=${encodeURIComponent(payrollMonth)}`,
+                    { cache: "no-store" },
+                );
+                const data = await res.json().catch(() => ({}));
+                if (active && res.ok) {
+                    setIsMonthLocked(Boolean(data.locked));
+                }
+            } catch {
+                // ignore
+            }
+        };
+        void checkLock();
+        return () => {
+            active = false;
+        };
+    }, [payrollMonth]);
+
+    const handleToggleMonthLock = async () => {
+        if (lockBusy) return;
+        setLockBusy(true);
+        try {
+            const res = await fetch("/api/admin/payroll/lock", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ payroll_month: payrollMonth, locked: !isMonthLocked }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(typeof data.message === "string" ? data.message : "Failed to update lock");
+            }
+            setIsMonthLocked(Boolean(data.locked));
+            setFeedback(typeof data.message === "string" ? data.message : "Updated payroll lock");
+        } catch (err) {
+            setFeedback(err instanceof Error ? err.message : "Failed to update lock");
+        } finally {
+            setLockBusy(false);
+        }
+    };
+
+    const handleExportPayoutCsv = () => {
+        const rowsToExport =
+            selectedEmployeeIds.length > 0
+                ? payrollTableRows.filter((r) => selectedEmployeeIds.includes(r.employeeId))
+                : payrollTableRows;
+        if (rowsToExport.length === 0) {
+            setFeedback("No payroll rows to export.");
+            return;
+        }
+        const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const header = [
+            "Employee ID",
+            "Employee Name",
+            "Department",
+            "Payroll Month",
+            "Gross Salary",
+            "Statutory Deductions",
+            "Leave & Absent Deduction",
+            "Advance Deduction",
+            "Net Payable",
+            "Payment Status",
+            "Payslip Number",
+        ];
+        const lines = [
+            header.map(esc).join(","),
+            ...rowsToExport.map((r) =>
+                [
+                    r.employeeId,
+                    r.employeeName,
+                    r.department || "",
+                    payrollMonth,
+                    r.grossSalary.toFixed(2),
+                    r.statutoryDeductions.toFixed(2),
+                    (r.leaveDeduction + r.absentDeduction).toFixed(2),
+                    r.advanceDeduction.toFixed(2),
+                    r.totalPayable.toFixed(2),
+                    r.payment ? "Paid" : "Pending",
+                    r.payment?.payslip_number ?? "",
+                ]
+                    .map(esc)
+                    .join(","),
+            ),
+        ];
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `payroll-payout-${payrollMonth}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setFeedback(`Exported ${rowsToExport.length} payroll row(s) to CSV.`);
+    };
     const [payingEmployeeId, setPayingEmployeeId] = useState<string | null>(null);
     const [downloadingPaymentId, setDownloadingPaymentId] = useState<number | null>(null);
     const [viewDetail, setViewDetail] = useState<PayrollTableRow | null>(null);
@@ -513,6 +616,36 @@ export default function PayrollPage() {
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                        {(canWrite || isAdmin) && (
+                            <button
+                                type="button"
+                                onClick={() => void handleToggleMonthLock()}
+                                disabled={lockBusy || isLoading}
+                                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                                    isMonthLocked
+                                        ? "border-amber-400/50 bg-amber-500/20 text-amber-200 hover:bg-amber-500/30"
+                                        : "border-white/15 bg-white/10 text-white hover:bg-white/20"
+                                }`}
+                            >
+                                {lockBusy ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                                ) : isMonthLocked ? (
+                                    <Unlock className="h-3.5 w-3.5" aria-hidden />
+                                ) : (
+                                    <Lock className="h-3.5 w-3.5 text-[#38bdf8]" aria-hidden />
+                                )}
+                                {isMonthLocked ? "Unlock Month" : "Lock Month"}
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={handleExportPayoutCsv}
+                            disabled={isLoading || payrollTableRows.length === 0}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 disabled:opacity-50 cursor-pointer"
+                        >
+                            <Download className="h-3.5 w-3.5 text-[#38bdf8]" aria-hidden />
+                            Export Payout CSV
+                        </button>
                         <Link
                             href={`/admin-dashboard/payroll/history?month=${encodeURIComponent(payrollMonth)}`}
                             className="inline-flex items-center gap-1.5 rounded-full bg-[#0078D4] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#106ebe]"
@@ -549,6 +682,15 @@ export default function PayrollPage() {
                     onClose={() => setFeedback("")}
                     duration={4500}
                 />
+            ) : null}
+
+            {isMonthLocked ? (
+                <div className="flex items-center justify-between gap-3 rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
+                    <span className="flex items-center gap-2">
+                        <Lock className="h-4 w-4 text-amber-700 shrink-0" aria-hidden />
+                        Payroll for <strong>{formatPayrollMonthDisplay(payrollMonth)}</strong> is locked. New payments are disabled until unlocked.
+                    </span>
+                </div>
             ) : null}
 
             {loadError ? (
@@ -846,13 +988,16 @@ export default function PayrollPage() {
                                                             type="button"
                                                             onClick={() => setPayConfirmTarget(row)}
                                                             disabled={
+                                                                isMonthLocked ||
                                                                 payingEmployeeId === row.employeeId ||
                                                                 row.totalPayable <= 0
                                                             }
                                                             className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-emerald-200/80 bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                                                             aria-label={`Pay salary for ${row.employeeName}`}
                                                             title={
-                                                                row.totalPayable <= 0
+                                                                isMonthLocked
+                                                                    ? "Payroll month is locked"
+                                                                    : row.totalPayable <= 0
                                                                     ? "Nothing payable"
                                                                     : "Pay salary"
                                                             }

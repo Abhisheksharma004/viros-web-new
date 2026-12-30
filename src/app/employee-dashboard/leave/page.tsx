@@ -733,6 +733,9 @@ export default function EmployeeLeaveRequestPage() {
     const [balances, setBalances] = useState<LeaveBalance[]>([]);
     const [requests, setRequests] = useState<LeaveRequestRow[]>([]);
     const [workingDays, setWorkingDays] = useState<number[]>([1, 2, 3, 4, 5]);
+    const [upcomingHolidays, setUpcomingHolidays] = useState<
+        Array<{ id: number; title: string; start_date: string; end_date: string | null }>
+    >([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
     const [pageAlertOpen, setPageAlertOpen] = useState(false);
@@ -773,6 +776,7 @@ export default function EmployeeLeaveRequestPage() {
             }
             setPolicies(Array.isArray(data.policies) ? data.policies : []);
             setSettings(data.settings ?? null);
+            setUpcomingHolidays(Array.isArray(data.upcoming_holidays) ? data.upcoming_holidays : []);
             setJoiningDate(data.joining_date ?? null);
             setBalances(Array.isArray(data.balances) ? data.balances : []);
             setRequests(Array.isArray(data.requests) ? data.requests : []);
@@ -1006,6 +1010,24 @@ export default function EmployeeLeaveRequestPage() {
                 </div>
             ) : (
                 <>
+                    {upcomingHolidays.length > 0 ? (
+                        <div className="rounded-[10px] border border-[#0078D4]/20 bg-white px-3.5 py-2.5 shadow-xs flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0078D4] mr-1">
+                                <Calendar className="h-3.5 w-3.5" aria-hidden />
+                                Upcoming Holidays:
+                            </span>
+                            {upcomingHolidays.map((h) => (
+                                <span
+                                    key={h.id}
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-gray-200/80 bg-[#F5F5F7] px-2.5 py-0.5 text-[11px] font-medium text-[#1a1a1a]"
+                                >
+                                    <span>{h.title}</span>
+                                    <span className="text-[#616161] font-mono text-[10px]">{h.start_date}</span>
+                                </span>
+                            ))}
+                        </div>
+                    ) : null}
+
                     {balanceCards.length > 0 ? (
                         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
                             {balanceCards.map((b) => {

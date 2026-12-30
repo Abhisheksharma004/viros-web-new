@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Plus, Pencil, Trash2, X, Loader2, ToggleLeft, ToggleRight, Sparkles } from "lucide-react";
+import DailyThoughtsManager from "@/components/dashboard/DailyThoughtsManager";
 
 interface WhatsNewItem {
     id?: number;
@@ -508,6 +509,8 @@ export default function WhatsNewDashboardPage() {
                     </div>
                 </div>
             )}
+
+            <DailyThoughtsManager />
 
             {/* Delete Confirm Modal */}
             {showDeleteModal && (

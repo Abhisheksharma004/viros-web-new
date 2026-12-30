@@ -17,6 +17,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AttendancePunchModal, { type PunchCapture } from "@/components/employee-dashboard/AttendancePunchModal";
+import AttendanceRegularizationPanel from "@/components/employee-dashboard/AttendanceRegularizationPanel";
 import PhotoLightbox from "@/components/employee-dashboard/PhotoLightbox";
 
 type AttendanceStatus =
@@ -1433,6 +1434,13 @@ export default function EmployeeAttendancePage() {
                     </>
                 )}
             </div>
+
+            {todayIso ? (
+                <AttendanceRegularizationPanel
+                    todayIso={todayIso}
+                    onApprovedRefresh={() => void loadAttendance(viewYear, viewMonth)}
+                />
+            ) : null}
 
         </div>
     );

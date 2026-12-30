@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { DashboardHeroSlide } from "@/lib/employeeDashboard";
 import BirthdayWishCard from "@/components/employee-dashboard/BirthdayWishCard";
 import CorporateEventCard from "@/components/admin-dashboard/CorporateEventCard";
@@ -216,10 +215,6 @@ export default function DashboardHeroSlider({ slides }: DashboardHeroSliderProps
 
     if (slides.length === 0) return null;
 
-    const activeSlide = slides[activeIndex];
-    const isBirthdayActive =
-        activeSlide?.variant === "birthday-today" || activeSlide?.variant === "birthday-soon";
-
     return (
         <div
             className="relative"
@@ -261,35 +256,6 @@ export default function DashboardHeroSlider({ slides }: DashboardHeroSliderProps
                         />
                     ))}
                 </div>
-            ) : null}
-
-            {activeIndex > 0 ? (
-                <button
-                    type="button"
-                    onClick={() => handleManualNav(activeIndex - 1)}
-                    className={`absolute left-2 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border text-white shadow-lg backdrop-blur-sm transition cursor-pointer sm:flex ${
-                        isBirthdayActive
-                            ? "border-white/30 bg-black/25 hover:bg-black/40"
-                            : "border-white/20 bg-[#04163b]/80 hover:bg-[#0078D4]"
-                    }`}
-                    aria-label="Previous slide"
-                >
-                    <ChevronLeft className="h-5 w-5" />
-                </button>
-            ) : null}
-            {activeIndex < slides.length - 1 ? (
-                <button
-                    type="button"
-                    onClick={() => handleManualNav(activeIndex >= slides.length - 1 ? 0 : activeIndex + 1)}
-                    className={`absolute right-2 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border text-white shadow-lg backdrop-blur-sm transition cursor-pointer sm:flex ${
-                        isBirthdayActive
-                            ? "border-white/30 bg-black/25 hover:bg-black/40"
-                            : "border-white/20 bg-[#04163b]/80 hover:bg-[#0078D4]"
-                    }`}
-                    aria-label="Next slide"
-                >
-                    <ChevronRight className="h-5 w-5" />
-                </button>
             ) : null}
         </div>
     );

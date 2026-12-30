@@ -1,6 +1,6 @@
 import type { RowDataPacket } from "mysql2";
 import pool from "@/lib/db";
-import { findLeaveBlockingCheckIn } from "@/lib/attendanceLeaveSync";
+import { getTodayLeaveInfo } from "@/lib/attendanceLeaveSync";
 import { ensureAdminEmployeesTable } from "@/lib/adminEmployees";
 import {
     SHIFT_SELECT_JOIN,
@@ -438,10 +438,10 @@ export async function punchAttendance(employeeId: string, punch: PunchInput) {
     }
 
     if (punch.type === "check-in") {
-        const leaveBlock = await findLeaveBlockingCheckIn(employeeId, dateIso);
-        if (leaveBlock) {
+        const activeLeave = await getTodayLeaveInfo(employeeId, dateIso);
+        if (activeLeave?.blocking) {
             throw new Error(
-                `Cannot check in: you are on approved leave (${leaveBlock.policyName}).`,
+                `Cannot check in: you are on approved leave (${activeLeave.policyName}).`,
             );
         }
 
@@ -451,13 +451,36 @@ export async function punchAttendance(employeeId: string, punch: PunchInput) {
         }
 
         const shift = await getEmployeeShiftForLate(employeeId);
-        const late = computeLateSeconds(punch.punchedAt, shift);
-        const status: AttendanceStatus = late.isLate ? "late" : "present";
-        const note = late.isLate
-            ? `Late by ${formatDurationHms(late.secondsLate)} (grace ${late.graceMinutes} min)`
-            : late.isGrace
-            ? `Checked in during grace time (${late.graceMinutes} min grace)`
-            : null;
+        const isApprovedHalfDay =
+            activeLeave?.status === "approved" && activeLeave.dayType !== "full";
+
+        let status: AttendanceStatus;
+        let lateSeconds = 0;
+        let note: string | null = null;
+
+        if (isApprovedHalfDay && activeLeave) {
+            // Preserve 'half-day' status for attendance & payroll; skip morning-late penalty on first-half leave.
+            status = "half-day";
+            if (activeLeave.dayType === "first-half") {
+                lateSeconds = 0;
+                note = `First-half leave approved (${activeLeave.policyName}) — checked in for second half`;
+            } else {
+                const late = computeLateSeconds(punch.punchedAt, shift);
+                lateSeconds = late.secondsLate;
+                note = late.isLate
+                    ? `Second-half leave approved (${activeLeave.policyName}) · Late by ${formatDurationHms(late.secondsLate)}`
+                    : `Second-half leave approved (${activeLeave.policyName})`;
+            }
+        } else {
+            const late = computeLateSeconds(punch.punchedAt, shift);
+            status = late.isLate ? "late" : "present";
+            lateSeconds = late.secondsLate;
+            note = late.isLate
+                ? `Late by ${formatDurationHms(late.secondsLate)} (grace ${late.graceMinutes} min)`
+                : late.isGrace
+                ? `Checked in during grace time (${late.graceMinutes} min grace)`
+                : null;
+        }
 
         if (existing) {
             await pool.query(
@@ -474,7 +497,7 @@ export async function punchAttendance(employeeId: string, punch: PunchInput) {
                     punch.location.longitude,
                     punch.location.accuracy,
                     punch.location.address ?? null,
-                    late.secondsLate,
+                    lateSeconds,
                     note,
                     existing.id,
                 ],
@@ -496,7 +519,7 @@ export async function punchAttendance(employeeId: string, punch: PunchInput) {
                     punch.location.longitude,
                     punch.location.accuracy,
                     punch.location.address ?? null,
-                    late.secondsLate,
+                    lateSeconds,
                     note,
                 ],
             );

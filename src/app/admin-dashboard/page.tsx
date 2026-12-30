@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import DashboardHeroSlider from "@/components/employee-dashboard/DashboardHeroSlider";
 import AdminAnalyticsHub from "@/components/admin-dashboard/AdminAnalyticsHub";
+import DailyThoughtCard from "@/components/common/DailyThoughtCard";
 import type { AdminDashboardOverview } from "@/lib/adminDashboard";
 import type { DashboardHeroSlide } from "@/lib/employeeDashboard";
 
@@ -267,6 +268,17 @@ export default function AdminDashboardPage() {
                 });
             }
         }
+
+        slides.push({
+            id: "admin-daily-thought",
+            eyebrow: "Thought of the Day",
+            title: "Daily Thought",
+            subtitle: "",
+            metrics: [],
+            customContent: (
+                <DailyThoughtCard className="h-full min-h-[9.5rem] sm:min-h-[12.25rem] flex flex-col justify-center rounded-[10px] px-4 py-4 sm:px-6 sm:py-5" />
+            ),
+        });
 
         return slides;
     }, [data, load]);

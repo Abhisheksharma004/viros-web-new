@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import BirthdayWishCard from "@/components/employee-dashboard/BirthdayWishCard";
+import DailyThoughtCard from "@/components/common/DailyThoughtCard";
 import type { BirthdayWishCardData } from "@/lib/employeeBirthdayCards";
 
 interface WhatsNewItem {
@@ -127,6 +128,8 @@ export default function WhatsNewPanel() {
                 </div>
 
                 <div className="flex-1 overflow-y-auto overscroll-contain p-4 flex flex-col gap-4">
+                    <DailyThoughtCard compact />
+
                     {birthdayCards.length > 0 ? (
                         <div className="flex flex-col gap-3">
                             {birthdayCards.map((card) => (

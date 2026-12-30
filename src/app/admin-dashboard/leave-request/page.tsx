@@ -196,6 +196,45 @@ export default function AdminLeaveRequestPage() {
     const [rejectReason, setRejectReason] = useState("");
     const [rejectError, setRejectError] = useState("");
     const [toast, setToast] = useState("");
+    const [selectedIds, setSelectedIds] = useState<number[]>([]);
+    const [bulkBusy, setBulkBusy] = useState(false);
+
+    const selectableIds = useMemo(
+        () => requests.filter((r) => r.status === "pending" || r.status === "l1_approved").map((r) => r.id),
+        [requests],
+    );
+
+    const handleBulkAction = async (action: "approve" | "reject") => {
+        if (selectedIds.length === 0 || bulkBusy) return;
+        setBulkBusy(true);
+        setToast("");
+        let okCount = 0;
+        let failCount = 0;
+        for (const id of selectedIds) {
+            try {
+                const resp = await fetch(`/api/admin/leave-requests/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        status: action === "approve" ? "approved" : "rejected",
+                        rejection_reason: action === "reject" ? "Bulk rejected by Administrator" : "",
+                    }),
+                });
+                if (resp.ok) okCount += 1;
+                else failCount += 1;
+            } catch {
+                failCount += 1;
+            }
+        }
+        setSelectedIds([]);
+        setBulkBusy(false);
+        await fetchRequests();
+        setToast(
+            failCount === 0
+                ? `${okCount} leave request(s) ${action === "approve" ? "approved" : "rejected"}.`
+                : `${okCount} updated, ${failCount} failed.`,
+        );
+    };
 
     const openRejectModal = (row: LeaveRequestRow) => {
         const stage: LeaveRejectionStage = row.status === "l1_approved" ? "l2" : "l1";
@@ -478,9 +517,61 @@ export default function AdminLeaveRequestPage() {
                     </p>
                 ) : (
                     <div className="overflow-x-auto">
+                        {selectedIds.length > 0 && (canWrite || isAdmin) ? (
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0078D4]/20 bg-[#0078D4]/5 px-4 py-2.5 text-xs">
+                                <span className="font-semibold text-[#04163b]">
+                                    {selectedIds.length} request(s) selected
+                                </span>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        disabled={bulkBusy}
+                                        onClick={() => void handleBulkAction("approve")}
+                                        className="inline-flex items-center gap-1 rounded-[8px] bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+                                    >
+                                        {bulkBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Check className="h-3.5 w-3.5" aria-hidden />}
+                                        Bulk Approve
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={bulkBusy}
+                                        onClick={() => void handleBulkAction("reject")}
+                                        className="inline-flex items-center gap-1 rounded-[8px] bg-rose-600 hover:bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+                                    >
+                                        <XCircle className="h-3.5 w-3.5" aria-hidden />
+                                        Bulk Reject
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={bulkBusy}
+                                        onClick={() => setSelectedIds([])}
+                                        className="rounded-[8px] border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#616161] hover:text-[#1a1a1a] cursor-pointer"
+                                    >
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
+                        ) : null}
                         <table className="min-w-full divide-y divide-gray-200/80">
                             <thead className="bg-[#F5F5F7]/80">
                                 <tr>
+                                    {(canWrite || isAdmin) ? (
+                                        <th className="w-10 px-3 py-2.5 text-center sm:px-4">
+                                            <input
+                                                type="checkbox"
+                                                aria-label="Select all pending leave requests"
+                                                disabled={selectableIds.length === 0}
+                                                checked={
+                                                    selectableIds.length > 0 &&
+                                                    selectableIds.every((id) => selectedIds.includes(id))
+                                                }
+                                                onChange={(e) =>
+                                                    setSelectedIds(e.target.checked ? selectableIds : [])
+                                                }
+                                                className="h-4 w-4 rounded border-gray-300 text-[#0078D4] focus:ring-[#0078D4] cursor-pointer"
+                                            />
+                                        </th>
+                                    ) : null}
                                     <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#616161] sm:px-5">
                                         Request
                                     </th>
@@ -515,8 +606,29 @@ export default function AdminLeaveRequestPage() {
                                     return (
                                         <tr
                                             key={row.id}
-                                            className="bg-white transition-colors hover:bg-[#F5F5F7]/70"
+                                            className={`transition-colors hover:bg-[#F5F5F7]/70 ${
+                                                selectedIds.includes(row.id) ? "bg-[#0078D4]/5" : "bg-white"
+                                            }`}
                                         >
+                                            {(canWrite || isAdmin) ? (
+                                                <td className="w-10 px-3 py-3 text-center sm:px-4">
+                                                    {row.status === "pending" || row.status === "l1_approved" ? (
+                                                        <input
+                                                            type="checkbox"
+                                                            aria-label={`Select ${row.request_id}`}
+                                                            checked={selectedIds.includes(row.id)}
+                                                            onChange={(e) =>
+                                                                setSelectedIds((prev) =>
+                                                                    e.target.checked
+                                                                        ? [...prev, row.id]
+                                                                        : prev.filter((x) => x !== row.id),
+                                                                )
+                                                            }
+                                                            className="h-4 w-4 rounded border-gray-300 text-[#0078D4] focus:ring-[#0078D4] cursor-pointer"
+                                                        />
+                                                    ) : null}
+                                                </td>
+                                            ) : null}
                                             <td className="whitespace-nowrap px-4 py-3 sm:px-5">
                                                 <p className="text-xs sm:text-sm font-semibold text-[#242424]">
                                                     {row.request_id}

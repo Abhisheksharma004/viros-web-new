@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import EmployeeAvatar from "@/components/common/EmployeeAvatar";
+import AdminRegularizationPanel from "@/components/admin-dashboard/AdminRegularizationPanel";
 import { useEmployeePhotoMap } from "@/hooks/useEmployeePhotoMap";
 import type { AdminAttendanceTab } from "@/lib/adminDashboardRoutes";
 import {
@@ -1183,6 +1184,8 @@ function AdminEmployeeAttendancePageContent() {
                             );
                         })}
                     </div>
+
+                    <AdminRegularizationPanel onReviewed={() => void loadDaily()} />
 
                     {dailyError && (
                         <div className="rounded-[12px] border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm font-medium text-rose-700">

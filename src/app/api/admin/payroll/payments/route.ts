@@ -4,6 +4,7 @@ import {
     recordPayrollPayment,
     type PayrollPaymentMode,
 } from "@/lib/adminPayroll";
+import { isPayrollMonthLocked } from "@/lib/adminPayrollLocks";
 
 export async function GET(request: Request) {
     try {
@@ -46,6 +47,15 @@ export async function POST(request: Request) {
             return NextResponse.json(
                 { message: "employee_id and payroll_month are required" },
                 { status: 400 },
+            );
+        }
+
+        if (await isPayrollMonthLocked(payrollMonth)) {
+            return NextResponse.json(
+                {
+                    message: `Payroll for ${payrollMonth} is locked. Unlock the month first to record new payments.`,
+                },
+                { status: 423 },
             );
         }
 

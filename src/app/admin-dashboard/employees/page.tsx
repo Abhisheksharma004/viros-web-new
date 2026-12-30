@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     AlertTriangle,
     CalendarClock,
+    Camera,
     Check,
     Eye,
     Loader2,
@@ -16,6 +17,7 @@ import {
     Users,
     X,
 } from "lucide-react";
+import EmployeeAvatar from "@/components/common/EmployeeAvatar";
 import Toast from "@/components/Toast";
 import { useModulePermission } from "@/context/ModulePermissionContext";
 
@@ -322,6 +324,108 @@ export default function AdminEmployeesPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [deleteConfirmTarget, setDeleteConfirmTarget] = useState<EmployeeRow | null>(null);
     const [toastState, setToastState] = useState<{ message: string; type: "success" | "error" } | null>(null);
+    const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+    const adminPhotoInputRef = useRef<HTMLInputElement | null>(null);
+
+    const handleAdminPhotoChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file || editingRecordId === null) return;
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            setToastState({ message: "Only JPG, PNG, or WebP images are allowed.", type: "error" });
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            setToastState({ message: "Selected image must be smaller than 10 MB.", type: "error" });
+            return;
+        }
+
+        setIsUploadingPhoto(true);
+        try {
+            const objectUrl = URL.createObjectURL(file);
+            let blob: Blob = file;
+            let filename = file.name;
+            try {
+                const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+                    const el = new Image();
+                    el.onload = () => resolve(el);
+                    el.onerror = () => reject(new Error("Could not read image"));
+                    el.src = objectUrl;
+                });
+                const canvas = document.createElement("canvas");
+                canvas.width = 320;
+                canvas.height = 320;
+                const ctx = canvas.getContext("2d");
+                if (ctx) {
+                    const minSide = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+                    const sx = Math.max(0, ((img.naturalWidth || img.width) - minSide) / 2);
+                    const sy = Math.max(0, ((img.naturalHeight || img.height) - minSide) / 2);
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 320, 320);
+                    const webp = await new Promise<Blob | null>((r) => canvas.toBlob((b) => r(b), "image/webp", 0.85));
+                    if (webp && webp.type === "image/webp") {
+                        blob = webp;
+                        filename = "avatar.webp";
+                    } else {
+                        const jpg = await new Promise<Blob | null>((r) => canvas.toBlob((b) => r(b), "image/jpeg", 0.85));
+                        if (jpg) {
+                            blob = jpg;
+                            filename = "avatar.jpg";
+                        }
+                    }
+                }
+            } finally {
+                URL.revokeObjectURL(objectUrl);
+            }
+
+            const formData = new FormData();
+            formData.append("file", blob, filename);
+
+            const res = await fetch(`/api/admin/employees/${editingRecordId}/photo`, {
+                method: "POST",
+                body: formData,
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(typeof data.message === "string" ? data.message : "Failed to upload photo");
+            }
+            const nextUrl = typeof data.profilePhotoUrl === "string" ? data.profilePhotoUrl : "";
+            setEmployeesData((prev) =>
+                prev.map((e) => (e.recordId === editingRecordId ? { ...e, profilePhotoUrl: nextUrl } : e)),
+            );
+            setToastState({ message: "Employee profile photo updated.", type: "success" });
+        } catch (err) {
+            setToastState({
+                message: err instanceof Error ? err.message : "Failed to upload photo",
+                type: "error",
+            });
+        } finally {
+            setIsUploadingPhoto(false);
+        }
+    };
+
+    const handleAdminRemovePhoto = async () => {
+        if (editingRecordId === null || isUploadingPhoto) return;
+        setIsUploadingPhoto(true);
+        try {
+            const res = await fetch(`/api/admin/employees/${editingRecordId}/photo`, { method: "DELETE" });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(typeof data.message === "string" ? data.message : "Failed to remove photo");
+            }
+            setEmployeesData((prev) =>
+                prev.map((e) => (e.recordId === editingRecordId ? { ...e, profilePhotoUrl: "" } : e)),
+            );
+            setToastState({ message: "Employee profile photo removed.", type: "success" });
+        } catch (err) {
+            setToastState({
+                message: err instanceof Error ? err.message : "Failed to remove photo",
+                type: "error",
+            });
+        } finally {
+            setIsUploadingPhoto(false);
+        }
+    };
 
     const filteredRoles = useMemo(
         () => roles.filter((role) => role.department === formValues.department),
@@ -984,6 +1088,66 @@ export default function AdminEmployeesPage() {
                         </div>
 
                         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                            {(() => {
+                                const hasPhoto = Boolean(
+                                    employeesData.find((e) => e.employeeId === formValues.employeeId)
+                                        ?.profilePhotoUrl,
+                                );
+                                const hasContact = Boolean(
+                                    String(formValues.officialEmail || "").trim() &&
+                                        String(formValues.personalMobileNumber || "").trim(),
+                                );
+                                const hasRole = Boolean(
+                                    String(formValues.department || "").trim() &&
+                                        String(formValues.role || "").trim(),
+                                );
+                                const hasBankKyc = Boolean(
+                                    String(formValues.accountNumber || "").trim() &&
+                                        String(formValues.ifscCode || "").trim() &&
+                                        String(formValues.panNumber || "").trim(),
+                                );
+                                const checks = [
+                                    { label: "Profile Photo", done: hasPhoto },
+                                    { label: "Email & Mobile", done: hasContact },
+                                    { label: "Dept & Role", done: hasRole },
+                                    { label: "Bank & PAN KYC", done: hasBankKyc },
+                                ];
+                                const doneCount = checks.filter((c) => c.done).length;
+                                const pct = Math.round((doneCount / checks.length) * 100);
+                                return (
+                                    <div className="mb-6 rounded-[12px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3.5 space-y-2.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-xs font-semibold text-[#1a1a1a]">
+                                                Onboarding Readiness
+                                            </span>
+                                            <span className="text-xs font-semibold text-[#0078D4] tabular-nums">
+                                                {doneCount}/{checks.length} ({pct}%)
+                                            </span>
+                                        </div>
+                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200/80">
+                                            <div
+                                                className="h-full rounded-full bg-[#0078D4] transition-all duration-300"
+                                                style={{ width: `${pct}%` }}
+                                            />
+                                        </div>
+                                        <div className="flex flex-wrap gap-2">
+                                            {checks.map((c) => (
+                                                <span
+                                                    key={c.label}
+                                                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                                                        c.done
+                                                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                                            : "border-amber-200 bg-amber-50 text-amber-800"
+                                                    }`}
+                                                >
+                                                    <Check className={`h-3 w-3 ${c.done ? "opacity-100" : "opacity-30"}`} aria-hidden />
+                                                    {c.label}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                );
+                            })()}
                             {formSections.map((section, index) => (
                                 <div
                                     key={section.title}
@@ -1087,6 +1251,64 @@ export default function AdminEmployeesPage() {
                         <form onSubmit={handleSaveEmployee} className="flex min-h-0 flex-1 flex-col">
                             <div className="flex-1 overflow-y-auto p-5">
                                 <div className="flex flex-col gap-6">
+                                    {editingRecordId !== null && (
+                                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-gray-200/80 bg-[#F5F5F7]/70 p-3.5">
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <EmployeeAvatar
+                                                    name={String(formValues.fullName || "")}
+                                                    employeeId={String(formValues.employeeId || "")}
+                                                    photoUrl={
+                                                        employeesData.find((e) => e.recordId === editingRecordId)
+                                                            ?.profilePhotoUrl
+                                                    }
+                                                    size="md"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-semibold text-[#1a1a1a]">Profile Photo</p>
+                                                    <p className="text-[11px] text-[#616161] truncate">
+                                                        Shown in Employee Portal, Admin HRMS &amp; Analytics
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <input
+                                                    ref={adminPhotoInputRef}
+                                                    type="file"
+                                                    accept="image/jpeg,image/png,image/webp"
+                                                    onChange={(e) => void handleAdminPhotoChange(e)}
+                                                    className="hidden"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    disabled={isUploadingPhoto}
+                                                    onClick={() => adminPhotoInputRef.current?.click()}
+                                                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#0078D4] hover:bg-[#106ebe] px-3 py-1.5 text-xs font-medium text-white transition-colors cursor-pointer disabled:opacity-50"
+                                                >
+                                                    {isUploadingPhoto ? (
+                                                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                                                    ) : (
+                                                        <Camera className="h-3.5 w-3.5" aria-hidden />
+                                                    )}
+                                                    {employeesData.find((e) => e.recordId === editingRecordId)
+                                                        ?.profilePhotoUrl
+                                                        ? "Change Photo"
+                                                        : "Upload Photo"}
+                                                </button>
+                                                {employeesData.find((e) => e.recordId === editingRecordId)
+                                                    ?.profilePhotoUrl ? (
+                                                    <button
+                                                        type="button"
+                                                        disabled={isUploadingPhoto}
+                                                        onClick={() => void handleAdminRemovePhoto()}
+                                                        className="inline-flex items-center gap-1 rounded-[8px] border border-red-200 bg-red-50 hover:bg-red-100 px-2.5 py-1.5 text-xs font-medium text-red-700 transition-colors cursor-pointer disabled:opacity-50"
+                                                    >
+                                                        <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                                                        Remove
+                                                    </button>
+                                                ) : null}
+                                            </div>
+                                        </div>
+                                    )}
                                     {formSections.map((section, index) => (
                                         <section
                                             key={section.title}

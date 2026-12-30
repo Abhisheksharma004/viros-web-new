@@ -19,6 +19,7 @@ import {
 } from "@/lib/leaveNotificationEmail";
 
 import { getShiftByEmployeeId } from "@/lib/adminEmployeeShifts";
+import { getUpcomingCorporateEventsAlerts } from "@/lib/corporateCalendar";
 
 function isoToday() {
     const d = new Date();
@@ -34,12 +35,13 @@ export async function GET() {
 
         await ensureEmployeeLeaveDataReady();
 
-        const [policies, settings, joiningDate, requests, shift] = await Promise.all([
+        const [policies, settings, joiningDate, requests, shift, upcomingAlerts] = await Promise.all([
             fetchActivePolicies(),
             fetchOrgSettings(),
             fetchEmployeeJoiningDate(session.employeeId),
             fetchEmployeeRequests(session.employeeId),
             getShiftByEmployeeId(session.employeeId),
+            getUpcomingCorporateEventsAlerts().catch(() => []),
         ]);
 
         const usedByPolicy = await fetchUsedDaysByPolicy(
@@ -71,6 +73,15 @@ export async function GET() {
                 balances,
                 requests,
                 working_days: shift?.working_days ?? [1, 2, 3, 4, 5],
+                upcoming_holidays: upcomingAlerts
+                    .filter((ev) => ev.event_type === "holiday")
+                    .slice(0, 6)
+                    .map((ev) => ({
+                        id: ev.id,
+                        title: ev.title,
+                        start_date: ev.start_date,
+                        end_date: ev.end_date,
+                    })),
             },
             {
                 headers: { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0" },
