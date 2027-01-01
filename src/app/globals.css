@@ -616,6 +616,7 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .bg-teal-50 {
   background-color: rgba(16, 185, 129, 0.14);
 }
+
 :where(.emp-dark, .adm-dark) .text-emerald-700,
 :where(.emp-dark, .adm-dark) .text-emerald-800,
 :where(.emp-dark, .adm-dark) .text-emerald-900,
@@ -626,6 +627,7 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .text-teal-800 {
   color: #6ee7b7;
 }
+
 :where(.emp-dark, .adm-dark) .border-emerald-200,
 :where(.emp-dark, .adm-dark) .border-emerald-200\/80,
 :where(.emp-dark, .adm-dark) .border-green-200,
@@ -638,12 +640,14 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .bg-amber-50\/70 {
   background-color: rgba(245, 158, 11, 0.14);
 }
+
 :where(.emp-dark, .adm-dark) .text-amber-700,
 :where(.emp-dark, .adm-dark) .text-amber-800,
 :where(.emp-dark, .adm-dark) .text-amber-900,
 :where(.emp-dark, .adm-dark) .text-amber-900\/90 {
   color: #fcd34d;
 }
+
 :where(.emp-dark, .adm-dark) .border-amber-200,
 :where(.emp-dark, .adm-dark) .border-amber-200\/80 {
   border-color: rgba(245, 158, 11, 0.3);
@@ -653,6 +657,7 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .bg-rose-50 {
   background-color: rgba(244, 63, 94, 0.14);
 }
+
 :where(.emp-dark, .adm-dark) .text-red-600,
 :where(.emp-dark, .adm-dark) .text-red-700,
 :where(.emp-dark, .adm-dark) .text-red-800,
@@ -662,6 +667,7 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .text-rose-900 {
   color: #fda4af;
 }
+
 :where(.emp-dark, .adm-dark) .border-red-200,
 :where(.emp-dark, .adm-dark) .border-rose-200 {
   border-color: rgba(244, 63, 94, 0.3);
@@ -673,6 +679,7 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .bg-cyan-100 {
   background-color: rgba(56, 189, 248, 0.14);
 }
+
 :where(.emp-dark, .adm-dark) .text-blue-700,
 :where(.emp-dark, .adm-dark) .text-blue-800,
 :where(.emp-dark, .adm-dark) .text-blue-900,
@@ -680,6 +687,7 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .text-cyan-800 {
   color: #7dd3fc;
 }
+
 :where(.emp-dark, .adm-dark) .border-blue-200,
 :where(.emp-dark, .adm-dark) .border-cyan-200 {
   border-color: rgba(56, 189, 248, 0.3);
@@ -689,6 +697,7 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .bg-indigo-50 {
   background-color: rgba(168, 85, 247, 0.15);
 }
+
 :where(.emp-dark, .adm-dark) .text-purple-700,
 :where(.emp-dark, .adm-dark) .text-purple-800,
 :where(.emp-dark, .adm-dark) .text-purple-900,
@@ -697,6 +706,7 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .text-indigo-900 {
   color: #d8b4fe;
 }
+
 :where(.emp-dark, .adm-dark) .border-purple-200,
 :where(.emp-dark, .adm-dark) .border-indigo-200 {
   border-color: rgba(168, 85, 247, 0.3);
@@ -744,4 +754,84 @@ textarea:-ms-input-placeholder {
 :where(.emp-dark, .adm-dark) .hover\:bg-gray-50:hover,
 :where(.emp-dark, .adm-dark) .hover\:bg-gray-100:hover {
   background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* =====================================================================
+   MAIN WEBSITE TRANSITIONS & SCROLL-REVEAL ANIMATIONS
+   ===================================================================== */
+main {
+  overflow-anchor: none;
+}
+
+@keyframes viros-page-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.viros-page-enter {
+  animation: viros-page-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes viros-progress-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.viros-route-progress {
+  background: linear-gradient(90deg, #0078d4 0%, #38bdf8 50%, #0078d4 100%);
+  background-size: 200% 100%;
+  animation: viros-progress-shimmer 1.1s linear infinite;
+  box-shadow: 0 0 12px rgba(0, 120, 212, 0.65);
+}
+
+@keyframes viros-fade-up {
+  from {
+    opacity: 0.25;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.viros-animate-fade-up {
+  animation: viros-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scroll-reveal animation (never hides content at opacity: 0 before/after) */
+@keyframes viros-reveal-up {
+  from {
+    opacity: 0.2;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html.viros-motion [data-reveal="in"] {
+  animation: viros-reveal-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.viros-motion main a,
+html.viros-motion main button {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viros-page-enter,
+  .viros-animate-fade-up,
+  html.viros-motion [data-reveal="in"] {
+    animation: none !important;
+  }
 }

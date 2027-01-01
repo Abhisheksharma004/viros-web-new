@@ -69,7 +69,7 @@ export default function FlipkartProductsStorefront() {
     const [featuredOnly, setFeaturedOnly] = useState(false);
     const [hasPdfOnly, setHasPdfOnly] = useState(false);
     const [sortBy, setSortBy] = useState<"relevance" | "popular" | "price_low" | "price_high" | "newest">("relevance");
-    const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+    const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
 
     // Active Card Image hover index: { [productId]: number }
     const [cardActiveImg, setCardActiveImg] = useState<{ [key: number]: number }>({});
@@ -305,211 +305,136 @@ export default function FlipkartProductsStorefront() {
                 </section>
             )}
 
-            {/* MAIN CATALOG CONTAINER */}
+            {/* MAIN CATALOG CONTAINER — FULL-WIDTH ENTERPRISE SHOWCASE */}
             <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-8 space-y-5">
-                {/* Mobile Horizontal Category Pills */}
-                <div className="flex lg:hidden items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    {categoryList.map((cat) => {
-                        const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
-                        return (
-                            <button
-                                key={cat}
-                                type="button"
-                                onClick={() => setSelectedCategory(cat)}
-                                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
-                                    isSelected
-                                        ? "bg-[#0078D4] text-white shadow-xs"
-                                        : "bg-white text-[#262626] border border-gray-200/80 hover:border-[#0078D4]/40"
-                                }`}
-                            >
-                                {cat}
-                            </button>
-                        );
-                    })}
+                {/* Category Pill Strip + Bulk Pricing CTA */}
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        {categoryList.map((cat) => {
+                            const count = cat === "All"
+                                ? products.length
+                                : products.filter((p) => p.category.toLowerCase() === cat.toLowerCase()).length;
+                            const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
+                            return (
+                                <button
+                                    key={cat}
+                                    type="button"
+                                    onClick={() => setSelectedCategory(cat)}
+                                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all cursor-pointer ${
+                                        isSelected
+                                            ? "bg-[#04163b] text-white shadow-xs"
+                                            : "bg-white text-[#262626] border border-gray-200/80 hover:border-[#0078D4]/40 hover:text-[#0078D4]"
+                                    }`}
+                                >
+                                    <span>{cat}</span>
+                                    <span className={`text-[10px] tabular-nums ${isSelected ? "text-[#38bdf8]" : "text-[#616161]"}`}>
+                                        {count}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <Link
+                        href="/contact"
+                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#0078D4]/25 bg-white hover:bg-[#0078D4] text-[#0078D4] hover:text-white px-4 py-2 text-xs font-medium transition-colors self-start lg:self-auto"
+                    >
+                        <PhoneCall className="w-3.5 h-3.5" />
+                        <span>Need Bulk Pricing? Contact Sales</span>
+                    </Link>
                 </div>
 
-                {/* TWO-COLUMN FLUENT CATALOG LAYOUT */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    {/* LEFT SIDEBAR: FILTER PANEL */}
-                    <aside className="lg:col-span-3 bg-white rounded-2xl border border-gray-200/80 shadow-xs divide-y divide-gray-200/80 overflow-hidden">
-                        {/* Filter Title */}
-                        <div className="p-4 flex items-center justify-between">
-                            <span className="font-semibold text-xs text-[#1a1a1a] uppercase tracking-wider flex items-center gap-2">
-                                <SlidersHorizontal className="w-4 h-4 text-[#0078D4]" /> Filters
-                            </span>
-                            {(searchQuery || selectedCategory !== "All" || stockFilter !== "All" || featuredOnly || hasPdfOnly) && (
-                                <button
-                                    type="button"
-                                    onClick={resetFilters}
-                                    className="text-xs font-semibold text-[#0078D4] hover:underline cursor-pointer"
-                                >
-                                    Clear all
-                                </button>
-                            )}
-                        </div>
+                {/* Inline Filter & Sort Toolbar */}
+                <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a1a1a] mr-1">
+                            <SlidersHorizontal className="w-3.5 h-3.5 text-[#0078D4]" /> Filter:
+                        </span>
 
-                        {/* Category Filter */}
-                        <div className="p-4 space-y-2.5">
-                            <span className="text-[11px] font-semibold text-[#616161] uppercase tracking-wider block">
-                                Categories
-                            </span>
-                            <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
-                                {categoryList.map((cat) => {
-                                    const count = cat === "All"
-                                        ? products.length
-                                        : products.filter((p) => p.category.toLowerCase() === cat.toLowerCase()).length;
-                                    const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
+                        <select
+                            value={stockFilter}
+                            onChange={(e) => setStockFilter(e.target.value)}
+                            aria-label="Filter by availability"
+                            className="h-8 rounded-full border border-gray-200/80 bg-[#F5F5F7] px-3 text-xs font-medium text-[#262626] outline-none focus:border-[#0078D4] cursor-pointer"
+                        >
+                            <option value="All">All Availability</option>
+                            <option value="In Stock">In Stock</option>
+                            <option value="Low Stock">Low Stock</option>
+                        </select>
 
-                                    return (
-                                        <button
-                                            key={cat}
-                                            type="button"
-                                            onClick={() => setSelectedCategory(cat)}
-                                            className={`w-full flex items-center justify-between text-xs py-2 px-3 rounded-xl transition-colors text-left cursor-pointer ${
-                                                isSelected
-                                                    ? "bg-[#0078D4]/10 text-[#0078D4] font-semibold"
-                                                    : "text-[#262626] hover:bg-[#F5F5F7] font-medium"
-                                            }`}
-                                        >
-                                            <span className="truncate">{cat}</span>
-                                            <span className={`text-[11px] tabular-nums ${isSelected ? "text-[#0078D4]" : "text-[#616161]"}`}>
-                                                ({count})
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setFeaturedOnly((prev) => !prev)}
+                            className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                                featuredOnly
+                                    ? "border-[#04163b] bg-[#04163b] text-[#38bdf8]"
+                                    : "border-gray-200/80 bg-[#F5F5F7] text-[#262626] hover:border-[#0078D4]/40"
+                            }`}
+                        >
+                            <Zap className="w-3 h-3" /> Featured Only
+                        </button>
 
-                        {/* Availability Filter */}
-                        <div className="p-4 space-y-2.5">
-                            <span className="text-[11px] font-semibold text-[#616161] uppercase tracking-wider block">
-                                Availability
-                            </span>
-                            <div className="space-y-2">
-                                {["All", "In Stock", "Low Stock"].map((status) => (
-                                    <label
-                                        key={status}
-                                        className="flex items-center gap-2.5 text-xs text-[#262626] cursor-pointer font-medium hover:text-[#1a1a1a]"
-                                    >
-                                        <input
-                                            type="radio"
-                                            name="storeStockFilter"
-                                            checked={stockFilter === status}
-                                            onChange={() => setStockFilter(status)}
-                                            className="w-3.5 h-3.5 accent-[#0078D4]"
-                                        />
-                                        <span>{status === "All" ? "All Availability" : status}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setHasPdfOnly((prev) => !prev)}
+                            className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                                hasPdfOnly
+                                    ? "border-[#0078D4] bg-[#0078D4] text-white"
+                                    : "border-gray-200/80 bg-[#F5F5F7] text-[#262626] hover:border-[#0078D4]/40"
+                            }`}
+                        >
+                            <FileText className="w-3 h-3" /> Datasheet PDF
+                        </button>
 
-                        {/* Special Badges & Documents */}
-                        <div className="p-4 space-y-2.5">
-                            <span className="text-[11px] font-semibold text-[#616161] uppercase tracking-wider block">
-                                Options
-                            </span>
-                            <div className="space-y-2.5">
-                                <label className="flex items-center gap-2.5 text-xs text-[#262626] cursor-pointer font-medium">
-                                    <input
-                                        type="checkbox"
-                                        checked={featuredOnly}
-                                        onChange={(e) => setFeaturedOnly(e.target.checked)}
-                                        className="w-4 h-4 rounded accent-[#0078D4]"
-                                    />
-                                    <div className="flex items-center gap-1.5">
-                                        <span className="bg-[#04163b] text-[#38bdf8] text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full">
-                                            Featured
-                                        </span>
-                                        <span>Top Enterprise Picks</span>
-                                    </div>
-                                </label>
-
-                                <label className="flex items-center gap-2.5 text-xs text-[#262626] cursor-pointer font-medium">
-                                    <input
-                                        type="checkbox"
-                                        checked={hasPdfOnly}
-                                        onChange={(e) => setHasPdfOnly(e.target.checked)}
-                                        className="w-4 h-4 rounded accent-[#0078D4]"
-                                    />
-                                    <div className="flex items-center gap-1.5">
-                                        <FileText className="w-3.5 h-3.5 text-[#0078D4]" />
-                                        <span>Technical Datasheet PDF</span>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-
-                        {/* Customer Support & Inquiry Banner */}
-                        <div className="p-4 bg-[#04163b] text-white text-xs space-y-2.5">
-                            <span className="font-semibold text-white flex items-center gap-1.5">
-                                <PhoneCall className="w-4 h-4 text-[#38bdf8]" /> Need Bulk Pricing?
-                            </span>
-                            <p className="text-[11px] text-white/75 leading-relaxed">
-                                Get special OEM &amp; corporate pricing with dedicated account management and AMC support.
-                            </p>
-                            <Link
-                                href="/contact"
-                                className="block w-full text-center py-2 bg-[#0078D4] hover:bg-[#106ebe] text-white font-medium rounded-full text-xs transition-colors"
+                        {(searchQuery || selectedCategory !== "All" || stockFilter !== "All" || featuredOnly || hasPdfOnly) && (
+                            <button
+                                type="button"
+                                onClick={resetFilters}
+                                className="text-xs font-semibold text-[#0078D4] hover:underline px-2 cursor-pointer"
                             >
-                                Contact Sales Team
-                            </Link>
+                                Clear all
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="flex items-center gap-2.5 ml-auto">
+                        <select
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                            aria-label="Sort products"
+                            className="h-8 rounded-full border border-gray-200/80 bg-[#F5F5F7] px-3 text-xs font-medium text-[#262626] outline-none focus:border-[#0078D4] cursor-pointer"
+                        >
+                            <option value="relevance">Sort: Relevance</option>
+                            <option value="popular">Sort: Popularity</option>
+                            <option value="price_low">Price: Low to High</option>
+                            <option value="price_high">Price: High to Low</option>
+                            <option value="newest">Sort: Newest</option>
+                        </select>
+
+                        {/* View Switcher: Grid vs List */}
+                        <div className="flex items-center gap-1 bg-[#F5F5F7] p-1 rounded-full border border-gray-200/80 shrink-0">
+                            <button
+                                type="button"
+                                onClick={() => setViewMode("grid")}
+                                title="Grid View"
+                                className={`p-1.5 rounded-full transition-all cursor-pointer ${viewMode === "grid" ? "bg-white text-[#0078D4] shadow-xs" : "text-[#616161] hover:text-[#1a1a1a]"}`}
+                            >
+                                <LayoutGrid className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setViewMode("list")}
+                                title="List View"
+                                className={`p-1.5 rounded-full transition-all cursor-pointer ${viewMode === "list" ? "bg-white text-[#0078D4] shadow-xs" : "text-[#616161] hover:text-[#1a1a1a]"}`}
+                            >
+                                <ListIcon className="w-3.5 h-3.5" />
+                            </button>
                         </div>
-                    </aside>
+                    </div>
+                </div>
 
-                    {/* RIGHT MAIN PRODUCTS CATALOG */}
-                    <div className="lg:col-span-9 space-y-4">
-                        {/* SORT BAR & VIEW SWITCHER */}
-                        <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                            <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto text-xs pb-1 sm:pb-0 w-full sm:w-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                                <span className="font-semibold text-[#1a1a1a] whitespace-nowrap">Sort By:</span>
-                                {(
-                                    [
-                                        { id: "relevance", label: "Relevance" },
-                                        { id: "popular", label: "Popularity" },
-                                        { id: "price_low", label: "Price: Low to High" },
-                                        { id: "price_high", label: "Price: High to Low" },
-                                        { id: "newest", label: "Newest" },
-                                    ] as const
-                                ).map((tab) => (
-                                    <button
-                                        key={tab.id}
-                                        type="button"
-                                        onClick={() => setSortBy(tab.id)}
-                                        className={`pb-1 px-1 whitespace-nowrap font-medium transition-all border-b-2 cursor-pointer ${
-                                            sortBy === tab.id
-                                                ? "text-[#0078D4] border-[#0078D4] font-semibold"
-                                                : "text-[#616161] border-transparent hover:text-[#1a1a1a]"
-                                        }`}
-                                    >
-                                        {tab.label}
-                                    </button>
-                                ))}
-                            </div>
-
-                            {/* View Switcher: List vs Grid */}
-                            <div className="flex items-center gap-1 bg-[#F5F5F7] p-1 rounded-full border border-gray-200/80 shrink-0">
-                                <button
-                                    type="button"
-                                    onClick={() => setViewMode("list")}
-                                    title="List View"
-                                    className={`p-1.5 rounded-full transition-all cursor-pointer ${viewMode === "list" ? "bg-white text-[#0078D4] shadow-xs" : "text-[#616161] hover:text-[#1a1a1a]"}`}
-                                >
-                                    <ListIcon className="w-4 h-4" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setViewMode("grid")}
-                                    title="Grid View"
-                                    className={`p-1.5 rounded-full transition-all cursor-pointer ${viewMode === "grid" ? "bg-white text-[#0078D4] shadow-xs" : "text-[#616161] hover:text-[#1a1a1a]"}`}
-                                >
-                                    <LayoutGrid className="w-4 h-4" />
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* PRODUCT LISTINGS */}
+                {/* PRODUCT LISTINGS */}
+                <div className="space-y-4">
                         {isLoading ? (
                             <div className="bg-white rounded-2xl p-16 border border-gray-200/80 text-center shadow-xs">
                                 <div className="w-10 h-10 border-3 border-[#0078D4] border-t-transparent rounded-full animate-spin mx-auto"></div>
@@ -728,9 +653,9 @@ export default function FlipkartProductsStorefront() {
                             </div>
                         ) : (
                             /* ========================================================================= */
-                            /* FLUENT GRID VIEW (3-COLUMN ENTERPRISE CARD VIEW)                          */
+                            /* FLUENT SHOWCASE GRID VIEW (4-COLUMN MODERN BENTO CARDS)                   */
                             /* ========================================================================= */
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                                 {filteredProducts.map((product) => {
                                     const productImages = product.images && product.images.length > 0
                                         ? product.images
@@ -743,7 +668,7 @@ export default function FlipkartProductsStorefront() {
                                     return (
                                         <div
                                             key={product.id}
-                                            className="bg-white rounded-2xl border border-gray-200/80 p-4 hover:border-[#0078D4]/40 hover:shadow-md transition-all duration-200 flex flex-col justify-between group relative"
+                                            className="bg-white rounded-2xl border border-gray-200/80 p-4 hover:border-[#0078D4]/45 hover:shadow-lg transition-all duration-200 flex flex-col justify-between group relative"
                                         >
                                             <div>
                                                 <div
@@ -751,7 +676,7 @@ export default function FlipkartProductsStorefront() {
                                                         setQuickViewProduct(product);
                                                         setQuickViewActiveImgIdx(0);
                                                     }}
-                                                    className="relative aspect-square w-full bg-[#F5F5F7]/60 rounded-xl flex items-center justify-center p-3 border border-gray-200/60 overflow-hidden cursor-pointer"
+                                                    className="relative h-52 w-full bg-gradient-to-b from-[#F5F5F7] to-white rounded-xl flex items-center justify-center p-4 border border-gray-100 overflow-hidden cursor-pointer"
                                                 >
                                                     {isImgValid ? (
                                                         <img
@@ -788,7 +713,7 @@ export default function FlipkartProductsStorefront() {
                                                     </div>
                                                 )}
 
-                                                <div className="mt-3 space-y-1">
+                                                <div className="mt-3 space-y-1.5">
                                                     <h4
                                                         onClick={() => {
                                                             setQuickViewProduct(product);
@@ -799,13 +724,26 @@ export default function FlipkartProductsStorefront() {
                                                         {product.name}
                                                     </h4>
 
-                                                    <p className="text-[11px] text-[#616161] line-clamp-1">
+                                                    <p className="text-[11px] text-[#616161] line-clamp-2 leading-relaxed">
                                                         {product.tagline || product.description || "Enterprise-grade hardware"}
                                                     </p>
+
+                                                    {product.specs && product.specs.length > 0 ? (
+                                                        <div className="flex flex-wrap gap-1 pt-0.5">
+                                                            {product.specs.slice(0, 2).map((spec, idx) => (
+                                                                <span
+                                                                    key={idx}
+                                                                    className="max-w-full truncate rounded-full bg-[#F5F5F7] border border-gray-200/70 px-2 py-0.5 text-[10px] font-medium text-[#262626]"
+                                                                >
+                                                                    {spec}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    ) : null}
                                                 </div>
                                             </div>
 
-                                            <div className="mt-3 pt-3 border-t border-gray-100 space-y-2.5">
+                                            <div className="mt-3.5 pt-3 border-t border-gray-100 space-y-2.5">
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-baseline gap-1">
                                                         <span className={`font-semibold ${extractPriceNumber(product.price_display) > 0 ? "text-base text-[#1a1a1a]" : "text-sm text-[#0078D4]"}`}>
@@ -854,7 +792,6 @@ export default function FlipkartProductsStorefront() {
                                 })}
                             </div>
                         )}
-                    </div>
                 </div>
             </div>
 

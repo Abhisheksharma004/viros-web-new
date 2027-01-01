@@ -9,6 +9,7 @@ import CookieConsentBanner from "@/components/CookieConsentBanner";
 import CookiePreferencesModal from "@/components/CookiePreferencesModal";
 import CookieScriptManager from "@/components/CookieScriptManager";
 import GetInTouchPopup from "@/components/GetInTouchPopup";
+import WebsiteMotionController from "@/components/WebsiteMotionController";
 
 export default function LayoutWrapper({
   children,
@@ -30,6 +31,7 @@ export default function LayoutWrapper({
   return (
     <CookieProvider>
       <CookieScriptManager />
+      <WebsiteMotionController enabled={!hideNavAndFooter} />
       {!hideNavAndFooter && (
         <div className={mobileHideNavAndFooter ? "hidden lg:block" : ""}>
           <StructuredData />
@@ -37,7 +39,12 @@ export default function LayoutWrapper({
         </div>
       )}
       <main className={hideNavAndFooter ? "" : mobileHideNavAndFooter ? "lg:pt-16" : "pt-16"}>
-        {children}
+        <div
+          key={hideNavAndFooter ? "dashboard" : pathname}
+          className={!hideNavAndFooter ? "viros-page-enter" : undefined}
+        >
+          {children}
+        </div>
       </main>
       {!hideNavAndFooter && (
         <div className={mobileHideNavAndFooter ? "hidden lg:block" : ""}>
@@ -50,4 +57,3 @@ export default function LayoutWrapper({
     </CookieProvider>
   );
 }
-
